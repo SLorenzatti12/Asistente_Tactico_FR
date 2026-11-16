@@ -89,6 +89,12 @@ _ESTILOS_MOCKUP = """
   border-radius: 12px;
   padding: 10px 16px;
 }
+/* Botones principales: Streamlit les pone texto blanco sobre el lima de
+   primaryColor, que casi no se lee, y el tema no permite cambiarlo. Texto
+   oscuro (el fondo de la app), también en el ícono y con el mouse encima.
+   Se usa el atributo kind del botón ("primary", "primaryFormSubmit"), porque
+   no hay una clase propia para todos los botones de la app. */
+button[kind^="primary"], button[kind^="primary"] * { color: #0a0b0d !important; }
 /* Cinco vistas en una sola línea a 1440 px: menos margen interno en cada botón. */
 .st-key-vista button { padding-left: 8px; padding-right: 8px; }
 .at-brand { display: flex; align-items: center; gap: 12px; }
