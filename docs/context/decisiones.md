@@ -1102,6 +1102,7 @@ El de 25 cuadros/s con horario redondo parece un archivo exportado (los iPhone g
   - "Reproducir los N clips" o "Desde el clip elegido": el video reproduce cada clip de su comienzo a su fin y sigue con el próximo, con un rótulo "Clip k de N";
   - mover el video fuera del clip corta la secuencia;
   - usa el mismo video anotado: no genera archivos.
+  - **Tarjetas (16/11/2026, pedido de Santi):** en vez de la tabla, una tarjeta por clip con el estilo de las de Patrones, en grilla de tres columnas: tipo, equipo (o "Ambos equipos" en las paradas), desde–hasta, duración y autor. "Ver clip" reproduce solo ese y se pausa al final; "Seguir desde acá", ese y los siguientes. Los dos suben hasta el video, y la tarjeta del último clip pedido queda resaltada. Verificado con AppTest (99 tarjetas en el 1° tiempo, 29 del visitante) y en el navegador sobre una copia (la parada de 5:39–5:55 se reprodujo sola y se pausó en 5:55).
 - **Encabezado:** con la quinta vista, los botones de navegación tienen 8 px de margen lateral y las columnas se rebalancearon, para que todo entre en una línea a 1440 px.
 - **`scripts/comparar_juego_detenido.py <clip>`:** paradas tagueadas contra la estimación, segundo a segundo. Solo lee.
 
