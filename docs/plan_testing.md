@@ -1,4 +1,4 @@
-# Plan de Testing — Analizador Táctico
+# Plan de Testing — Veta Analytics
 
 ## Objetivo
 

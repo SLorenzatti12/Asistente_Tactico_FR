@@ -1,5 +1,5 @@
 """
-Analizador Táctico — Posible juego detenido
+Veta Analytics — Posible juego detenido
 =============================================
 Santi (09/11/2026). El sistema no sabe si la pelota está en juego: la clase
 `ball` tiene recall bajo y no sirve como señal. Este módulo marca los tramos en
@@ -159,7 +159,7 @@ def _formato(seg: float) -> str:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Analizador Táctico — Posible juego detenido")
+    parser = argparse.ArgumentParser(description="Veta Analytics — Posible juego detenido")
     parser.add_argument("parquet", type=str, help="Ruta al *_coords_field.parquet")
     for clave, valor in PARAMETROS_POR_DEFECTO.items():
         if clave != "fraccion_min_momento":

@@ -1,5 +1,5 @@
 """
-Analizador Táctico — Vista Clips
+Veta Analytics — Vista Clips
 =================================
 Santi (12/11/2026). Los clips de los tags del partido: cada tag tiene su
 ventana (5 s antes y 10 s después de apretar el botón, ver tagging.py), y cada

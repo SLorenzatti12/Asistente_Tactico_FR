@@ -1,5 +1,5 @@
 """
-Analizador Táctico — Sesión: ingreso, usuario actual y permisos
+Veta Analytics — Sesión: ingreso, usuario actual y permisos
 =================================================================
 Santi. Login local (sin internet) sobre src/db/usuarios_repo.py: la
 pantalla de ingreso, el usuario de la sesión y el menú del usuario en el

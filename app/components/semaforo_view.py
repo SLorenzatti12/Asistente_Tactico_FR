@@ -1,5 +1,5 @@
 """
-Analizador Táctico — Semáforo: planilla del partido y plantel
+Veta Analytics — Semáforo: planilla del partido y plantel
 ================================================================
 Santi (27/10/2026), con el OK de Luci (reemplaza la pestaña de semáforo de
 tagging.py). Dos subvistas:

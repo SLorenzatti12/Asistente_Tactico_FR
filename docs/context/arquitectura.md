@@ -10,7 +10,7 @@
 - **Base de datos:** SQLite (serverless)
 - **Procesamiento de video:** FFmpeg / MoviePy
 
-> Nota: `README.md` describe un stack basado en YOLOv8n + `ultralytics`. Eso corresponde al modelo inicial (2 clases), reemplazado durante la sesión del 17/08/2026 — ver `decisiones.md`. Este archivo refleja el pipeline **actual**.
+> Nota: el modelo inicial (YOLOv8n + `ultralytics`, 2 clases) se reemplazó el 17/08/2026 — ver `decisiones.md`. Este archivo y el `README.md` reflejan el pipeline **actual**.
 
 ## Estructura real de carpetas
 

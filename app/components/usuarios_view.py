@@ -1,5 +1,5 @@
 """
-Analizador Táctico — Vista "Usuarios" (solo administradores)
+Veta Analytics — Vista "Usuarios" (solo administradores)
 ==============================================================
 Santi. Alta de usuarios, cambio de rol, contraseña nueva y activar o
 desactivar, sobre src/db/usuarios_repo.py, y el registro de accesos y

@@ -21,7 +21,7 @@ Contexto persistente del proyecto para Claude Code. Los archivos importados abaj
 @docs/context/7-stack-tecnologico.md
 @docs/context/8-base-de-datos-hibrida.md
 
-`README.md` describe el stack **inicial** (YOLOv8n + `ultralytics`, 2 clases, entry point `app.py`). Eso quedó obsoleto el 17/08/2026 — ver `decisiones.md`. Para arquitectura y stack actuales, la fuente de verdad es `arquitectura.md`, no el README.
+`README.md` es la portada del proyecto (Veta Analytics): qué hace, instalación, uso y mantenimiento, al día con el stack actual. Para arquitectura y decisiones, la fuente de verdad sigue siendo `docs/context/` (`arquitectura.md` y `decisiones.md`).
 
 ## Setup y comandos
 

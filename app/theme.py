@@ -1,5 +1,5 @@
 """
-Analizador Táctico — Identidad visual del sistema
+Veta Analytics — Identidad visual del sistema
 ====================================================
 Fuente única de colores, tipografía y medidas de layout para todo el
 dashboard. Ningún componente (map_view, player_stats_view, tagging,

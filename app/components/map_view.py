@@ -1,5 +1,5 @@
 """
-Analizador Táctico — Mapa 2D y métricas
+Veta Analytics — Mapa 2D y métricas
 ==========================================
 NICO — Visualización cenital de posiciones + panel de métricas tácticas.
 

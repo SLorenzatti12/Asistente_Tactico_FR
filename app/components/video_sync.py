@@ -1,5 +1,5 @@
 """
-Analizador Táctico — Reproductor de video sincronizado (CCv2)
+Veta Analytics — Reproductor de video sincronizado (CCv2)
 ==================================================================
 Santi — Reemplaza a st.video() en la pestaña "Análisis": expone el
 tiempo real de reproducción a Python, para que el mapa 2D (map_view.py)

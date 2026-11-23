@@ -1,5 +1,5 @@
 """
-Analizador Táctico — Vista de Patrones Tácticos Detectados
+Veta Analytics — Vista de Patrones Tácticos Detectados
 ============================================================
 Vista "Patrones" del encabezado: consume src/analysis/tactical_patterns.py
 para el dashboard. Presenta cada caso como "momento para revisar", con

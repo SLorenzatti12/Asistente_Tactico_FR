@@ -1,5 +1,5 @@
 """
-Analizador Táctico — Detección de patrones tácticos por jugador
+Veta Analytics — Detección de patrones tácticos por jugador
 ====================================================================
 Módulo de análisis en 3 pasos, pensado para leerse en ese orden:
 
@@ -1447,7 +1447,7 @@ def _guardar_patrones(patrones: pd.DataFrame, entrada: Path, destino: Path, vent
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Analizador Táctico — Detección de patrones tácticos por jugador",
+        description="Veta Analytics — Detección de patrones tácticos por jugador",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Ejemplo:

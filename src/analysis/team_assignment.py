@@ -1,5 +1,5 @@
 """
-Analizador Táctico — Asignación automática de equipo por color de camiseta
+Veta Analytics — Asignación automática de equipo por color de camiseta
 =============================================================================
 El pipeline (run_inference.py + calibrate.py) detecta y trackea jugadores
 pero no sabe de qué equipo es cada uno. Este módulo lo infiere del color
@@ -698,7 +698,7 @@ def asignar_equipos(video_path, df: pd.DataFrame,
 # ── CLI ──────────────────────────────────────────────────────
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Analizador Táctico — Asignación automática de equipo por color de camiseta",
+        description="Veta Analytics — Asignación automática de equipo por color de camiseta",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Ejemplo:

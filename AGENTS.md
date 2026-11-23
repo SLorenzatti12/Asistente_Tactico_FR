@@ -1,4 +1,4 @@
-# Analizador Táctico — Contexto del proyecto
+# Veta Analytics — Contexto del proyecto
 
 Sistema de análisis táctico **post-partido** para fútbol amateur (Liga de San Francisco,
 Córdoba, Argentina). Proyecto final universitario (UTN FRSF), entrega noviembre 2026.

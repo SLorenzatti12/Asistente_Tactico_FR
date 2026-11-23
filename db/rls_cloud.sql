@@ -1,5 +1,5 @@
 -- ============================================================================
--- Asistente Táctico FR — Seguridad de la nube: Row Level Security (RLS)
+-- Veta Analytics — Seguridad de la nube: Row Level Security (RLS)
 -- ============================================================================
 -- 27/10/2026 · Santi, con el OK de Nico. Ver docs/context/decisiones.md
 -- ("Supabase: RLS activada…") y docs/context/8-base-de-datos-hibrida.md.

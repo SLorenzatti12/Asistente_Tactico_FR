@@ -1,5 +1,5 @@
 """
-Analizador Táctico — Módulo de Inferencia (Roboflow)
+Veta Analytics — Módulo de Inferencia (Roboflow)
 ======================================================
 Corre el modelo custom entrenado en Roboflow (RF-DETR Small, 4 clases:
 player/goalkeeper/referee/ball) + ByteTrack (vía supervision) sobre un
@@ -276,7 +276,7 @@ def _print_summary(df: pd.DataFrame, video_out: Path, coords_out: Path) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Analizador Táctico — Inferencia con modelo Roboflow (4 clases)",
+        description="Veta Analytics — Inferencia con modelo Roboflow (4 clases)",
     )
     parser.add_argument("video", type=str, help="Ruta al video .mp4")
     parser.add_argument("--skip", type=int, default=2, help="Procesar 1 de cada N frames")

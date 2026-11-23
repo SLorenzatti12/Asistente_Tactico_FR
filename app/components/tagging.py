@@ -1,5 +1,5 @@
 """
-Analizador Táctico — Tagueo, Semáforo y persistencia
+Veta Analytics — Tagueo, Semáforo y persistencia
 ========================================================
 PERSONA C — Botones de tagueo one-click, timeline + tarjetas de eventos
 (editar/eliminar con modales), formulario de semáforo post-partido, y

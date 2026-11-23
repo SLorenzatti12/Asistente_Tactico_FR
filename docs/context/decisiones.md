@@ -1136,6 +1136,16 @@ El de 25 cuadros/s con horario redondo parece un archivo exportado (los iPhone g
 - **`inicio_sec`, `fin_sec` y `paradas` no se sincronizan a la nube todavía** (el esquema de la nube no los tiene).
 - La ventana es fija: un tag no se alarga ni se acorta a mano.
 
+## Nombre del sistema: Veta Analytics, y versión v1.0 (23/11/2026)
+
+**Decisión:** el sistema se llama **Veta Analytics**. "Analizador Táctico" fue el nombre de trabajo durante la cursada; el nuevo se usó en la presentación final y en el informe.
+
+**Qué cambió:** el título y la marca del dashboard, los encabezados de los módulos, las descripciones de los CLI, los encabezados de los SQL de la nube y el `README.md`, que se reescribió como portada del proyecto.
+
+**Qué no cambió, a propósito:** el nombre del repositorio (`Asistente_Tactico_FR`), la base (`data/db/analizador.sqlite`), la variable `ANALIZADOR_DIR_RESPALDOS` y los documentos históricos (bitácoras, `docs/context/`, `mockup/`). Cambiarlos rompería instalaciones existentes o reescribiría la historia del proyecto. Tampoco se tocaron los encabezados de `team_selector.py`, `video_registry.py`, `src/db/__init__.py` y `scripts/make_sample_parquet.py`, que son de Nico y Luci: quedan para que los cambien ellos.
+
+**Versión:** la etiqueta `v1.0` marca la versión de la entrega final (Seminario Integrador, noviembre de 2026). La fase 2 arranca desde ahí.
+
 ## Mejora futura: propagar la calibración en video con paneo (no implementada)
 
 **Contexto:** en `partido_clip2` (transmisión con paneo), una matriz única valida solo el 12 % del clip. El caso de uso real del club es cámara fija (Sportivo), donde una matriz alcanza, así que esto queda registrado y no se implementa por ahora.

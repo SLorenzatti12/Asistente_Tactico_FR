@@ -1,5 +1,5 @@
 """
-Analizador Táctico — Estadísticas individuales por jugador (vista)
+Veta Analytics — Estadísticas individuales por jugador (vista)
 ====================================================================
 Vista "Jugadores": envuelve src/analysis/player_stats.py para el dashboard,
 con el aspecto del mockup (mockup/index.html, "Rendimiento individual"):

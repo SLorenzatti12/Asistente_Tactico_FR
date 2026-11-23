@@ -1,5 +1,5 @@
 """
-Analizador Táctico — Estadísticas individuales por jugador
+Veta Analytics — Estadísticas individuales por jugador
 ==========================================================
 Analiza las trayectorias de cada track_id a partir del .parquet con
 coordenadas de cancha en metros (field_x, field_y) que genera
@@ -522,7 +522,7 @@ def _resumen(df_crudo: pd.DataFrame, df_limpio: pd.DataFrame, stats: pd.DataFram
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Analizador Táctico — Estadísticas individuales por jugador",
+        description="Veta Analytics — Estadísticas individuales por jugador",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Ejemplos:

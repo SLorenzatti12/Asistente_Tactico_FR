@@ -1,5 +1,5 @@
 """
-Analizador Táctico — Plantel del equipo
+Veta Analytics — Plantel del equipo
 ==========================================
 Nico — alta/baja del plantel de un equipo. Se carga UNA SOLA VEZ por
 equipo (no por partido, no hay que retipear nombres cada semana) y se

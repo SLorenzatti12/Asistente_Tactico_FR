@@ -1,4 +1,4 @@
-# Analizador Táctico — tema nativo de Streamlit
+# Veta Analytics — tema nativo de Streamlit
 # ================================================
 # Estos valores deben coincidir con BG_COLOR / BG_SECONDARY / TEXT_COLOR de
 # app/theme.py — es la misma paleta, duplicada a mano porque Streamlit no

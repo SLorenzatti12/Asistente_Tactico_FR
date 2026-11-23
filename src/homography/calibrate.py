@@ -1,5 +1,5 @@
 """
-Analizador Táctico — Módulo de Homografía
+Veta Analytics — Módulo de Homografía
 ==========================================
 Convierte coordenadas de píxeles (frame de video) a metros reales
 sobre la cancha, usando una calibración manual de 4 puntos.
@@ -628,7 +628,7 @@ class CalibrationUI:
                     cv2.FONT_HERSHEY_SIMPLEX, 0.5, (200, 200, 200), 1)
 
     def run(self):
-        window = "Calibracion - Analizador Tactico"
+        window = "Calibracion - Veta Analytics"
         cv2.namedWindow(window)
         cv2.setMouseCallback(window, self._on_mouse)
         self._redraw()
@@ -1446,7 +1446,7 @@ def apply_homography(coords_path: Path, homography_path: Path, video_path: Path 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Analizador Táctico — Calibración de homografía",
+        description="Veta Analytics — Calibración de homografía",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Ejemplos:

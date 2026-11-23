@@ -1,5 +1,5 @@
 -- ============================================================================
--- Asistente Táctico FR — Esquema CLOUD (Supabase / Postgres)
+-- Veta Analytics — Esquema CLOUD (Supabase / Postgres)
 -- ============================================================================
 -- Nico — capa de nube del modelo híbrido (ver docs/context/8-base-de-datos-hibrida.md)
 --

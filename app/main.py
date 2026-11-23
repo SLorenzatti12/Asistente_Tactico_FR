@@ -1,5 +1,5 @@
 """
-Analizador Táctico — Dashboard principal (Streamlit)
+Veta Analytics — Dashboard principal (Streamlit)
 ======================================================
 Santi — Estructura, layout, estado y reproductor de video.
 
@@ -59,7 +59,7 @@ from theme import TEAM_LABELS, aplicar_estilos_globales
 ROOT    = Path(__file__).resolve().parent.parent
 OUTPUTS = ROOT / "data" / "outputs"
 
-st.set_page_config(page_title="Analizador Táctico", page_icon="⚽", layout="wide")
+st.set_page_config(page_title="Veta Analytics", page_icon="⚽", layout="wide")
 aplicar_estilos_globales()
 
 
@@ -147,7 +147,7 @@ _HTML_MARCA = f"""
 <div class="at-brand">
   <div class="at-brand-icon"><img src="{_ICONO_MARCA}" width="20" height="20" alt=""/></div>
   <div>
-    <div class="at-brand-title">ANALIZADOR TÁCTICO</div>
+    <div class="at-brand-title">VETA ANALYTICS</div>
     <div class="at-brand-sub">Liga San Francisco · Post-partido</div>
   </div>
 </div>

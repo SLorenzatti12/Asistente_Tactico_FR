@@ -1,17 +1,29 @@
-# Analizador Táctico — MVP de análisis post-partido
+# Veta Analytics
 
-Sistema de análisis táctico para clubes de fútbol regional (Liga de San Francisco). Toma el video de un partido filmado con una cámara fija y produce:
+**Análisis táctico post-partido para el fútbol regional.** Veta Analytics toma el video de un partido filmado con una cámara fija y le da al cuerpo técnico, en la notebook del club y sin internet:
 
 - la posición de cada jugador en metros sobre la cancha;
-- métricas de bloque;
-- momentos para revisar;
-- un dashboard para mirar el video y la cancha 2D sincronizados, taguear jugadas y calificar a los jugadores.
+- el video y la cancha 2D sincronizados, para revisar el partido;
+- métricas de bloque y "momentos para revisar";
+- tagueo de jugadas con un clic, con su clip listo para ver;
+- la planilla del partido: minutos y valoración de cada jugador.
 
 Funciona **100% sin internet**: en las canchas de la liga no hay conectividad confiable. La nube (Supabase) es opcional y se usa después, con un sync manual.
 
-**Equipo (Lorenzatti – Tribolo – Pesce):** Santiago Lorenzatti (Product Manager & UX), Lucia Pesce (Lead AI & Computer Vision), Nicolas Tribolo (Full-Stack & Integración).
+> **Versión 1.0** (noviembre de 2026), entregada como proyecto final del Seminario Integrador, UTN Facultad Regional San Francisco. Validada con el cuerpo técnico de Sportivo Belgrano sobre un partido real de liga, con los dos tiempos procesados de punta a punta.
 
-> La fuente de verdad sobre arquitectura y decisiones es `docs/context/` (en particular `arquitectura.md` y `decisiones.md`). Este README cubre instalar, usar y mantener el sistema.
+**Equipo:** Santiago Lorenzatti (Product Manager), Lucía Pesce (UX/UI y visión artificial), Nicolás Tribolo (arquitectura full-stack e integración).
+
+La fuente de verdad sobre arquitectura y decisiones es `docs/context/` (en particular `arquitectura.md` y `decisiones.md`). Este README cubre qué hace el sistema y cómo instalarlo, usarlo y mantenerlo.
+
+---
+
+## Cómo se usa
+
+1. **Filmar** el partido con una cámara fija, lateral y sin operador (un celular en un trípode alcanza). Un video por tiempo.
+2. **Procesar** cada video por consola: detección y seguimiento, calibración a metros y análisis. Corre solo, sin intervención.
+3. **Revisar** en el dashboard: la Mesa táctica muestra el video y la cancha 2D al mismo tiempo, y Patrones lleva directo a los momentos para revisar.
+4. **Taguear y valorar:** el analista marca jugadas y paradas mientras mira; el cuerpo técnico ve los clips y carga minutos y valoraciones en el Semáforo.
 
 ---
 
@@ -19,12 +31,16 @@ Funciona **100% sin internet**: en las canchas de la liga no hay conectividad co
 
 | Parte | Qué hace |
 |---|---|
-| **Detección y tracking** | Modelo propio RF-DETR Small, entrenado en Roboflow (jugador, arquero, árbitro y pelota), con seguimiento de ByteTrack (`src/detection/`) |
-| **Homografía** | Calibración a mano por cámara, con control de calidad automático y verificación de que la cámara no se movió durante el video. Pasa los píxeles a metros, con las medidas reales de cada estadio (`src/homography/`) |
-| **Análisis** | Equipo por color de camiseta, estadísticas por jugador, fases del bloque y "momentos para revisar". Los momentos son una señal experimental, no un diagnóstico (`src/analysis/`) |
-| **Dashboard** | Mesa táctica (video y cancha 2D sincronizados, métricas, tagueo con un clic o con el teclado), Jugadores, Patrones y Semáforo: plantel del club, minutos y valoración de DT, ayudante y coordinador por partido (`app/`) |
-| **Usuarios** | Login local con cuatro roles: administrador, analista, cuerpo técnico y solo lectura |
-| **Datos** | SQLite local; respaldos automáticos y verificables; sync manual y opcional a Supabase |
+| **Detección y seguimiento** | Modelo propio RF-DETR Small, entrenado en Roboflow con cuatro clases (jugador, arquero, árbitro y pelota), con seguimiento de ByteTrack (`src/detection/`) |
+| **Calibración** | Homografía por cámara con las medidas reales de cada estadio, control de calidad automático y aviso si la cámara se movió. El 2.º tiempo se calibra a partir del 1.º (`src/homography/`) |
+| **Análisis** | Equipo por color de camiseta, estadísticas por jugador, fases del bloque, "momentos para revisar" y "posible juego detenido" (`src/analysis/`). Los momentos son una señal para revisar en video, no un diagnóstico |
+| **Mesa táctica** | Video y cancha 2D sincronizados, métricas del bloque y tagueo con un clic o con el teclado |
+| **Clips** | Cada tag guarda su clip (5 s antes y 10 s después). La vista Clips los reproduce uno por uno o seguidos, sin generar archivos |
+| **Juego detenido** | Botón (o tecla D) para marcar cuándo se para y se reanuda el juego; Patrones usa esas paradas para no confundir una pausa con un error táctico |
+| **Jugadores y Patrones** | Estadísticas individuales y momentos para revisar, cada uno con su calificación por el cuerpo técnico |
+| **Semáforo** | Plantel del club y, por partido, minutos y valoración del DT, el ayudante y el coordinador |
+| **Usuarios** | Login local con cuatro roles: administrador, analista, cuerpo técnico y solo lectura; registro de accesos |
+| **Datos** | SQLite local, respaldos automáticos y verificables, procedencia de cada salida del pipeline y sync manual y opcional a Supabase |
 
 ---
 
@@ -43,7 +59,7 @@ Funciona **100% sin internet**: en las canchas de la liga no hay conectividad co
 
 ```bash
 # 1. Código
-git clone <url-del-repo> Asistente_Tactico_FR
+git clone https://github.com/SLorenzatti12/Asistente_Tactico_FR.git
 cd Asistente_Tactico_FR
 
 # 2. Entorno y dependencias (fuera de iCloud Drive: ver "Problemas conocidos")
@@ -68,7 +84,7 @@ python3 scripts/make_sample_parquet.py   # crea data/outputs/demo_field.parquet 
 python3 scripts/usuarios.py demo         # un usuario de prueba por rol, con contraseñas al azar
 ```
 
-Al abrir el dashboard aparece el partido `demo_field`, sin video: solo la cancha y las métricas. Los usuarios `*_demo` son para una instalación de prueba o la defensa, **no para la laptop del club**. Se desactivan desde la vista Usuarios.
+Al abrir el dashboard aparece el partido `demo_field`, sin video: solo la cancha y las métricas. Los usuarios `*_demo` son para una instalación de prueba o una demostración, **no para la laptop del club**. Se desactivan desde la vista Usuarios.
 
 **Accesos de prueba por rol** (los crea `usuarios.py demo`):
 
@@ -85,17 +101,31 @@ Al abrir el dashboard aparece el partido `demo_field`, sin video: solo la cancha
 
 ## Procesar un partido
 
-Las etapas se corren por consola, una vez por video. Un partido de dos tiempos son dos videos, y cada tiempo se procesa por separado. Los comandos completos, con todas sus opciones, están en `CLAUDE.md` ("Setup y comandos").
+Las etapas se corren por consola, una vez por video. Los comandos completos, con todas sus opciones, están en `CLAUDE.md` ("Setup y comandos").
 
 ```bash
 export ROBOFLOW_API_KEY="..."                                           # solo esta etapa la necesita
-python3 src/detection/run_inference.py data/videos/<clip>.mp4           # detección + tracking (~80 min por 90 min de video)
+python3 src/detection/run_inference.py data/videos/<clip>.mp4           # detección + seguimiento (~80 min por 90 min de video)
 python3 scripts/estadios.py alta "<estadio>" --largo <m> --ancho <m>    # una vez por estadio
 python3 src/homography/calibrate.py data/videos/<clip>.mp4 --estadio "<estadio>"
 python3 src/homography/calibrate.py data/videos/<clip>.mp4 --apply data/outputs/<clip>_coords.parquet
 ```
 
 Regla de la calibración: se usa solo con el control en **OK** y después de mirar la imagen de superposición (ver `decisiones.md`).
+
+**Partido de dos tiempos:** un video por tiempo, cada uno con su calibración, su dirección de ataque y sus equipos.
+
+```bash
+python3 scripts/cortar_video.py data/videos/<partido>.mp4 --en 47:30   # si llegó un solo archivo → _t1 y _t2
+python3 scripts/partidos.py alta "<partido>" --t1 <video_t1> --t2 <video_t2> --estadio "<estadio>"
+python3 src/homography/calibrate.py data/videos/<video_t2>.mp4 --desde-calibracion data/videos/<video_t1>.mp4
+```
+
+**Procedencia:** cada parquet guarda de dónde viene (script, parámetros, commit, versiones y la cadena hasta el SHA-256 del video). Para verla o verificarla:
+
+```bash
+python3 scripts/ver_procedencia.py data/outputs/<clip>_coords_field_patrones.parquet --verificar
+```
 
 ---
 
@@ -124,7 +154,7 @@ Configuración fija en `.streamlit/config.toml`:
 
 | Dato | Dónde |
 |---|---|
-| Usuarios, registro de accesos, eventos tagueados, semáforo, plantel, equipos, estadios | `data/db/analizador.sqlite` |
+| Usuarios, registro de accesos, eventos tagueados, paradas, semáforo, plantel, equipos, estadios | `data/db/analizador.sqlite` |
 | Posiciones de los jugadores | `data/outputs/*.parquet` |
 | Calibraciones | `data/outputs/*.json`, `data/calibracion/` |
 | Videos | `data/videos/`, `data/outputs/*_tracked.mp4` |
@@ -160,7 +190,16 @@ python3 scripts/usuarios.py contrasena <usuario>
 
 ---
 
-## Actualizar y volver atrás
+## Versiones, actualizar y volver atrás
+
+Cada versión mostrada o entregada lleva una etiqueta de git (`git tag -n1` las lista):
+
+| Etiqueta | Qué es |
+|---|---|
+| `demo-avance-2026-10-20` | Demo de avance con la cátedra |
+| `v1.0` | Versión de la entrega final, con el nombre Veta Analytics |
+
+Para actualizar una instalación:
 
 ```bash
 python3 scripts/respaldo.py crear          # 1. respaldo antes de actualizar
@@ -168,8 +207,6 @@ git pull                                   # 2. código nuevo
 pip install -r requirements.txt            # 3. dependencias (por si cambiaron)
 streamlit run app/main.py                  # 4. probar de punta a punta: ingresar, abrir un partido, taguear
 ```
-
-Las versiones que se mostraron llevan una etiqueta de git (`git tag -n1` las lista; p.ej. `demo-avance-2026-10-20`).
 
 **Para volver atrás:**
 - **Código:** `git checkout <etiqueta>` y `pip install -r requirements.txt`.
@@ -182,25 +219,32 @@ Las versiones que se mostraron llevan una etiqueta de git (`git tag -n1` las lis
 ```text
 app/
   main.py                 # Dashboard (entry point): encabezado, vistas, login, orquestación
-  components/             # Video sincronizado, mapa 2D, tagueo, jugadores, patrones, sesión, usuarios…
+  theme.py                # Colores y tipografía (en espejo con .streamlit/config.toml)
+  components/             # Video sincronizado, mapa 2D, tagueo, clips, jugadores, patrones, semáforo, sesión, usuarios…
   static/                 # Generada al correr (hardlink al video abierto). No tocar; está en .gitignore
 src/
   detection/              # run_inference.py (RF-DETR + ByteTrack), video_anotado.py
   homography/             # calibrate.py (calibración, control de calidad, tramos), medidas de cancha
-  analysis/               # equipos, estadísticas, patrones, lados
+  analysis/               # equipos, estadísticas, patrones, juego detenido, lados
   db/                     # Repositorios SQLite (uno por tabla), registro, respaldo, sync a Supabase
-scripts/                  # CLIs: usuarios, respaldo, estadios, partidos, cortar video, sync, datos de prueba…
+  utils/                  # procedencia.py: de dónde viene cada salida
+scripts/                  # CLIs: usuarios, respaldo, estadios, partidos, cortar video, sync, procedencia, datos de prueba…
 db/schema_cloud.sql       # Esquema de la nube (Supabase), idempotente
 db/rls_cloud.sql          # Seguridad de la nube: RLS y sin acceso para la clave pública
 docs/context/             # Contexto del proyecto, arquitectura y decisiones (fuente de verdad)
+docs/                     # Bitácoras, plan de testing y notas de validación
 mockup/                   # Mockup visual de referencia
 data/                     # Videos, salidas, base y respaldos (fuera del repo)
 ```
 
 ---
 
-## Problemas conocidos
+## Límites y problemas conocidos
 
+- **Cámara fija:** la calibración vale mientras la cámara no se mueva. Con una cámara que sigue la jugada, el seguimiento y los metros dejan de ser confiables.
+- **Pelota:** la detección de la pelota todavía es baja, así que el sistema no infiere posesión. "Fase del bloque" no es lo mismo que ataque o defensa.
+- **Seguimiento fragmentado:** un mismo jugador puede quedar en varios tracks (oclusiones, salidas de cuadro). La vista Jugadores los agrupa como "posiblemente el mismo jugador", sin fusionarlos.
+- **Velocidad máxima de jugadores lejos de la cámara:** es orientativa. Con cámara baja, el temblor de la caja en la banda lejana parece un pique.
 - **iCloud Drive:** el repo sincronizado con iCloud corrompió archivos (0 bytes) en el pasado. Conviene clonarlo fuera de iCloud, y no arrastrar archivos con Finder.
 - **Dos OpenCV:** el detector instala además `opencv-python-headless`. En el equipo de desarrollo se importa la 4.12 (`opencv-python`); si algo de video se comporta raro, revisar `python3 -c "import cv2; print(cv2.__version__)"`.
 - **Videos anotados viejos:** los procesados antes del 18/10/2026 (`partido_clip`, `partido_clip2`) están en el códec `mpeg4`, que los navegadores no reproducen. Para regenerarlos en H.264, sin volver a correr el detector:
@@ -208,5 +252,9 @@ data/                     # Videos, salidas, base y respaldos (fuera del repo)
   ```bash
   python3 scripts/regenerar_video_anotado.py <video> <coords.parquet>
   ```
-- **Velocidad máxima de jugadores lejos de la cámara:** es orientativa. Con cámara baja, el temblor de la caja en la banda lejana parece un pique.
-- **Tracking fragmentado:** un mismo jugador puede quedar en varios tracks (oclusiones, salidas de cuadro). La vista Jugadores los agrupa como "posiblemente el mismo jugador", sin fusionarlos.
+
+---
+
+## Sobre el nombre
+
+El proyecto empezó como **Analizador Táctico** y pasó a llamarse **Veta Analytics** en noviembre de 2026. Algunos nombres internos quedan con el nombre de trabajo a propósito, para no romper instalaciones existentes: el repositorio (`Asistente_Tactico_FR`), la base (`data/db/analizador.sqlite`) y la variable `ANALIZADOR_DIR_RESPALDOS`.
