@@ -1146,6 +1146,21 @@ El de 25 cuadros/s con horario redondo parece un archivo exportado (los iPhone g
 
 **Versión:** la etiqueta `v1.0` marca la versión de la entrega final (Seminario Integrador, noviembre de 2026). La fase 2 arranca desde ahí.
 
+## Costo de Roboflow y línea base del modelo (23/11/2026)
+
+**Pregunta:** cuántos créditos de Roboflow consume procesar un partido (quedó abierta en el informe final).
+
+**Respuesta: ninguno.** `run_inference.py` usa `get_model()` del paquete `inference`: descarga los pesos una vez (a `models/roboflow_cache/`) y corre el modelo en la notebook. Según roboflow.com/credits (consultado el 23/11/2026), "Running a model on your own hardware doesn't use credits. Running it in the Roboflow Cloud does." La API key hace falta para bajar los pesos, no por cada frame.
+
+**Qué sí consume créditos** (mismas fuentes): entrenar (1 crédito = 30 min de GPU), almacenar imágenes (1 crédito = 5.000 imágenes por mes) y cualquier inferencia en la nube de Roboflow (API serverless, batch, streaming). El plan Free trae 10 créditos por mes; Core cuesta US$ 39 por mes con 20.
+
+**Entrenamiento actual** (datos de la cuenta de Roboflow): modelo `amateur-soccer-tactical-analysis-1-rfdetr-small-t1`, RF-DETR Small, entrenado el 17/08/2026 sobre la versión 1 ("Universe baseline"): 372 imágenes (298 train, 49 valid, 25 test) que vienen de un dataset público de Universe, no de videos propios. Duró unos 25 minutos (≈ 1 crédito); de 100 épocas previstas paró en la 51, y desde la época 15 el mAP50 ya no mejoraba (≈ 76). Métricas finales: mAP50 75,9 %, precisión 87,1 %, recall 72,3 %. No hay evaluación por clase cargada en Roboflow.
+
+**Qué implica:**
+- Para un club, el costo de Roboflow es **US$ 0 por mes** mientras solo procese partidos: el plan Free alcanza.
+- Para la fase 2, reentrenar con frames de los videos propios (Sportivo) cuesta del orden de 1 crédito por entrenamiento, dentro del plan Free. El cuello de botella no es el costo sino etiquetar imágenes de nuestras cámaras: el modelo nunca vio una cancha de la liga.
+- Antes de reentrenar, conviene medir la línea base por clase (sobre todo `ball`) con una evaluación del modelo actual, para poder comparar.
+
 ## Mejora futura: propagar la calibración en video con paneo (no implementada)
 
 **Contexto:** en `partido_clip2` (transmisión con paneo), una matriz única valida solo el 12 % del clip. El caso de uso real del club es cámara fija (Sportivo), donde una matriz alcanza, así que esto queda registrado y no se implementa por ahora.
