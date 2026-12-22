@@ -53,6 +53,8 @@ def create_team(name: str) -> int:
         )
         conn.commit()
         return cur.lastrowid
+    except sqlite3.IntegrityError:
+        raise ValueError(f"Ya existe un equipo llamado «{name.strip()}».") from None
     finally:
         conn.close()
 
@@ -77,6 +79,16 @@ def set_match_team(match_name: str, team_id: int) -> None:
         conn.commit()
     finally:
         conn.close()
+
+
+def asignar_equipo(match_name: str, team_id: int) -> None:
+    """Asigna el equipo a `match_name` y, si pertenece a un partido de dos
+    tiempos, también al otro tiempo."""
+    from . import partido_repo
+    set_match_team(match_name, team_id)
+    otro = partido_repo.otro_tiempo(match_name)
+    if otro:
+        set_match_team(otro["match_name"], team_id)
 
 
 def get_match_team(match_name: str) -> dict | None:

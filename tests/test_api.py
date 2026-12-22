@@ -1,7 +1,10 @@
+import re
+
 import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
+from api import sesion
 from api import main as api
 from src import partidos
 from src.db import partido_repo, registro_repo, usuarios_repo
@@ -14,7 +17,7 @@ VIDEO = bytes(range(256)) * 10
 def cliente(base, tmp_path, monkeypatch):
     """Dos tiempos de un partido (el 2°, sin video) y un usuario por rol."""
     monkeypatch.setattr(partidos, "OUTPUTS", tmp_path)
-    monkeypatch.setattr(api, "_sesiones", {})
+    monkeypatch.setattr(sesion, "_sesiones", {})
     df = pd.DataFrame({
         "frame": [0, 0, 0, 3, 3], "time_sec": [0.0, 0.0, 0.0, 0.12, 0.12], "track_id": [1, 2, -1, 1, 9],
         "class_name": ["player", "player", "ball", "player", "goalkeeper"],
@@ -45,7 +48,7 @@ def test_sin_sesion_no_responde_nada(cliente):
         for metodo in metodos:
             if (metodo, ruta) == ("post", "/api/sesion"):
                 continue
-            url = ruta.replace("{match_name}", "p_t1").replace("{evento_id}", "1").replace("{parada_id}", "1")
+            url = re.sub(r"\{\w+\}", "1", ruta.replace("{match_name}", "p_t1"))
             assert cliente.request(metodo, url).status_code == 401, (metodo, ruta)
 
 
@@ -55,9 +58,9 @@ def test_ingresar_y_salir(cliente):
     cookie = r.headers["set-cookie"].lower()
     assert "httponly" in cookie and "samesite=strict" in cookie
     assert cliente.get("/api/sesion").json()["usuario"] == "analyst"
-    token = cliente.cookies[api.COOKIE]
+    token = cliente.cookies[sesion.COOKIE]
     assert cliente.delete("/api/sesion").status_code == 204
-    cliente.cookies.set(api.COOKIE, token)   # el token viejo ya no sirve
+    cliente.cookies.set(sesion.COOKIE, token)   # el token viejo ya no sirve
     assert cliente.get("/api/sesion").status_code == 401
 
 
@@ -68,8 +71,8 @@ def test_ingreso_bloqueado(cliente):
 
 def test_la_sesion_vence_y_un_usuario_desactivado_queda_afuera(cliente):
     _ingresar(cliente)
-    sesion = next(iter(api._sesiones.values()))
-    sesion["ultima"] -= 31 * 60
+    abierta = next(iter(sesion._sesiones.values()))
+    abierta["ultima"] -= 31 * 60
     assert cliente.get("/api/sesion").status_code == 401
     assert registro_repo.listar()[0]["accion"] == "sesion_vencida"
     _ingresar(cliente)

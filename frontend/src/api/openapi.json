@@ -124,6 +124,1370 @@
     }
    }
   },
+  "/api/sesion/contrasena": {
+   "put": {
+    "summary": "Cambiar Mi Contrasena",
+    "operationId": "cambiar_mi_contrasena_api_sesion_contrasena_put",
+    "parameters": [
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ContrasenaPropia"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/partidos/{match_name}/jugadores": {
+   "get": {
+    "summary": "Jugadores",
+    "operationId": "jugadores_api_partidos__match_name__jugadores_get",
+    "parameters": [
+     {
+      "name": "match_name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Match Name"
+      }
+     },
+     {
+      "name": "agrupar",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": true,
+       "title": "Agrupar"
+      }
+     },
+     {
+      "name": "min_cuadros",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 60,
+       "minimum": 1,
+       "default": 10,
+       "title": "Min Cuadros"
+      }
+     },
+     {
+      "name": "vel_max",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "number",
+       "maximum": 15,
+       "minimum": 5,
+       "default": 12.0,
+       "title": "Vel Max"
+      }
+     },
+     {
+      "name": "suavizado",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 15,
+       "minimum": 0,
+       "default": 5,
+       "title": "Suavizado"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Jugador"
+         },
+         "title": "Response Jugadores Api Partidos  Match Name  Jugadores Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/partidos/{match_name}/momentos": {
+   "get": {
+    "summary": "Momentos",
+    "operationId": "momentos_api_partidos__match_name__momentos_get",
+    "parameters": [
+     {
+      "name": "match_name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Match Name"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Momentos"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/partidos/{match_name}/momentos/probar": {
+   "post": {
+    "summary": "Probar Criterios",
+    "description": "Los momentos que saldrían con otros criterios. No guarda nada.",
+    "operationId": "probar_criterios_api_partidos__match_name__momentos_probar_post",
+    "parameters": [
+     {
+      "name": "match_name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Match Name"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Criterios"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Momentos"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/partidos/{match_name}/momentos/revision": {
+   "put": {
+    "summary": "Revisar",
+    "operationId": "revisar_api_partidos__match_name__momentos_revision_put",
+    "parameters": [
+     {
+      "name": "match_name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Match Name"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RevisionNueva"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/partidos/{match_name}/momentos/revision-tramo": {
+   "put": {
+    "summary": "Revisar Tramo",
+    "operationId": "revisar_tramo_api_partidos__match_name__momentos_revision_tramo_put",
+    "parameters": [
+     {
+      "name": "match_name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Match Name"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RevisionTramo"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/opiniones": {
+   "get": {
+    "summary": "Opiniones",
+    "operationId": "opiniones_api_opiniones_get",
+    "parameters": [
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Opiniones"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/equipos": {
+   "get": {
+    "summary": "Equipos",
+    "operationId": "equipos_api_equipos_get",
+    "parameters": [
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/EquipoClub"
+         },
+         "title": "Response Equipos Api Equipos Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Crear Equipo",
+    "operationId": "crear_equipo_api_equipos_post",
+    "parameters": [
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EquipoNuevo"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EquipoClub"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/equipos/{equipo_id}/plantel": {
+   "get": {
+    "summary": "Ver Plantel",
+    "operationId": "ver_plantel_api_equipos__equipo_id__plantel_get",
+    "parameters": [
+     {
+      "name": "equipo_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Equipo Id"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/JugadorPlantel"
+         },
+         "title": "Response Ver Plantel Api Equipos  Equipo Id  Plantel Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Agregar Jugador",
+    "operationId": "agregar_jugador_api_equipos__equipo_id__plantel_post",
+    "parameters": [
+     {
+      "name": "equipo_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Equipo Id"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/JugadorNuevo"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/equipos/{equipo_id}/plantel/csv": {
+   "post": {
+    "summary": "Importar Plantel",
+    "description": "Agrega los que faltan; no borra ni corrige a nadie.",
+    "operationId": "importar_plantel_api_equipos__equipo_id__plantel_csv_post",
+    "parameters": [
+     {
+      "name": "equipo_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Equipo Id"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Csv"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Importados"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/equipos/{equipo_id}/plantel/{jugador_id}": {
+   "put": {
+    "summary": "Corregir Jugador",
+    "operationId": "corregir_jugador_api_equipos__equipo_id__plantel__jugador_id__put",
+    "parameters": [
+     {
+      "name": "equipo_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Equipo Id"
+      }
+     },
+     {
+      "name": "jugador_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Jugador Id"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/JugadorNuevo"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Sacar Jugador",
+    "operationId": "sacar_jugador_api_equipos__equipo_id__plantel__jugador_id__delete",
+    "parameters": [
+     {
+      "name": "equipo_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Equipo Id"
+      }
+     },
+     {
+      "name": "jugador_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Jugador Id"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/partidos/{match_name}/semaforo": {
+   "get": {
+    "summary": "Semaforo",
+    "operationId": "semaforo_api_partidos__match_name__semaforo_get",
+    "parameters": [
+     {
+      "name": "match_name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Match Name"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Semaforo"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/partidos/{match_name}/equipo": {
+   "put": {
+    "summary": "Asignar Equipo",
+    "description": "El equipo del club que jugó; vale para los dos tiempos.",
+    "operationId": "asignar_equipo_api_partidos__match_name__equipo_put",
+    "parameters": [
+     {
+      "name": "match_name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Match Name"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/IdEquipo"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/partidos/{match_name}/semaforo/{jugador_id}/minutos": {
+   "put": {
+    "summary": "Cargar Minutos",
+    "operationId": "cargar_minutos_api_partidos__match_name__semaforo__jugador_id__minutos_put",
+    "parameters": [
+     {
+      "name": "jugador_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Jugador Id"
+      }
+     },
+     {
+      "name": "match_name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Match Name"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Minutos"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/partidos/{match_name}/semaforo/{jugador_id}/valoracion": {
+   "put": {
+    "summary": "Valorar",
+    "description": "En la columna de la función de quien está ingresado: no se elige.",
+    "operationId": "valorar_api_partidos__match_name__semaforo__jugador_id__valoracion_put",
+    "parameters": [
+     {
+      "name": "jugador_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Jugador Id"
+      }
+     },
+     {
+      "name": "match_name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Match Name"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ValoracionNueva"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/usuarios": {
+   "get": {
+    "summary": "Usuarios",
+    "operationId": "usuarios_api_usuarios_get",
+    "parameters": [
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Cuenta"
+         },
+         "title": "Response Usuarios Api Usuarios Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Crear Usuario",
+    "operationId": "crear_usuario_api_usuarios_post",
+    "parameters": [
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CuentaNueva"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Cuenta"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/usuarios/{cuenta_id}": {
+   "put": {
+    "summary": "Editar Usuario",
+    "operationId": "editar_usuario_api_usuarios__cuenta_id__put",
+    "parameters": [
+     {
+      "name": "cuenta_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Cuenta Id"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CuentaEditada"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/usuarios/{cuenta_id}/contrasena": {
+   "put": {
+    "summary": "Poner Contrasena",
+    "description": "Para quien se la olvidó. Cierra las sesiones que tuviera abiertas.",
+    "operationId": "poner_contrasena_api_usuarios__cuenta_id__contrasena_put",
+    "parameters": [
+     {
+      "name": "cuenta_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Cuenta Id"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ContrasenaNueva"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/registro": {
+   "get": {
+    "summary": "Registro",
+    "operationId": "registro_api_registro_get",
+    "parameters": [
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Registro"
+         },
+         "title": "Response Registro Api Registro Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/partidos": {
    "get": {
     "summary": "Listar Partidos",
@@ -327,6 +1691,207 @@
         }
        }
       }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Crear Tipo",
+    "operationId": "crear_tipo_api_tipos_evento_post",
+    "parameters": [
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TipoNuevo"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/tipos-evento/orden": {
+   "put": {
+    "summary": "Ordenar Tipos",
+    "operationId": "ordenar_tipos_api_tipos_evento_orden_put",
+    "parameters": [
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Orden"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/tipos-evento/{tipo_id}": {
+   "put": {
+    "summary": "Corregir Tipo",
+    "operationId": "corregir_tipo_api_tipos_evento__tipo_id__put",
+    "parameters": [
+     {
+      "name": "tipo_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Tipo Id"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TipoNuevo"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Borrar Tipo",
+    "description": "Saca el botón. Los eventos ya tagueados quedan.",
+    "operationId": "borrar_tipo_api_tipos_evento__tipo_id__delete",
+    "parameters": [
+     {
+      "name": "tipo_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Tipo Id"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
      },
      "422": {
       "description": "Validation Error",
@@ -777,6 +2342,206 @@
  },
  "components": {
   "schemas": {
+   "CambioSemaforo": {
+    "properties": {
+     "fecha": {
+      "type": "string",
+      "title": "Fecha"
+     },
+     "autor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Autor"
+     },
+     "jugador": {
+      "type": "string",
+      "title": "Jugador"
+     },
+     "que": {
+      "type": "string",
+      "enum": [
+       "minutos",
+       "dt",
+       "ayudante",
+       "coordinador"
+      ],
+      "title": "Que"
+     },
+     "valor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Valor",
+      "description": "None: lo borró"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fecha",
+     "autor",
+     "jugador",
+     "que",
+     "valor"
+    ],
+    "title": "CambioSemaforo"
+   },
+   "Comentario": {
+    "properties": {
+     "partido": {
+      "type": "string",
+      "title": "Partido"
+     },
+     "patron": {
+      "type": "string",
+      "title": "Patron"
+     },
+     "numero": {
+      "type": "integer",
+      "title": "Numero"
+     },
+     "veredicto": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "util",
+         "correcto",
+         "no_se_ve"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Veredicto"
+     },
+     "comentario": {
+      "type": "string",
+      "title": "Comentario"
+     },
+     "autor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Autor"
+     }
+    },
+    "type": "object",
+    "required": [
+     "partido",
+     "patron",
+     "numero",
+     "veredicto",
+     "comentario",
+     "autor"
+    ],
+    "title": "Comentario"
+   },
+   "Conteo": {
+    "properties": {
+     "patron": {
+      "type": "string",
+      "title": "Patron"
+     },
+     "util": {
+      "type": "integer",
+      "title": "Util"
+     },
+     "correcto": {
+      "type": "integer",
+      "title": "Correcto"
+     },
+     "no_se_ve": {
+      "type": "integer",
+      "title": "No Se Ve"
+     }
+    },
+    "type": "object",
+    "required": [
+     "patron",
+     "util",
+     "correcto",
+     "no_se_ve"
+    ],
+    "title": "Conteo"
+   },
+   "ContrasenaNueva": {
+    "properties": {
+     "contrasena": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Contrasena"
+     }
+    },
+    "type": "object",
+    "required": [
+     "contrasena"
+    ],
+    "title": "ContrasenaNueva"
+   },
+   "ContrasenaPropia": {
+    "properties": {
+     "actual": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Actual"
+     },
+     "nueva": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Nueva"
+     }
+    },
+    "type": "object",
+    "required": [
+     "actual",
+     "nueva"
+    ],
+    "title": "ContrasenaPropia"
+   },
+   "ControlTiempos": {
+    "properties": {
+     "ok": {
+      "type": "boolean",
+      "title": "Ok"
+     },
+     "tiempo": {
+      "type": "integer",
+      "enum": [
+       1,
+       2
+      ],
+      "title": "Tiempo"
+     },
+     "motivo": {
+      "type": "string",
+      "title": "Motivo"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ok",
+     "tiempo",
+     "motivo"
+    ],
+    "title": "ControlTiempos"
+   },
    "Credenciales": {
     "properties": {
      "usuario": {
@@ -796,6 +2561,275 @@
      "contrasena"
     ],
     "title": "Credenciales"
+   },
+   "Criterios": {
+    "properties": {
+     "umbral_desconexion": {
+      "type": "number",
+      "maximum": 1.5,
+      "minimum": 0.1,
+      "title": "Umbral Desconexion",
+      "default": 0.5
+     },
+     "proporcion_desconexion": {
+      "type": "number",
+      "maximum": 0.95,
+      "minimum": 0.3,
+      "title": "Proporcion Desconexion",
+      "default": 0.7
+     },
+     "umbral_no_achica_m": {
+      "type": "number",
+      "maximum": 10.0,
+      "minimum": 1.0,
+      "title": "Umbral No Achica M",
+      "default": 3.0
+     },
+     "min_fases_ataque": {
+      "type": "integer",
+      "maximum": 8.0,
+      "minimum": 2.0,
+      "title": "Min Fases Ataque",
+      "default": 4
+     },
+     "proporcion_no_achica": {
+      "type": "number",
+      "maximum": 0.9,
+      "minimum": 0.25,
+      "title": "Proporcion No Achica",
+      "default": 0.5
+     },
+     "umbral_avance_ms": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.1,
+      "title": "Umbral Avance Ms",
+      "default": 0.3
+     },
+     "ventana_pelota_parada_seg": {
+      "type": "number",
+      "maximum": 60.0,
+      "minimum": 0.0,
+      "title": "Ventana Pelota Parada Seg",
+      "default": 0.0
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "Criterios",
+    "description": "Los límites son los de las perillas; los valores por defecto, los criterios vigentes."
+   },
+   "Csv": {
+    "properties": {
+     "contenido": {
+      "type": "string",
+      "maxLength": 200000,
+      "title": "Contenido"
+     }
+    },
+    "type": "object",
+    "required": [
+     "contenido"
+    ],
+    "title": "Csv"
+   },
+   "Cuenta": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "usuario": {
+      "type": "string",
+      "title": "Usuario"
+     },
+     "nombre": {
+      "type": "string",
+      "title": "Nombre"
+     },
+     "rol": {
+      "type": "string",
+      "enum": [
+       "admin",
+       "analyst",
+       "coach",
+       "viewer"
+      ],
+      "title": "Rol"
+     },
+     "funcion": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "dt",
+         "ayudante",
+         "coordinador"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Funcion"
+     },
+     "activo": {
+      "type": "boolean",
+      "title": "Activo"
+     },
+     "ultimo_ingreso": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ultimo Ingreso"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "usuario",
+     "nombre",
+     "rol",
+     "funcion",
+     "activo",
+     "ultimo_ingreso"
+    ],
+    "title": "Cuenta"
+   },
+   "CuentaEditada": {
+    "properties": {
+     "rol": {
+      "type": "string",
+      "enum": [
+       "admin",
+       "analyst",
+       "coach",
+       "viewer"
+      ],
+      "title": "Rol"
+     },
+     "funcion": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "dt",
+         "ayudante",
+         "coordinador"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Funcion"
+     },
+     "activo": {
+      "type": "boolean",
+      "title": "Activo"
+     }
+    },
+    "type": "object",
+    "required": [
+     "rol",
+     "funcion",
+     "activo"
+    ],
+    "title": "CuentaEditada"
+   },
+   "CuentaNueva": {
+    "properties": {
+     "usuario": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Usuario"
+     },
+     "nombre": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Nombre"
+     },
+     "rol": {
+      "type": "string",
+      "enum": [
+       "admin",
+       "analyst",
+       "coach",
+       "viewer"
+      ],
+      "title": "Rol"
+     },
+     "funcion": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "dt",
+         "ayudante",
+         "coordinador"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Funcion"
+     },
+     "contrasena": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Contrasena"
+     }
+    },
+    "type": "object",
+    "required": [
+     "usuario",
+     "nombre",
+     "rol",
+     "contrasena"
+    ],
+    "title": "CuentaNueva"
+   },
+   "EquipoClub": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "nombre": {
+      "type": "string",
+      "title": "Nombre"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "nombre"
+    ],
+    "title": "EquipoClub"
+   },
+   "EquipoNuevo": {
+    "properties": {
+     "nombre": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Nombre"
+     }
+    },
+    "type": "object",
+    "required": [
+     "nombre"
+    ],
+    "title": "EquipoNuevo"
    },
    "Evento": {
     "properties": {
@@ -900,6 +2934,85 @@
     ],
     "title": "EventoNuevo"
    },
+   "FilaSemaforo": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "apellido": {
+      "type": "string",
+      "title": "Apellido"
+     },
+     "nombre": {
+      "type": "string",
+      "title": "Nombre"
+     },
+     "dorsal": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Dorsal"
+     },
+     "minutos": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MinutosCargados"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "dt": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ValoracionCargada"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "ayudante": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ValoracionCargada"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "coordinador": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ValoracionCargada"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "apellido",
+     "nombre",
+     "dorsal",
+     "minutos",
+     "dt",
+     "ayudante",
+     "coordinador"
+    ],
+    "title": "FilaSemaforo"
+   },
    "Grupo": {
     "properties": {
      "clase": {
@@ -942,6 +3055,45 @@
     "type": "object",
     "title": "HTTPValidationError"
    },
+   "IdEquipo": {
+    "properties": {
+     "equipo_id": {
+      "type": "integer",
+      "title": "Equipo Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "equipo_id"
+    ],
+    "title": "IdEquipo"
+   },
+   "Importados": {
+    "properties": {
+     "agregados": {
+      "type": "integer",
+      "title": "Agregados"
+     },
+     "repetidos": {
+      "type": "integer",
+      "title": "Repetidos"
+     },
+     "errores": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Errores"
+     }
+    },
+    "type": "object",
+    "required": [
+     "agregados",
+     "repetidos",
+     "errores"
+    ],
+    "title": "Importados"
+   },
    "Instante": {
     "properties": {
      "t": {
@@ -956,6 +3108,471 @@
      "t"
     ],
     "title": "Instante"
+   },
+   "Jugador": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id",
+      "description": "El primer número del grupo"
+     },
+     "numeros": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Numeros",
+      "description": "Más de uno: posiblemente la misma persona, sin confirmar"
+     },
+     "equipo": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "home",
+         "away"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Equipo"
+     },
+     "zona": {
+      "type": "string",
+      "enum": [
+       "defensa",
+       "mediocampo",
+       "ataque",
+       "arquero"
+      ],
+      "title": "Zona"
+     },
+     "inicio": {
+      "type": "number",
+      "title": "Inicio"
+     },
+     "ver": {
+      "type": "number",
+      "title": "Ver",
+      "description": "Segundo al que conviene ir para verlo"
+     },
+     "tiempo": {
+      "type": "number",
+      "title": "Tiempo"
+     },
+     "distancia": {
+      "type": "number",
+      "title": "Distancia"
+     },
+     "vel_max": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vel Max",
+      "description": "m/s; None si estuvo muy poco para medirla"
+     },
+     "vel_prom": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vel Prom"
+     },
+     "x": {
+      "type": "number",
+      "title": "X"
+     },
+     "y": {
+      "type": "number",
+      "title": "Y"
+     },
+     "rango_x": {
+      "type": "number",
+      "title": "Rango X"
+     },
+     "rango_y": {
+      "type": "number",
+      "title": "Rango Y"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "numeros",
+     "equipo",
+     "zona",
+     "inicio",
+     "ver",
+     "tiempo",
+     "distancia",
+     "vel_max",
+     "vel_prom",
+     "x",
+     "y",
+     "rango_x",
+     "rango_y"
+    ],
+    "title": "Jugador"
+   },
+   "JugadorNuevo": {
+    "properties": {
+     "apellido": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Apellido"
+     },
+     "nombre": {
+      "type": "string",
+      "maxLength": 60,
+      "title": "Nombre",
+      "default": ""
+     },
+     "dorsal": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 99.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Dorsal"
+     }
+    },
+    "type": "object",
+    "required": [
+     "apellido"
+    ],
+    "title": "JugadorNuevo"
+   },
+   "JugadorPlantel": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "apellido": {
+      "type": "string",
+      "title": "Apellido"
+     },
+     "nombre": {
+      "type": "string",
+      "title": "Nombre"
+     },
+     "dorsal": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Dorsal"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "apellido",
+     "nombre",
+     "dorsal"
+    ],
+    "title": "JugadorPlantel"
+   },
+   "Minutos": {
+    "properties": {
+     "minutos": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 130.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Minutos"
+     }
+    },
+    "type": "object",
+    "required": [
+     "minutos"
+    ],
+    "title": "Minutos"
+   },
+   "MinutosCargados": {
+    "properties": {
+     "valor": {
+      "type": "integer",
+      "title": "Valor"
+     },
+     "autor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Autor"
+     },
+     "fecha": {
+      "type": "string",
+      "title": "Fecha"
+     }
+    },
+    "type": "object",
+    "required": [
+     "valor",
+     "autor",
+     "fecha"
+    ],
+    "title": "MinutosCargados"
+   },
+   "Momento": {
+    "properties": {
+     "patron": {
+      "type": "string",
+      "title": "Patron"
+     },
+     "numero": {
+      "type": "integer",
+      "title": "Numero"
+     },
+     "equipo": {
+      "type": "string",
+      "enum": [
+       "home",
+       "away"
+      ],
+      "title": "Equipo"
+     },
+     "descripcion": {
+      "type": "string",
+      "title": "Descripcion"
+     },
+     "valor": {
+      "type": "number",
+      "title": "Valor"
+     },
+     "ocurrencias": {
+      "type": "integer",
+      "title": "Ocurrencias"
+     },
+     "severidad": {
+      "type": "number",
+      "title": "Severidad",
+      "description": "Solo ordena la lista: no predice nada (decisiones.md)"
+     },
+     "mismo_jugador": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Mismo Jugador"
+     },
+     "detenido": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Detenido",
+      "description": "Parte de sus tramos con el juego detenido; None si no está marcado"
+     },
+     "tramos": {
+      "items": {
+       "$ref": "#/components/schemas/Tramo"
+      },
+      "type": "array",
+      "title": "Tramos"
+     },
+     "revision": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Revision"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "patron",
+     "numero",
+     "equipo",
+     "descripcion",
+     "valor",
+     "ocurrencias",
+     "severidad",
+     "mismo_jugador",
+     "detenido",
+     "tramos",
+     "revision"
+    ],
+    "title": "Momento"
+   },
+   "Momentos": {
+    "properties": {
+     "impedimento": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Impedimento",
+      "description": "Por qué no se pudo calcular; None si se calculó"
+     },
+     "control": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ControlTiempos"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si los equipos cambiaron de lado entre los tiempos"
+     },
+     "momentos": {
+      "items": {
+       "$ref": "#/components/schemas/Momento"
+      },
+      "type": "array",
+      "title": "Momentos"
+     },
+     "no_evaluados": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "No Evaluados"
+     },
+     "avisos": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Avisos"
+     },
+     "criterios": {
+      "$ref": "#/components/schemas/Criterios"
+     },
+     "detenido_fuente": {
+      "type": "string",
+      "enum": [
+       "tagueado",
+       "estimado"
+      ],
+      "title": "Detenido Fuente"
+     },
+     "paradas": {
+      "type": "integer",
+      "title": "Paradas"
+     },
+     "pelotas_paradas": {
+      "type": "integer",
+      "title": "Pelotas Paradas"
+     }
+    },
+    "type": "object",
+    "required": [
+     "impedimento",
+     "control",
+     "momentos",
+     "no_evaluados",
+     "avisos",
+     "criterios",
+     "detenido_fuente",
+     "paradas",
+     "pelotas_paradas"
+    ],
+    "title": "Momentos"
+   },
+   "Opiniones": {
+    "properties": {
+     "momentos": {
+      "items": {
+       "$ref": "#/components/schemas/Conteo"
+      },
+      "type": "array",
+      "title": "Momentos"
+     },
+     "tramos": {
+      "items": {
+       "$ref": "#/components/schemas/Conteo"
+      },
+      "type": "array",
+      "title": "Tramos"
+     },
+     "comentarios": {
+      "items": {
+       "$ref": "#/components/schemas/Comentario"
+      },
+      "type": "array",
+      "title": "Comentarios"
+     }
+    },
+    "type": "object",
+    "required": [
+     "momentos",
+     "tramos",
+     "comentarios"
+    ],
+    "title": "Opiniones",
+    "description": "Lo que dijo el cuerpo técnico en todos los partidos."
+   },
+   "Orden": {
+    "properties": {
+     "equipo": {
+      "type": "string",
+      "enum": [
+       "home",
+       "away"
+      ],
+      "title": "Equipo"
+     },
+     "ids": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "maxItems": 200,
+      "title": "Ids"
+     }
+    },
+    "type": "object",
+    "required": [
+     "equipo",
+     "ids"
+    ],
+    "title": "Orden"
    },
    "Parada": {
     "properties": {
@@ -1121,6 +3738,255 @@
     "title": "Posiciones",
     "description": "Por columnas, para que un partido entero entre en un solo pedido. El\ncuadro `i` está en el segundo `tiempos[i]`, y sus filas van de `desde[i]` a\n`desde[i + 1]` en `track`, `grupo`, `x` e `y`."
    },
+   "Registro": {
+    "properties": {
+     "fecha": {
+      "type": "string",
+      "title": "Fecha"
+     },
+     "autor": {
+      "type": "string",
+      "title": "Autor"
+     },
+     "accion": {
+      "type": "string",
+      "title": "Accion"
+     },
+     "sobre": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sobre"
+     },
+     "detalle": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Detalle"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fecha",
+     "autor",
+     "accion",
+     "sobre",
+     "detalle"
+    ],
+    "title": "Registro"
+   },
+   "Revision": {
+    "properties": {
+     "veredicto": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "util",
+         "correcto",
+         "no_se_ve"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Veredicto"
+     },
+     "comentario": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Comentario"
+     },
+     "autor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Autor"
+     },
+     "fecha": {
+      "type": "string",
+      "title": "Fecha"
+     }
+    },
+    "type": "object",
+    "required": [
+     "veredicto",
+     "autor",
+     "fecha"
+    ],
+    "title": "Revision"
+   },
+   "RevisionNueva": {
+    "properties": {
+     "patron": {
+      "type": "string",
+      "maxLength": 60,
+      "title": "Patron"
+     },
+     "numero": {
+      "type": "integer",
+      "title": "Numero"
+     },
+     "veredicto": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "util",
+         "correcto",
+         "no_se_ve"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Veredicto"
+     },
+     "comentario": {
+      "type": "string",
+      "maxLength": 500,
+      "title": "Comentario",
+      "default": ""
+     },
+     "criterios": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Criterios"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Con los que apareció el momento; None: los vigentes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "patron",
+     "numero",
+     "veredicto"
+    ],
+    "title": "RevisionNueva"
+   },
+   "RevisionTramo": {
+    "properties": {
+     "patron": {
+      "type": "string",
+      "maxLength": 60,
+      "title": "Patron"
+     },
+     "numero": {
+      "type": "integer",
+      "title": "Numero"
+     },
+     "inicio": {
+      "type": "number",
+      "title": "Inicio"
+     },
+     "veredicto": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "util",
+         "correcto",
+         "no_se_ve"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Veredicto"
+     },
+     "criterios": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Criterios"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "patron",
+     "numero",
+     "inicio",
+     "veredicto"
+    ],
+    "title": "RevisionTramo"
+   },
+   "Semaforo": {
+    "properties": {
+     "partido": {
+      "type": "string",
+      "title": "Partido"
+     },
+     "dos_tiempos": {
+      "type": "boolean",
+      "title": "Dos Tiempos"
+     },
+     "equipo": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EquipoClub"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "jugadores": {
+      "items": {
+       "$ref": "#/components/schemas/FilaSemaforo"
+      },
+      "type": "array",
+      "title": "Jugadores"
+     },
+     "historial": {
+      "items": {
+       "$ref": "#/components/schemas/CambioSemaforo"
+      },
+      "type": "array",
+      "title": "Historial"
+     }
+    },
+    "type": "object",
+    "required": [
+     "partido",
+     "dos_tiempos",
+     "equipo",
+     "jugadores",
+     "historial"
+    ],
+    "title": "Semaforo"
+   },
    "Tiempo": {
     "properties": {
      "match_name": {
@@ -1164,14 +4030,91 @@
      "emoji": {
       "type": "string",
       "title": "Emoji"
+     },
+     "alcance": {
+      "type": "string",
+      "enum": [
+       "home",
+       "away",
+       "both"
+      ],
+      "title": "Alcance",
+      "description": "Para qué equipo aparece el botón",
+      "default": "both"
+     },
+     "id": {
+      "type": "integer",
+      "title": "Id"
      }
     },
     "type": "object",
     "required": [
      "nombre",
-     "emoji"
+     "emoji",
+     "id"
     ],
     "title": "TipoEvento"
+   },
+   "TipoNuevo": {
+    "properties": {
+     "nombre": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Nombre"
+     },
+     "emoji": {
+      "type": "string",
+      "maxLength": 8,
+      "title": "Emoji",
+      "default": ""
+     },
+     "alcance": {
+      "type": "string",
+      "enum": [
+       "home",
+       "away",
+       "both"
+      ],
+      "title": "Alcance",
+      "description": "Para qué equipo aparece el botón",
+      "default": "both"
+     }
+    },
+    "type": "object",
+    "required": [
+     "nombre"
+    ],
+    "title": "TipoNuevo"
+   },
+   "Tramo": {
+    "properties": {
+     "inicio": {
+      "type": "number",
+      "title": "Inicio"
+     },
+     "fin": {
+      "type": "number",
+      "title": "Fin"
+     },
+     "revision": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Revision"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "inicio",
+     "fin",
+     "revision"
+    ],
+    "title": "Tramo"
    },
    "Usuario": {
     "properties": {
@@ -1261,6 +4204,66 @@
      "type"
     ],
     "title": "ValidationError"
+   },
+   "ValoracionCargada": {
+    "properties": {
+     "valor": {
+      "type": "string",
+      "enum": [
+       "bajo",
+       "regular",
+       "destacado"
+      ],
+      "title": "Valor"
+     },
+     "autor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Autor"
+     },
+     "fecha": {
+      "type": "string",
+      "title": "Fecha"
+     }
+    },
+    "type": "object",
+    "required": [
+     "valor",
+     "autor",
+     "fecha"
+    ],
+    "title": "ValoracionCargada"
+   },
+   "ValoracionNueva": {
+    "properties": {
+     "valor": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "bajo",
+         "regular",
+         "destacado"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Valor"
+     }
+    },
+    "type": "object",
+    "required": [
+     "valor"
+    ],
+    "title": "ValoracionNueva"
    }
   }
  }

@@ -38,14 +38,12 @@ if str(_BACKEND) not in sys.path:
 from src.analysis.tactical_patterns import (
     CRITERIOS_POR_DEFECTO,
     criterios_completos,
-    detectar_fases,
-    asignar_lineas,
-    detectar_patrones,
 )
+from src.analysis.momentos import calcular, paradas_tagueadas, pelotas_paradas
 from src.analysis.lados import control_entre_tiempos
 from src.db import revision_patrones_repo as revisiones
 from components.sesion import puede, usuario_actual
-from components.tagging import format_time, get_events, get_paradas
+from components.tagging import format_time
 from theme import TEAM_COLORS, TEAM_LABELS
 
 # Nombres amigables para los patrones
@@ -57,48 +55,12 @@ PATRON_TITULOS = {
 }
 
 
-def _pelotas_paradas(match_name: str | None) -> tuple:
-    """Segundos de los eventos "Pelota parada" tagueados en este video (por
-    nombre, sin importar mayúsculas: los tipos de evento son configurables).
-    Es lo que usa la excepción por pelota parada, no la detección de pelota."""
-    if not match_name:
-        return ()
-    eventos = get_events(match_name)
-    if eventos.empty:
-        return ()
-    es_pp = eventos["tag_type"].fillna("").str.strip().str.lower() == "pelota parada"
-    # Desde el comienzo del clip del tag (5 s antes de apretar el botón).
-    return tuple(sorted(float(t) for t in eventos.loc[es_pp, "inicio_sec"]))
-
-
-def _paradas_tagueadas(match_name: str | None) -> tuple:
-    """Las paradas cerradas del botón "Juego detenido" en este video:
-    ((inicio, fin), ...). Si hay, los patrones las usan en vez de la
-    estimación por el movimiento (ver _calcular)."""
-    if not match_name:
-        return ()
-    paradas = get_paradas(match_name, solo_cerradas=True)
-    return tuple((float(a), float(b)) for a, b in zip(paradas["inicio_sec"], paradas["fin_sec"]))
-
-
-def _calcular(df: pd.DataFrame, criterios: dict, pelotas_paradas: tuple = (),
-              paradas: tuple = ()) -> tuple[pd.DataFrame, list[str], list[str]]:
-    """`paradas`: las tagueadas con el botón "Juego detenido". Si hay, marcan
-    el juego detenido en lugar de la estimación por el movimiento
-    (estado_juego.py): las vio una persona. Queda anotado en
-    attrs["juego_detenido_fuente"] ("tagueado" o "estimado")."""
-    if "team" not in df.columns or df["team"].dropna().empty:
-        return pd.DataFrame(), [], ["Falta la columna 'team' en el archivo."]
+def _calcular(*args) -> tuple[pd.DataFrame, list[str], list[str]]:
+    """momentos.calcular(), con el error como aviso en la pantalla."""
     try:
-        fases = detectar_fases(df, umbral_avance_ms=criterios["umbral_avance_ms"])
-        lineas = asignar_lineas(df)
-        juego_detenido = (pd.DataFrame(list(paradas), columns=["inicio", "fin"]) if paradas else None)
-        patrones = detectar_patrones(df, fases, lineas, criterios=criterios, pelotas_paradas=pelotas_paradas,
-                                     juego_detenido=juego_detenido)
-        patrones.attrs["juego_detenido_fuente"] = "tagueado" if paradas else "estimado"
-        return patrones, patrones.attrs.get("patrones_no_evaluados", []), patrones.attrs.get("avisos", [])
-    except Exception as e:
-        return pd.DataFrame(), [], [f"Error al calcular patrones: {str(e)}"]
+        return calcular(*args)
+    except Exception as e:  # noqa: BLE001
+        return pd.DataFrame(), [], [f"Error al calcular patrones: {e}"]
 
 
 @st.cache_data(show_spinner="Analizando patrones tácticos en el partido…")
@@ -460,9 +422,9 @@ def _render_probar_criterios(df: pd.DataFrame, match_name: str, patrones: pd.Dat
                    "Los momentos nuevos se pueden calificar acá mismo, para juntar evidencia antes de cambiar un criterio.")
         if any(_clave_perilla(n) not in st.session_state for g in _PERILLAS.values() for n, *_ in g):
             _restablecer_perillas()
-        pelotas_paradas = _pelotas_paradas(match_name)
-        st.caption(f"En este video hay **{len(pelotas_paradas)}** «Pelota parada» tagueadas"
-                   + (" (sin tags, la excepción no tiene efecto)." if not pelotas_paradas else "."))
+        tagueadas = pelotas_paradas(match_name)
+        st.caption(f"En este video hay **{len(tagueadas)}** «Pelota parada» tagueadas"
+                   + (" (sin tags, la excepción no tiene efecto)." if not tagueadas else "."))
         with st.form("probar_criterios", border=False):
             prueba = {}
             for titulo, grupo in _PERILLAS.items():
@@ -483,8 +445,8 @@ def _render_probar_criterios(df: pd.DataFrame, match_name: str, patrones: pd.Dat
         if not cambiados:
             st.info("Son los criterios actuales: el resultado es el de arriba.")
             return
-        nuevos, _no_eval, _avisos = _calcular_con_criterios(df, st.session_state["_criterios_probados"], pelotas_paradas,
-                                                            _paradas_tagueadas(match_name))
+        nuevos, _no_eval, _avisos = _calcular_con_criterios(df, st.session_state["_criterios_probados"], tagueadas,
+                                                            paradas_tagueadas(match_name))
         titulo_detenido, ayuda_detenido = _texto_juego_detenido(nuevos.attrs.get("juego_detenido_fuente", "estimado"))
         actuales = set(zip(patrones["patron"], patrones["track_id"])) if not patrones.empty else set()
         probados = set(zip(nuevos["patron"], nuevos["track_id"])) if not nuevos.empty else set()
@@ -552,8 +514,8 @@ def render_tactical_patterns_tab(df: pd.DataFrame) -> None:
         else:
             st.warning(texto)
 
-    paradas = _paradas_tagueadas(match_name)
-    patrones, no_evaluados, avisos = _calcular_patrones_cached(df, _pelotas_paradas(match_name), paradas)
+    paradas = paradas_tagueadas(match_name)
+    patrones, no_evaluados, avisos = _calcular_patrones_cached(df, pelotas_paradas(match_name), paradas)
     fuente_detenido = patrones.attrs.get("juego_detenido_fuente", "estimado")
     criterios_vigentes = patrones.attrs.get("criterios") or criterios_completos()
     vigentes = revisiones.vigentes(match_name) if match_name else {}

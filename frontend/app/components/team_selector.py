@@ -18,21 +18,12 @@ from pathlib import Path
 
 import streamlit as st
 
-_SRC = Path(__file__).resolve().parents[3] / "backend" / "src"
-if str(_SRC) not in sys.path:
-    sys.path.insert(0, str(_SRC))
+_BACKEND = Path(__file__).resolve().parents[3] / "backend"
+if str(_BACKEND) not in sys.path:
+    sys.path.insert(0, str(_BACKEND))
 
-from db import partido_repo  # noqa: E402
-from db import team_repo as repo  # noqa: E402
-
-
-def _asignar_equipo(match_name: str, team_id: int) -> None:
-    """Asigna el equipo a `match_name` y, si pertenece a un partido de dos
-    tiempos, también al otro tiempo."""
-    repo.set_match_team(match_name, team_id)
-    otro = partido_repo.otro_tiempo(match_name)
-    if otro:
-        repo.set_match_team(otro["match_name"], team_id)
+from src.db import partido_repo  # noqa: E402
+from src.db import team_repo as repo  # noqa: E402
 
 
 def render_team_selector(match_name: str) -> dict | None:
@@ -59,7 +50,7 @@ def render_team_selector(match_name: str) -> dict | None:
         ) if nombres else None
         if elegido and (asignado is None or asignado["team_name"] != elegido):
             team_id = next(t["id"] for t in equipos if t["name"] == elegido)
-            _asignar_equipo(match_name, team_id)
+            repo.asignar_equipo(match_name, team_id)
             st.rerun()
 
     with col_new:
@@ -72,7 +63,7 @@ def render_team_selector(match_name: str) -> dict | None:
                     st.warning("Ya existe un equipo con ese nombre.")
                 else:
                     team_id = repo.create_team(nuevo_nombre)
-                    _asignar_equipo(match_name, team_id)
+                    repo.asignar_equipo(match_name, team_id)
                     st.rerun()
 
     return repo.get_match_team(match_name)

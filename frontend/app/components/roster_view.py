@@ -21,7 +21,6 @@ lista sin editar; el permiso se vuelve a chequear acá adentro. Cada alta,
 corrección y baja queda en el registro de accesos, con quién la hizo: son
 datos personales de los jugadores (ver la sección 5.2 del informe).
 """
-import io
 import sys
 from pathlib import Path
 
@@ -31,104 +30,16 @@ import streamlit as st
 # backend/src/ es hermano de frontend/app/, no un subdirectorio — no queda en sys.path solo
 # por correr `streamlit run frontend/app/main.py` (a diferencia de components/, que
 # sí queda porque Streamlit agrega el directorio del script principal).
-_SRC = Path(__file__).resolve().parents[3] / "backend" / "src"
-if str(_SRC) not in sys.path:
-    sys.path.insert(0, str(_SRC))
+_BACKEND = Path(__file__).resolve().parents[3] / "backend"
+if str(_BACKEND) not in sys.path:
+    sys.path.insert(0, str(_BACKEND))
 
-from db import roster_repo as repo, team_repo  # noqa: E402
 from components.sesion import puede, usuario_actual  # noqa: E402
-# Por src.db (no db): el mismo módulo que usa sesion.py.
-from src.db import registro_repo  # noqa: E402
+from src.db import registro_repo, team_repo  # noqa: E402
+from src.db import roster_repo as repo  # noqa: E402
+from src.db.plantel import aplicar, cambios_plantel, nuevos_del_csv  # noqa: E402
 
 _COLUMNAS = ["Apellido", "Nombre", "Dorsal"]
-
-
-def _dorsal(valor) -> int | None:
-    if valor is None or pd.isna(valor) or str(valor).strip() == "":
-        return None
-    numero = int(float(valor))
-    if not 0 <= numero <= 99:
-        raise ValueError(f"Dorsal fuera de rango: {numero} (va de 0 a 99).")
-    return numero
-
-
-def _texto(valor) -> str:
-    return "" if valor is None or pd.isna(valor) else str(valor).strip()
-
-
-def cambios_plantel(originales: list[dict], editado: pd.DataFrame) -> dict:
-    """Compara el plantel guardado con la planilla editada.
-
-    `originales`: filas de roster_repo.list_players_raw. `editado`: el
-    DataFrame del editor, con columnas id, Apellido, Nombre, Dorsal (id
-    vacío en las filas nuevas). Devuelve {"altas", "ediciones", "bajas",
-    "errores"}; las filas nuevas sin nada escrito se ignoran.
-    """
-    por_id = {p["id"]: p for p in originales}
-    altas, ediciones, errores = [], [], []
-    vistos = set()
-    for i, fila in editado.reset_index(drop=True).iterrows():
-        apellido, nombre = _texto(fila.get("Apellido")), _texto(fila.get("Nombre"))
-        pid = fila.get("id")
-        pid = None if pid is None or pd.isna(pid) else int(pid)
-        if pid is None and not apellido and not nombre and _texto(fila.get("Dorsal")) == "":
-            continue   # fila nueva vacía
-        try:
-            dorsal = _dorsal(fila.get("Dorsal"))
-        except (ValueError, TypeError) as e:
-            errores.append(f"Fila {i + 1}: {e}")
-            continue
-        if not apellido:
-            errores.append(f"Fila {i + 1}: falta el apellido.")
-            continue
-        if pid is None:
-            altas.append({"apellido": apellido, "nombre": nombre, "dorsal": dorsal})
-            continue
-        vistos.add(pid)
-        antes = por_id.get(pid)
-        if antes and (antes.get("apellido") or "", antes.get("nombre") or "", antes.get("jersey_number")) != \
-                (apellido, nombre, dorsal):
-            ediciones.append({"id": pid, "apellido": apellido, "nombre": nombre, "dorsal": dorsal, "antes": antes})
-    bajas = [p for pid, p in por_id.items() if pid not in vistos]
-    return {"altas": altas, "ediciones": ediciones, "bajas": bajas, "errores": errores}
-
-
-def _aplicar(team_id: int, cambios: dict) -> None:
-    yo = usuario_actual()
-    for a in cambios["altas"]:
-        repo.add_player(team_id, a["apellido"], a["nombre"], a["dorsal"])
-        registro_repo.registrar("plantel_alta", yo, objetivo=repo.nombre_completo(a["nombre"], a["apellido"]),
-                                detalle=f"dorsal {a['dorsal'] if a['dorsal'] is not None else '-'} · equipo {team_id}")
-    for e in cambios["ediciones"]:
-        repo.update_player(e["id"], e["apellido"], e["nombre"], e["dorsal"])
-        antes = e["antes"]
-        registro_repo.registrar(
-            "plantel_edicion", yo, objetivo=repo.nombre_completo(e["nombre"], e["apellido"]),
-            detalle=f"{antes['full_name']} #{antes['jersey_number'] if antes['jersey_number'] is not None else '-'} → "
-                    f"{repo.nombre_completo(e['nombre'], e['apellido'])} "
-                    f"#{e['dorsal'] if e['dorsal'] is not None else '-'} · equipo {team_id}")
-    for b in cambios["bajas"]:
-        repo.remove_player(b["id"])
-        registro_repo.registrar("plantel_baja", yo, objetivo=b["full_name"],
-                                detalle=f"dorsal {b['jersey_number'] if b['jersey_number'] is not None else '-'} "
-                                        f"· equipo {team_id}")
-
-
-def leer_csv(contenido: bytes) -> pd.DataFrame:
-    """Plantilla del club desde un CSV (separado por coma o punto y coma),
-    con columnas apellido y nombre, y opcionalmente dorsal (en cualquier
-    orden, sin importar mayúsculas ni tildes en el encabezado)."""
-    df = pd.read_csv(io.BytesIO(contenido), sep=None, engine="python", dtype=str)
-    normal = {c: c.strip().lower().replace("ú", "u").replace("í", "i") for c in df.columns}
-    df = df.rename(columns=normal)
-    if "apellido" not in df.columns:
-        raise ValueError("El CSV tiene que tener una columna 'apellido' (y 'nombre'; 'dorsal' es opcional).")
-    return pd.DataFrame({
-        "id": None,
-        "Apellido": df["apellido"],
-        "Nombre": df["nombre"] if "nombre" in df.columns else "",
-        "Dorsal": df["dorsal"] if "dorsal" in df.columns else None,
-    })
 
 
 def _tabla(jugadores: list[dict]) -> pd.DataFrame:
@@ -148,10 +59,14 @@ def _elegir_equipo(equipo_por_defecto: int | None, editable: bool) -> int | None
                 if not nombre.strip():
                     st.warning("Escribí un nombre.")
                 else:
-                    nuevo = team_repo.create_team(nombre.strip())
-                    registro_repo.registrar("equipo_creado", usuario_actual(), objetivo=nombre.strip())
-                    st.session_state["plantel_equipo"] = nuevo
-                    st.rerun()
+                    try:
+                        nuevo = team_repo.create_team(nombre.strip())
+                    except ValueError as e:
+                        st.warning(str(e))
+                    else:
+                        registro_repo.registrar("equipo_creado", usuario_actual(), objetivo=nombre.strip())
+                        st.session_state["plantel_equipo"] = nuevo
+                        st.rerun()
     if not equipos:
         col_eq.info("Todavía no hay equipos. Creá uno con «Nuevo equipo».")
         return None
@@ -202,7 +117,7 @@ def render_plantel(equipo_por_defecto: int | None = None, solo_lectura: bool = F
     col_guardar, col_resumen = st.columns([1, 3], vertical_alignment="center")
     if col_guardar.button("Guardar cambios", type="primary", icon=":material/save:", key="plantel_guardar",
                           disabled=not resumen or bool(cambios["errores"]), width="stretch"):
-        _aplicar(team_id, cambios)
+        aplicar(team_id, cambios, usuario_actual())
         st.session_state["_plantel_version"] = st.session_state.get("_plantel_version", 0) + 1
         st.toast("Plantel guardado: " + ", ".join(resumen))
         st.rerun()
@@ -215,18 +130,17 @@ def render_plantel(equipo_por_defecto: int | None = None, solo_lectura: bool = F
                                    label_visibility="collapsed")
         if archivo is not None:
             try:
-                importados = cambios_plantel([], leer_csv(archivo.getvalue()))
-            except (ValueError, pd.errors.ParserError) as e:
+                importados = nuevos_del_csv(archivo.getvalue(), jugadores)
+            except ValueError as e:
                 st.error(f"No se pudo leer el CSV: {e}")
                 return
-            ya = {(p.get("apellido") or "").lower() + "|" + (p.get("nombre") or "").lower() for p in jugadores}
-            nuevos = [a for a in importados["altas"] if f"{a['apellido'].lower()}|{a['nombre'].lower()}" not in ya]
+            nuevos = importados["altas"]
             for error in importados["errores"]:
                 st.error(error)
             st.write(f"{len(nuevos)} jugadores para agregar"
-                     + (f" ({len(importados['altas']) - len(nuevos)} ya estaban)" if len(nuevos) < len(importados["altas"]) else ""))
+                     + (f" ({importados['repetidos']} ya estaban)" if importados["repetidos"] else ""))
             if nuevos and st.button(f"Agregar {len(nuevos)} jugadores", key="plantel_importar", type="primary"):
-                _aplicar(team_id, {"altas": nuevos, "ediciones": [], "bajas": []})
+                aplicar(team_id, {"altas": nuevos, "ediciones": [], "bajas": []}, usuario_actual())
                 st.session_state["_plantel_version"] = st.session_state.get("_plantel_version", 0) + 1
                 st.toast(f"Importados {len(nuevos)} jugadores")
                 st.rerun()

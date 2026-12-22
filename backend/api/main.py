@@ -1,11 +1,13 @@
 """
-API del backend — lo que la interfaz necesita para la Mesa táctica
-===================================================================
+API del backend: partidos, posiciones, video, tags y paradas
+============================================================
 Correr con:
     python3 backend/api/main.py        # http://127.0.0.1:8000 (solo esta laptop)
-También sirve la interfaz, si está compilada (frontend/dist, con `npm run build`).
+El resto está en sesion.py (ingreso y permisos), analisis.py (jugadores y
+patrones) y club.py (semáforo, plantel y usuarios). También sirve la interfaz,
+si está compilada (frontend/dist, con `npm run build`).
 
-El contrato es el OpenAPI que FastAPI arma con los modelos de este archivo:
+El contrato es el OpenAPI que FastAPI arma con los modelos de estos archivos:
 http://127.0.0.1:8000/openapi.json (/docs lo muestra, pero necesita internet).
 
 Reglas (ver AGENTS.md): acá se recibe, se valida y se responde; la lógica está
@@ -14,17 +16,14 @@ en backend/src/. Todo pide sesión, y los permisos son los del dashboard
 estar entre los procesados: nunca se arma una ruta con lo que manda el navegador.
 """
 import json
-import logging
-import secrets
 import sys
-import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Literal
 
 import numpy as np
 import pandas as pd
-from fastapi import Cookie, Depends, FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -32,101 +31,34 @@ from pydantic import BaseModel, Field
 _BACKEND = Path(__file__).resolve().parents[1]
 if str(_BACKEND) not in sys.path:
     sys.path.insert(0, str(_BACKEND))
+from api import analisis, club, sesion  # noqa: E402
+from api.sesion import NombrePartido, QuienTaguea, UsuarioActual  # noqa: E402
 from src import partidos  # noqa: E402
-from src.db import eventos_repo, registro_repo, respaldo, usuarios_repo  # noqa: E402
+from src.db import (  # noqa: E402
+    eventos_repo,
+    partido_repo,
+    revision_patrones_repo,
+    roster_repo,
+    semaforo_repo,
+    usuarios_repo,
+)
 from src.homography.medidas_cancha import medidas_de_df  # noqa: E402
-
-COOKIE = "veta_sesion"
 
 
 @asynccontextmanager
 async def _al_arrancar(_app):
     usuarios_repo.init_usuarios_table()
     eventos_repo.init_db()
+    partido_repo.init_partidos_table()
+    revision_patrones_repo.init_revision_table()
+    roster_repo.init_roster_table()
+    semaforo_repo.init_semaforo_tables()
     yield
 
 
 app = FastAPI(title="Veta Analytics", lifespan=_al_arrancar)
-
-
-# ── Sesión ──────────────────────────────────────────────────
-# shortcut: en memoria, así que al reiniciar la API hay que volver a ingresar; pasar a la base si corre en más de un proceso.
-_sesiones: dict[str, dict] = {}   # token → {"usuario_id", "ultima"}
-
-
-class Credenciales(BaseModel):
-    usuario: str = Field(max_length=100)
-    contrasena: str = Field(max_length=200)
-
-
-class Usuario(BaseModel):
-    usuario: str
-    nombre: str
-    rol: Literal["admin", "analyst", "coach", "viewer"]
-    funcion: str | None
-    permisos: list[str]
-
-
-def _usuario_publico(u: dict) -> dict:
-    return {**u, "permisos": sorted(usuarios_repo.PERMISOS[u["rol"]])}
-
-
-def usuario_actual(veta_sesion: Annotated[str | None, Cookie()] = None) -> dict:
-    """El usuario de la sesión; 401 si no hay, venció o lo desactivaron. Se
-    relee de la base en cada pedido, y cada pedido cuenta como actividad."""
-    sesion = _sesiones.get(veta_sesion or "")
-    usuario = usuarios_repo.obtener(sesion["usuario_id"]) if sesion else None
-    if sesion and usuario and usuario["activo"]:
-        if time.time() - sesion["ultima"] <= usuarios_repo.INACTIVIDAD_MAX_MIN * 60:
-            sesion["ultima"] = time.time()
-            return usuario
-        registro_repo.registrar("sesion_vencida", usuario, objetivo=usuario["usuario"],
-                                detalle=f"{usuarios_repo.INACTIVIDAD_MAX_MIN} min sin actividad")
-    _sesiones.pop(veta_sesion or "", None)
-    raise HTTPException(401, "Ingresá para continuar.")
-
-
-def _con_permiso(permiso: str):
-    def verificar(usuario: Annotated[dict, Depends(usuario_actual)]) -> dict:
-        if not usuarios_repo.puede(usuario["rol"], permiso):
-            raise HTTPException(403, "Tu rol no puede hacer esto.")
-        return usuario
-    return verificar
-
-
-QuienTaguea = Annotated[dict, Depends(_con_permiso("taguear"))]
-
-
-@app.post("/api/sesion", response_model=Usuario)
-def ingresar(credenciales: Credenciales, response: Response):
-    try:
-        usuario = usuarios_repo.verificar(credenciales.usuario, credenciales.contrasena)
-    except usuarios_repo.IngresoBloqueado as e:
-        raise HTTPException(429, str(e)) from None
-    if usuario is None:
-        raise HTTPException(401, "Usuario o contraseña incorrectos, o el usuario está desactivado.")
-    try:
-        respaldo.respaldo_si_corresponde()
-    except Exception:  # noqa: BLE001 — un respaldo fallido no puede dejar afuera al usuario
-        logging.getLogger("uvicorn.error").exception("No se pudo hacer el respaldo diario de la base")
-    token = secrets.token_urlsafe(32)
-    _sesiones[token] = {"usuario_id": usuario["id"], "ultima": time.time()}
-    # Sin `secure`: es http en la propia laptop. SameSite evita que otra página use la sesión.
-    response.set_cookie(COOKIE, token, httponly=True, samesite="strict")
-    return _usuario_publico(usuario)
-
-
-@app.get("/api/sesion", response_model=Usuario)
-def quien_soy(usuario: Annotated[dict, Depends(usuario_actual)]):
-    return _usuario_publico(usuario)
-
-
-@app.delete("/api/sesion", status_code=204)
-def salir(usuario: Annotated[dict, Depends(usuario_actual)], response: Response,
-          veta_sesion: Annotated[str | None, Cookie()] = None):
-    _sesiones.pop(veta_sesion, None)
-    registro_repo.registrar("salida", usuario, objetivo=usuario["usuario"])
-    response.delete_cookie(COOKIE)
+for _modulo in (sesion, analisis, club):
+    app.include_router(_modulo.router)
 
 
 # ── Partidos ────────────────────────────────────────────────
@@ -162,17 +94,8 @@ class Posiciones(BaseModel):
     y: list[int] = Field(description="Centímetros; 0 es la banda lejana, que se dibuja arriba")
 
 
-def _partido(match_name: str, _usuario: Annotated[dict, Depends(usuario_actual)]) -> str:
-    if match_name not in partidos.procesados():
-        raise HTTPException(404, "Ese partido no está procesado.")
-    return match_name
-
-
-NombrePartido = Annotated[str, Depends(_partido)]
-
-
 @app.get("/api/partidos", response_model=list[Partido])
-def listar_partidos(_usuario: Annotated[dict, Depends(usuario_actual)]):
+def listar_partidos(_usuario: UsuarioActual):
     return [{"nombre": p["nombre"],
              "tiempos": [{**t, "tiene_video": partidos.video_anotado(t["match_name"]).is_file()} for t in p["tiempos"]]}
             for p in partidos.listar()]
@@ -221,9 +144,25 @@ Equipo = Literal["home", "away"]
 Segundo = Annotated[float, Field(ge=0, le=6 * 3600, allow_inf_nan=False)]
 
 
-class TipoEvento(BaseModel):
+Alcance = Literal["home", "away", "both"]
+
+
+class TipoNuevo(BaseModel):
+    nombre: str = Field(min_length=1, max_length=40)
+    emoji: str = Field("", max_length=8)
+    alcance: Alcance = Field("both", description="Para qué equipo aparece el botón")
+
+
+class TipoEvento(TipoNuevo):
+    id: int
+    # Sin límites de largo: uno creado en el dashboard puede no cumplirlos.
     nombre: str
     emoji: str
+
+
+class Orden(BaseModel):
+    equipo: Literal["home", "away"]
+    ids: list[int] = Field(max_length=200)
 
 
 class EventoNuevo(BaseModel):
@@ -279,10 +218,50 @@ def _validar_tipo(tipo: str, *tambien: str) -> None:
         raise HTTPException(422, f"No existe el tipo de evento «{tipo}».")
 
 
+def _tipos(equipo: str) -> list[dict]:
+    return [{"id": t["id"], "nombre": t["name"], "emoji": t["emoji"], "alcance": t["scope"]}
+            for t in eventos_repo.get_event_types_for_team(equipo)]
+
+
+def _tipo_existente(tipo_id: int) -> None:
+    if tipo_id not in {t["id"] for t in eventos_repo.get_all_event_types()}:
+        raise HTTPException(404, "Ese botón ya no existe. Actualizá la lista.")
+
+
 @app.get("/api/tipos-evento", response_model=list[TipoEvento])
-def tipos_evento(equipo: Equipo, _usuario: Annotated[dict, Depends(usuario_actual)]):
+def tipos_evento(equipo: Equipo, _usuario: UsuarioActual):
     """Los botones de tagueo de ese equipo, en su orden (el atajo N es el N.º)."""
-    return [{"nombre": t["name"], "emoji": t["emoji"]} for t in eventos_repo.get_event_types_for_team(equipo)]
+    return _tipos(equipo)
+
+
+@app.post("/api/tipos-evento", status_code=204)
+def crear_tipo(_usuario: QuienTaguea, tipo: TipoNuevo):
+    ok, mensaje = eventos_repo.create_event_type(tipo.nombre, tipo.alcance, tipo.emoji)
+    if not ok:
+        raise HTTPException(409, mensaje)
+
+
+@app.put("/api/tipos-evento/orden", status_code=204)
+def ordenar_tipos(_usuario: QuienTaguea, orden: Orden):
+    nombres = {t["id"]: t["nombre"] for t in _tipos(orden.equipo)}
+    if sorted(orden.ids) != sorted(nombres):
+        raise HTTPException(409, "Los botones cambiaron mientras los ordenabas. Actualizá la lista.")
+    eventos_repo.reorder_event_types(orden.equipo, [nombres[i] for i in orden.ids])
+
+
+@app.put("/api/tipos-evento/{tipo_id}", status_code=204)
+def corregir_tipo(_usuario: QuienTaguea, tipo_id: int, tipo: TipoNuevo):
+    _tipo_existente(tipo_id)
+    ok, mensaje = eventos_repo.update_event_type(tipo_id, tipo.nombre, tipo.alcance, tipo.emoji)
+    if not ok:
+        raise HTTPException(409, mensaje)
+
+
+@app.delete("/api/tipos-evento/{tipo_id}", status_code=204)
+def borrar_tipo(_usuario: QuienTaguea, tipo_id: int):
+    """Saca el botón. Los eventos ya tagueados quedan."""
+    _tipo_existente(tipo_id)
+    eventos_repo.delete_event_type(tipo_id)
 
 
 @app.get("/api/partidos/{match_name}/eventos", response_model=list[Evento])

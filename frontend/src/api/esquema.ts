@@ -23,6 +23,348 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sesion/contrasena": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Cambiar Mi Contrasena */
+        put: operations["cambiar_mi_contrasena_api_sesion_contrasena_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/partidos/{match_name}/jugadores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Jugadores */
+        get: operations["jugadores_api_partidos__match_name__jugadores_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/partidos/{match_name}/momentos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Momentos */
+        get: operations["momentos_api_partidos__match_name__momentos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/partidos/{match_name}/momentos/probar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Probar Criterios
+         * @description Los momentos que saldrían con otros criterios. No guarda nada.
+         */
+        post: operations["probar_criterios_api_partidos__match_name__momentos_probar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/partidos/{match_name}/momentos/revision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Revisar */
+        put: operations["revisar_api_partidos__match_name__momentos_revision_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/partidos/{match_name}/momentos/revision-tramo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Revisar Tramo */
+        put: operations["revisar_tramo_api_partidos__match_name__momentos_revision_tramo_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/opiniones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Opiniones */
+        get: operations["opiniones_api_opiniones_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/equipos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Equipos */
+        get: operations["equipos_api_equipos_get"];
+        put?: never;
+        /** Crear Equipo */
+        post: operations["crear_equipo_api_equipos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/equipos/{equipo_id}/plantel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver Plantel */
+        get: operations["ver_plantel_api_equipos__equipo_id__plantel_get"];
+        put?: never;
+        /** Agregar Jugador */
+        post: operations["agregar_jugador_api_equipos__equipo_id__plantel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/equipos/{equipo_id}/plantel/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Importar Plantel
+         * @description Agrega los que faltan; no borra ni corrige a nadie.
+         */
+        post: operations["importar_plantel_api_equipos__equipo_id__plantel_csv_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/equipos/{equipo_id}/plantel/{jugador_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Corregir Jugador */
+        put: operations["corregir_jugador_api_equipos__equipo_id__plantel__jugador_id__put"];
+        post?: never;
+        /** Sacar Jugador */
+        delete: operations["sacar_jugador_api_equipos__equipo_id__plantel__jugador_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/partidos/{match_name}/semaforo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Semaforo */
+        get: operations["semaforo_api_partidos__match_name__semaforo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/partidos/{match_name}/equipo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Asignar Equipo
+         * @description El equipo del club que jugó; vale para los dos tiempos.
+         */
+        put: operations["asignar_equipo_api_partidos__match_name__equipo_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/partidos/{match_name}/semaforo/{jugador_id}/minutos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Cargar Minutos */
+        put: operations["cargar_minutos_api_partidos__match_name__semaforo__jugador_id__minutos_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/partidos/{match_name}/semaforo/{jugador_id}/valoracion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Valorar
+         * @description En la columna de la función de quien está ingresado: no se elige.
+         */
+        put: operations["valorar_api_partidos__match_name__semaforo__jugador_id__valoracion_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/usuarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Usuarios */
+        get: operations["usuarios_api_usuarios_get"];
+        put?: never;
+        /** Crear Usuario */
+        post: operations["crear_usuario_api_usuarios_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/usuarios/{cuenta_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Editar Usuario */
+        put: operations["editar_usuario_api_usuarios__cuenta_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/usuarios/{cuenta_id}/contrasena": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Poner Contrasena
+         * @description Para quien se la olvidó. Cierra las sesiones que tuviera abiertas.
+         */
+        put: operations["poner_contrasena_api_usuarios__cuenta_id__contrasena_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/registro": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Registro */
+        get: operations["registro_api_registro_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/partidos": {
         parameters: {
             query?: never;
@@ -87,8 +429,47 @@ export interface paths {
          */
         get: operations["tipos_evento_api_tipos_evento_get"];
         put?: never;
+        /** Crear Tipo */
+        post: operations["crear_tipo_api_tipos_evento_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tipos-evento/orden": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ordenar Tipos */
+        put: operations["ordenar_tipos_api_tipos_evento_orden_put"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tipos-evento/{tipo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Corregir Tipo */
+        put: operations["corregir_tipo_api_tipos_evento__tipo_id__put"];
+        post?: never;
+        /**
+         * Borrar Tipo
+         * @description Saca el botón. Los eventos ya tagueados quedan.
+         */
+        delete: operations["borrar_tipo_api_tipos_evento__tipo_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -188,12 +569,187 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** CambioSemaforo */
+        CambioSemaforo: {
+            /** Fecha */
+            fecha: string;
+            /** Autor */
+            autor: string | null;
+            /** Jugador */
+            jugador: string;
+            /**
+             * Que
+             * @enum {string}
+             */
+            que: "minutos" | "dt" | "ayudante" | "coordinador";
+            /**
+             * Valor
+             * @description None: lo borró
+             */
+            valor: string | null;
+        };
+        /** Comentario */
+        Comentario: {
+            /** Partido */
+            partido: string;
+            /** Patron */
+            patron: string;
+            /** Numero */
+            numero: number;
+            /** Veredicto */
+            veredicto: ("util" | "correcto" | "no_se_ve") | null;
+            /** Comentario */
+            comentario: string;
+            /** Autor */
+            autor: string | null;
+        };
+        /** Conteo */
+        Conteo: {
+            /** Patron */
+            patron: string;
+            /** Util */
+            util: number;
+            /** Correcto */
+            correcto: number;
+            /** No Se Ve */
+            no_se_ve: number;
+        };
+        /** ContrasenaNueva */
+        ContrasenaNueva: {
+            /** Contrasena */
+            contrasena: string;
+        };
+        /** ContrasenaPropia */
+        ContrasenaPropia: {
+            /** Actual */
+            actual: string;
+            /** Nueva */
+            nueva: string;
+        };
+        /** ControlTiempos */
+        ControlTiempos: {
+            /** Ok */
+            ok: boolean;
+            /**
+             * Tiempo
+             * @enum {integer}
+             */
+            tiempo: 1 | 2;
+            /** Motivo */
+            motivo: string;
+        };
         /** Credenciales */
         Credenciales: {
             /** Usuario */
             usuario: string;
             /** Contrasena */
             contrasena: string;
+        };
+        /**
+         * Criterios
+         * @description Los límites son los de las perillas; los valores por defecto, los criterios vigentes.
+         */
+        Criterios: {
+            /**
+             * Umbral Desconexion
+             * @default 0.5
+             */
+            umbral_desconexion: number;
+            /**
+             * Proporcion Desconexion
+             * @default 0.7
+             */
+            proporcion_desconexion: number;
+            /**
+             * Umbral No Achica M
+             * @default 3
+             */
+            umbral_no_achica_m: number;
+            /**
+             * Min Fases Ataque
+             * @default 4
+             */
+            min_fases_ataque: number;
+            /**
+             * Proporcion No Achica
+             * @default 0.5
+             */
+            proporcion_no_achica: number;
+            /**
+             * Umbral Avance Ms
+             * @default 0.3
+             */
+            umbral_avance_ms: number;
+            /**
+             * Ventana Pelota Parada Seg
+             * @default 0
+             */
+            ventana_pelota_parada_seg: number;
+        };
+        /** Csv */
+        Csv: {
+            /** Contenido */
+            contenido: string;
+        };
+        /** Cuenta */
+        Cuenta: {
+            /** Id */
+            id: number;
+            /** Usuario */
+            usuario: string;
+            /** Nombre */
+            nombre: string;
+            /**
+             * Rol
+             * @enum {string}
+             */
+            rol: "admin" | "analyst" | "coach" | "viewer";
+            /** Funcion */
+            funcion: ("dt" | "ayudante" | "coordinador") | null;
+            /** Activo */
+            activo: boolean;
+            /** Ultimo Ingreso */
+            ultimo_ingreso: string | null;
+        };
+        /** CuentaEditada */
+        CuentaEditada: {
+            /**
+             * Rol
+             * @enum {string}
+             */
+            rol: "admin" | "analyst" | "coach" | "viewer";
+            /** Funcion */
+            funcion: ("dt" | "ayudante" | "coordinador") | null;
+            /** Activo */
+            activo: boolean;
+        };
+        /** CuentaNueva */
+        CuentaNueva: {
+            /** Usuario */
+            usuario: string;
+            /** Nombre */
+            nombre: string;
+            /**
+             * Rol
+             * @enum {string}
+             */
+            rol: "admin" | "analyst" | "coach" | "viewer";
+            /** Funcion */
+            funcion?: ("dt" | "ayudante" | "coordinador") | null;
+            /** Contrasena */
+            contrasena: string;
+        };
+        /** EquipoClub */
+        EquipoClub: {
+            /** Id */
+            id: number;
+            /** Nombre */
+            nombre: string;
+        };
+        /** EquipoNuevo */
+        EquipoNuevo: {
+            /** Nombre */
+            nombre: string;
         };
         /** Evento */
         Evento: {
@@ -229,6 +785,21 @@ export interface components {
              */
             t: number;
         };
+        /** FilaSemaforo */
+        FilaSemaforo: {
+            /** Id */
+            id: number;
+            /** Apellido */
+            apellido: string;
+            /** Nombre */
+            nombre: string;
+            /** Dorsal */
+            dorsal: number | null;
+            minutos: components["schemas"]["MinutosCargados"] | null;
+            dt: components["schemas"]["ValoracionCargada"] | null;
+            ayudante: components["schemas"]["ValoracionCargada"] | null;
+            coordinador: components["schemas"]["ValoracionCargada"] | null;
+        };
         /** Grupo */
         Grupo: {
             /** Clase */
@@ -241,10 +812,188 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** IdEquipo */
+        IdEquipo: {
+            /** Equipo Id */
+            equipo_id: number;
+        };
+        /** Importados */
+        Importados: {
+            /** Agregados */
+            agregados: number;
+            /** Repetidos */
+            repetidos: number;
+            /** Errores */
+            errores: string[];
+        };
         /** Instante */
         Instante: {
             /** T */
             t: number;
+        };
+        /** Jugador */
+        Jugador: {
+            /**
+             * Id
+             * @description El primer número del grupo
+             */
+            id: number;
+            /**
+             * Numeros
+             * @description Más de uno: posiblemente la misma persona, sin confirmar
+             */
+            numeros: number[];
+            /** Equipo */
+            equipo: ("home" | "away") | null;
+            /**
+             * Zona
+             * @enum {string}
+             */
+            zona: "defensa" | "mediocampo" | "ataque" | "arquero";
+            /** Inicio */
+            inicio: number;
+            /**
+             * Ver
+             * @description Segundo al que conviene ir para verlo
+             */
+            ver: number;
+            /** Tiempo */
+            tiempo: number;
+            /** Distancia */
+            distancia: number;
+            /**
+             * Vel Max
+             * @description m/s; None si estuvo muy poco para medirla
+             */
+            vel_max: number | null;
+            /** Vel Prom */
+            vel_prom: number | null;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Rango X */
+            rango_x: number;
+            /** Rango Y */
+            rango_y: number;
+        };
+        /** JugadorNuevo */
+        JugadorNuevo: {
+            /** Apellido */
+            apellido: string;
+            /**
+             * Nombre
+             * @default
+             */
+            nombre: string;
+            /** Dorsal */
+            dorsal?: number | null;
+        };
+        /** JugadorPlantel */
+        JugadorPlantel: {
+            /** Id */
+            id: number;
+            /** Apellido */
+            apellido: string;
+            /** Nombre */
+            nombre: string;
+            /** Dorsal */
+            dorsal: number | null;
+        };
+        /** Minutos */
+        Minutos: {
+            /** Minutos */
+            minutos: number | null;
+        };
+        /** MinutosCargados */
+        MinutosCargados: {
+            /** Valor */
+            valor: number;
+            /** Autor */
+            autor: string | null;
+            /** Fecha */
+            fecha: string;
+        };
+        /** Momento */
+        Momento: {
+            /** Patron */
+            patron: string;
+            /** Numero */
+            numero: number;
+            /**
+             * Equipo
+             * @enum {string}
+             */
+            equipo: "home" | "away";
+            /** Descripcion */
+            descripcion: string;
+            /** Valor */
+            valor: number;
+            /** Ocurrencias */
+            ocurrencias: number;
+            /**
+             * Severidad
+             * @description Solo ordena la lista: no predice nada (decisiones.md)
+             */
+            severidad: number;
+            /** Mismo Jugador */
+            mismo_jugador: number[];
+            /**
+             * Detenido
+             * @description Parte de sus tramos con el juego detenido; None si no está marcado
+             */
+            detenido: number | null;
+            /** Tramos */
+            tramos: components["schemas"]["Tramo"][];
+            revision: components["schemas"]["Revision"] | null;
+        };
+        /** Momentos */
+        Momentos: {
+            /**
+             * Impedimento
+             * @description Por qué no se pudo calcular; None si se calculó
+             */
+            impedimento: string | null;
+            /** @description Si los equipos cambiaron de lado entre los tiempos */
+            control: components["schemas"]["ControlTiempos"] | null;
+            /** Momentos */
+            momentos: components["schemas"]["Momento"][];
+            /** No Evaluados */
+            no_evaluados: string[];
+            /** Avisos */
+            avisos: string[];
+            criterios: components["schemas"]["Criterios"];
+            /**
+             * Detenido Fuente
+             * @enum {string}
+             */
+            detenido_fuente: "tagueado" | "estimado";
+            /** Paradas */
+            paradas: number;
+            /** Pelotas Paradas */
+            pelotas_paradas: number;
+        };
+        /**
+         * Opiniones
+         * @description Lo que dijo el cuerpo técnico en todos los partidos.
+         */
+        Opiniones: {
+            /** Momentos */
+            momentos: components["schemas"]["Conteo"][];
+            /** Tramos */
+            tramos: components["schemas"]["Conteo"][];
+            /** Comentarios */
+            comentarios: components["schemas"]["Comentario"][];
+        };
+        /** Orden */
+        Orden: {
+            /**
+             * Equipo
+             * @enum {string}
+             */
+            equipo: "home" | "away";
+            /** Ids */
+            ids: number[];
         };
         /** Parada */
         Parada: {
@@ -309,6 +1058,70 @@ export interface components {
              */
             y: number[];
         };
+        /** Registro */
+        Registro: {
+            /** Fecha */
+            fecha: string;
+            /** Autor */
+            autor: string;
+            /** Accion */
+            accion: string;
+            /** Sobre */
+            sobre: string | null;
+            /** Detalle */
+            detalle: string | null;
+        };
+        /** Revision */
+        Revision: {
+            /** Veredicto */
+            veredicto: ("util" | "correcto" | "no_se_ve") | null;
+            /** Comentario */
+            comentario?: string | null;
+            /** Autor */
+            autor: string | null;
+            /** Fecha */
+            fecha: string;
+        };
+        /** RevisionNueva */
+        RevisionNueva: {
+            /** Patron */
+            patron: string;
+            /** Numero */
+            numero: number;
+            /** Veredicto */
+            veredicto: ("util" | "correcto" | "no_se_ve") | null;
+            /**
+             * Comentario
+             * @default
+             */
+            comentario: string;
+            /** @description Con los que apareció el momento; None: los vigentes */
+            criterios?: components["schemas"]["Criterios"] | null;
+        };
+        /** RevisionTramo */
+        RevisionTramo: {
+            /** Patron */
+            patron: string;
+            /** Numero */
+            numero: number;
+            /** Inicio */
+            inicio: number;
+            /** Veredicto */
+            veredicto: ("util" | "correcto" | "no_se_ve") | null;
+            criterios?: components["schemas"]["Criterios"] | null;
+        };
+        /** Semaforo */
+        Semaforo: {
+            /** Partido */
+            partido: string;
+            /** Dos Tiempos */
+            dos_tiempos: boolean;
+            equipo: components["schemas"]["EquipoClub"] | null;
+            /** Jugadores */
+            jugadores: components["schemas"]["FilaSemaforo"][];
+            /** Historial */
+            historial: components["schemas"]["CambioSemaforo"][];
+        };
         /** Tiempo */
         Tiempo: {
             /** Match Name */
@@ -324,6 +1137,40 @@ export interface components {
             nombre: string;
             /** Emoji */
             emoji: string;
+            /**
+             * Alcance
+             * @description Para qué equipo aparece el botón
+             * @default both
+             * @enum {string}
+             */
+            alcance: "home" | "away" | "both";
+            /** Id */
+            id: number;
+        };
+        /** TipoNuevo */
+        TipoNuevo: {
+            /** Nombre */
+            nombre: string;
+            /**
+             * Emoji
+             * @default
+             */
+            emoji: string;
+            /**
+             * Alcance
+             * @description Para qué equipo aparece el botón
+             * @default both
+             * @enum {string}
+             */
+            alcance: "home" | "away" | "both";
+        };
+        /** Tramo */
+        Tramo: {
+            /** Inicio */
+            inicio: number;
+            /** Fin */
+            fin: number;
+            revision: components["schemas"]["Revision"] | null;
         };
         /** Usuario */
         Usuario: {
@@ -353,6 +1200,23 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** ValoracionCargada */
+        ValoracionCargada: {
+            /**
+             * Valor
+             * @enum {string}
+             */
+            valor: "bajo" | "regular" | "destacado";
+            /** Autor */
+            autor: string | null;
+            /** Fecha */
+            fecha: string;
+        };
+        /** ValoracionNueva */
+        ValoracionNueva: {
+            /** Valor */
+            valor: ("bajo" | "regular" | "destacado") | null;
         };
     };
     responses: never;
@@ -444,6 +1308,794 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cambiar_mi_contrasena_api_sesion_contrasena_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContrasenaPropia"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    jugadores_api_partidos__match_name__jugadores_get: {
+        parameters: {
+            query?: {
+                agrupar?: boolean;
+                min_cuadros?: number;
+                vel_max?: number;
+                suavizado?: number;
+            };
+            header?: never;
+            path: {
+                match_name: string;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Jugador"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    momentos_api_partidos__match_name__momentos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_name: string;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Momentos"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    probar_criterios_api_partidos__match_name__momentos_probar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_name: string;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Criterios"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Momentos"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revisar_api_partidos__match_name__momentos_revision_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_name: string;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevisionNueva"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revisar_tramo_api_partidos__match_name__momentos_revision_tramo_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_name: string;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevisionTramo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    opiniones_api_opiniones_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Opiniones"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    equipos_api_equipos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipoClub"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    crear_equipo_api_equipos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EquipoNuevo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipoClub"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_plantel_api_equipos__equipo_id__plantel_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                equipo_id: number;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JugadorPlantel"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    agregar_jugador_api_equipos__equipo_id__plantel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                equipo_id: number;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JugadorNuevo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    importar_plantel_api_equipos__equipo_id__plantel_csv_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                equipo_id: number;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Csv"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Importados"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    corregir_jugador_api_equipos__equipo_id__plantel__jugador_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                equipo_id: number;
+                jugador_id: number;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JugadorNuevo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sacar_jugador_api_equipos__equipo_id__plantel__jugador_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                equipo_id: number;
+                jugador_id: number;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    semaforo_api_partidos__match_name__semaforo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_name: string;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Semaforo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    asignar_equipo_api_partidos__match_name__equipo_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_name: string;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdEquipo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cargar_minutos_api_partidos__match_name__semaforo__jugador_id__minutos_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jugador_id: number;
+                match_name: string;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Minutos"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    valorar_api_partidos__match_name__semaforo__jugador_id__valoracion_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jugador_id: number;
+                match_name: string;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ValoracionNueva"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    usuarios_api_usuarios_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cuenta"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    crear_usuario_api_usuarios_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CuentaNueva"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cuenta"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    editar_usuario_api_usuarios__cuenta_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cuenta_id: number;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CuentaEditada"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    poner_contrasena_api_usuarios__cuenta_id__contrasena_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cuenta_id: number;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContrasenaNueva"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    registro_api_registro_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Registro"][];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -572,6 +2224,138 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TipoEvento"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    crear_tipo_api_tipos_evento_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TipoNuevo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ordenar_tipos_api_tipos_evento_orden_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Orden"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    corregir_tipo_api_tipos_evento__tipo_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tipo_id: number;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TipoNuevo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    borrar_tipo_api_tipos_evento__tipo_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tipo_id: number;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

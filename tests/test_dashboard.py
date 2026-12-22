@@ -40,7 +40,7 @@ print("recorrido completo")
 @pytest.fixture
 def copia(tmp_path):
     for carpeta in ("backend", "frontend"):
-        shutil.copytree(ROOT / carpeta, tmp_path / carpeta, ignore=shutil.ignore_patterns("static", "__pycache__"))
+        shutil.copytree(ROOT / carpeta, tmp_path / carpeta, ignore=shutil.ignore_patterns("static", "__pycache__", "node_modules", "dist"))
     (tmp_path / "frontend" / "app" / "static").mkdir()
     (tmp_path / "data" / "outputs").mkdir(parents=True)
     return tmp_path
