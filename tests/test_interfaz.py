@@ -80,7 +80,7 @@ def abrir(direccion):
             pagina.get_by_label("Usuario").fill(rol)
             pagina.get_by_label("Contraseña").fill(CLAVE)
             pagina.get_by_role("button", name="Ingresar").click()
-            pagina.locator(".cancha").wait_for()
+            pagina.locator(".usuario").wait_for()
             return pagina
         yield _abrir
         navegador.close()
@@ -281,3 +281,18 @@ def test_nada_se_sale_de_la_pantalla(abrir, ancho, alto):
         _ir(p, vista)
         p.wait_for_load_state("networkidle")
         assert p.evaluate("document.documentElement.scrollWidth") <= ancho, vista
+
+
+@pytest.mark.parametrize("con_partidos", [True, False])
+def test_menu_del_usuario(abrir, con_partidos, tmp_path):
+    """Sin partidos quedaba a la izquierda. (El alto en Safari 26.5 no se ve acá: ver el comentario de [popover].)"""
+    if not con_partidos:
+        for f in tmp_path.glob("*.parquet"):
+            f.unlink()
+    p = abrir("admin")
+    p.locator(".usuario").click()
+    boton, menu = p.locator(".usuario").bounding_box(), p.locator("#menu-usuario").bounding_box()
+    assert boton["x"] > 1200
+    assert menu["x"] > 1100 and menu["x"] + menu["width"] <= 1440
+    assert boton["y"] + boton["height"] <= menu["y"] < 70
+    assert menu["height"] < 180

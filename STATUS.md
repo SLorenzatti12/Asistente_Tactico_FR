@@ -24,7 +24,7 @@ Fase 2: separar la interfaz del análisis (API en FastAPI + interfaz en React) s
 | 4. Migrar Clips, Patrones, Jugadores, Semáforo y Usuarios | hecho |
 | 5. Probar con usuarios | **en curso**: recorridos automáticos y accesibilidad automática hechos. Falta probar con personas |
 
-**Nada de la fase 2 se probó con un partido real.** Para trabajar en el club, seguir usando Streamlit.
+**Los análisis de la fase 2 dan lo mismo que `v1.0` con los partidos reales.** La interfaz nueva todavía no la usó un DT: para trabajar en el club, seguir usando Streamlit.
 
 Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`", "API del backend…", "Interfaz nueva en React" y "Error propio al separar las carpetas".
 
@@ -32,14 +32,15 @@ Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`
 
 | Qué | Resultado |
 |---|---|
-| Tests de Python, incluidos los del navegador (Chromium) | pasó, 86 de 86 |
+| Tests de Python, incluidos los del navegador (Chromium) | pasó, 88 de 88 |
 | Tests de la interfaz sin navegador (`npm test`) | pasó, 11 de 11 |
 | Accesibilidad automática (axe, WCAG 2.2 AA), seis pantallas | 0 problemas |
 | Pantallas a 1440, 1024 y 820 px; video panorámico y 16:9 | revisadas, con datos de prueba |
 | Streamlit después de compartir la lógica: sus vistas con los cuatro roles | pasó |
 | Instalación desde cero con el detector | pasó antes de separar las carpetas; no se repitió |
-| Safari, Firefox, tablet física, lector de pantalla | **sin probar** |
-| Partido real, detección y línea base `sportivo_min` | **sin correr**: los videos y parquets no están en esta copia |
+| Jugadores y momentos de los partidos reales contra `v1.0` | idénticos |
+| Firefox, tablet física, lector de pantalla | **sin probar**; Safari, solo el menú y Usuarios (en WebKit de Playwright pasa todo) |
+| Detección y línea base `sportivo_min` | **sin correr** en la fase 2 |
 | Sync con Supabase | **sin correr** |
 
 GitHub Actions corre todos los tests en cada push: el estado se ve en la pestaña Actions.
@@ -63,4 +64,4 @@ GitHub Actions corre todos los tests en cada push: el estado se ve en la pestañ
 
 ## Próximo paso
 
-En la laptop que tiene los videos: abrir Sportivo – Crecer en la interfaz nueva y compararla con Streamlit (mismos momentos, mismos jugadores, mismos tags). Después, que un DT la use con tareas concretas.
+Que un DT use la interfaz nueva con Sportivo – Crecer y tareas concretas.

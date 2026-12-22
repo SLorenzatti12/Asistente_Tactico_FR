@@ -1274,13 +1274,22 @@ El de 25 cuadros/s con horario redondo parece un archivo exportado (los iPhone g
 
 **Los momentos se calculan en la API** y quedan en memoria hasta que cambien el parquet, los criterios o las paradas. Se hace un cálculo por vez. Al calificar, el valor medido lo pone el servidor, no el navegador.
 
-**Verificado (datos de prueba, sin un partido real):**
-- 86 tests. Diez recorren la interfaz en Chromium contra la API real: reproducir y que se mueva la cancha, atajos, tags, clips seguidos, calificar y volver, plantel, semáforo por función, usuarios, sesión vencida, y que nada se salga de la pantalla a 1440, 1024 y 820 px.
+**Verificado con datos de prueba:**
+- 88 tests. Doce recorren la interfaz en Chromium contra la API real: reproducir y que se mueva la cancha, atajos, tags, clips seguidos, calificar y volver, plantel, semáforo por función, usuarios, sesión vencida, y que nada se salga de la pantalla a 1440, 1024 y 820 px.
 - Accesibilidad con axe (WCAG 2.2 A y AA) en Mesa, Clips, Patrones, Jugadores, Semáforo y Plantel: 0 problemas. Se comprobó que detecta un contraste malo puesto a propósito. Es un control automático: no reemplaza probar con lector de pantalla.
 - Capturas revisadas a 1440, 1024 y 820 px, con video panorámico y 16:9.
 - **Un error que apareció recién en GitHub,** por ser una máquina más lenta: si se apretaba una tecla mientras se guardaba el tag anterior, el segundo se perdía sin aviso. Ahora las teclas esperan su turno y cada tag conserva el segundo en que se apretó. Contracara: apretar dos veces la misma tecla guarda dos tags.
 
-**Falta:** un partido real de punta a punta, Safari y Firefox, una tablet física, y mirar a un DT usarla.
+**Con los partidos reales** (copia de la base y los parquets de la laptop, comparados con el código de `v1.0`):
+- **Jugadores:** idénticos en los cuatro videos comparados, 3.005 filas y 10 medidas por fila.
+- **Momentos:** idénticos con los criterios vigentes (1 en el 1.er tiempo de Sportivo – Crecer, 5 en el 2.º) y con los de prueba (19 y 28).
+- **Mesa táctica en Chromium:** 60 cuadros por segundo con el video andando; la peor pausa, 22 ms.
+- **Recorrido de Mesa, Clips (99), Patrones y Jugadores** con el 1.er tiempo, en Chromium y en WebKit: sin errores de la página.
+- **La primera vez,** los momentos de un tiempo tardan 33–37 s y los jugadores 7–8 s, en una MacBook M1 con 8 GB. Después quedan en memoria.
+
+**Safari 26.5** (primer uso de Santi): el menú del usuario se estiraba a toda la pantalla, y sin partidos quedaba a la izquierda. Esa versión estira las filas de una grilla con alto `fit-content`, que es el que el navegador le pone a un menú. No pasa en el WebKit de Playwright, que es más nuevo, así que los tests no lo ven: se midió con el motor instalado en la Mac.
+
+**Falta:** el pipeline completo con un video nuevo, recorrer Safari entero, Firefox, una tablet física, y mirar a un DT usarla.
 
 **Límites:**
 - **Para compilar hace falta Node.** La idea es que el club reciba la interfaz ya compilada: falta armar ese paquete.

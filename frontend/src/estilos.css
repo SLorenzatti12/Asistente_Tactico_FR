@@ -79,7 +79,9 @@ dialog::backdrop { background: rgb(10 16 26 / 0.7); }
 .encabezado nav a[aria-current] { color: var(--tiza); font-weight: 600; border-bottom-color: var(--tiza); }
 .encabezado nav a:focus-visible { outline-offset: -4px; }
 .usuario { anchor-name: --usuario; background: none; border-color: transparent; }
-[popover] { position-anchor: --usuario; inset: auto; top: anchor(bottom); right: anchor(right); margin: 4px 0 0; padding: 6px; border: 1px solid var(--linea); border-radius: 6px; background: var(--pizarra-2); color: inherit; min-width: 200px; }
+.marca + .usuario { margin-left: auto; }   /* sin partidos no hay nada en el medio que lo empuje */
+/* height: auto porque Safari 26.5 estira las filas de una grilla con fit-content, el alto que el navegador le pone a un menú. */
+[popover] { position-anchor: --usuario; inset: auto; top: anchor(bottom); right: anchor(right); height: auto; margin: 4px 0 0; padding: 6px; border: 1px solid var(--linea); border-radius: 6px; background: var(--pizarra-2); color: inherit; min-width: 200px; }
 [popover]:popover-open { display: grid; gap: 2px; }
 [popover] button { border: 0; background: none; text-align: left; }
 
