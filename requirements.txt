@@ -8,8 +8,14 @@
 # inicial, reemplazado por RF-DETR de Roboflow) y pyyaml (solo para entrenar
 # un modelo propio, que se hace en Roboflow).
 
+# constraints.txt fija además las dependencias indirectas (las que instalan
+# estas). Sin él, una instalación nueva trae versiones que nadie probó.
+-c constraints.txt
+
 # ── Core IA / Visión ───────────────────────────────────────
 opencv-python==4.12.0.88 # captura y manipulación de video
+opencv-python-headless==4.12.0.88  # lo instala el detector; misma versión que el de arriba,
+                                   # porque los dos escriben la misma carpeta `cv2`
 
 # Detección (RF-DETR de Roboflow) + tracking (ByteTrack) — versiones EXACTAS:
 # un cambio de versión acá mueve las cajas del detector ~1px y eso cambia los
@@ -28,6 +34,7 @@ scikit-learn==1.9.0      # KMeans — asignación de equipo por color de camiset
 
 # ── Interfaz y visualización ───────────────────────────────
 streamlit==1.60.0        # trae starlette y uvicorn (servidor de videos de video_sync.py)
+starlette==0.52.1        # con 1.10 y 1.11, Streamlit 1.60 responde 500 al pedir un video
 plotly==6.9.0            # mapa 2D interactivo
 streamlit-sortables==0.3.1  # drag-and-drop de tipos de evento — sin
                              # release desde ene/2025 y marcado "Alpha" por
