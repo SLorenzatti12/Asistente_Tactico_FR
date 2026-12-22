@@ -1224,6 +1224,26 @@ El de 25 cuadros/s con horario redondo parece un archivo exportado (los iPhone g
 
 **Falta:** correr el pipeline con un partido real.
 
+## API del backend y SQL de los tags en `backend/src/db/` (22/12/2026)
+
+**Qué cambió:**
+- **`backend/src/db/eventos_repo.py`:** el SQL de tags, tipos de evento y paradas, que estaba en `tagging.py` (de Luci). El componente queda solo con la pantalla. Corregir o borrar un tag o una parada ahora lo anota en el registro el propio repositorio, para que valga igual desde el dashboard y desde la API.
+- **`backend/src/partidos.py`:** qué partidos están procesados y cuál es su video. Lo usan el dashboard y la API.
+- **`backend/api/main.py`:** la API en FastAPI. `python3 backend/api/main.py` la levanta en `127.0.0.1:8000`.
+
+**Decisiones:**
+- **Los mismos usuarios, permisos y reglas que el dashboard:** bloqueo a los 5 intentos, 30 minutos de inactividad, respaldo diario al ingresar. La cookie de sesión no se puede leer desde JavaScript ni la manda otra página.
+- **El usuario se relee de la base en cada pedido:** desactivarlo o cambiarle el rol aplica enseguida.
+- **Las sesiones están en memoria:** si se reinicia la API, hay que volver a ingresar. Alcanza para un solo proceso en una laptop.
+- **Un partido se busca por nombre entre los procesados.** Nunca se arma una ruta de archivo con lo que manda el navegador.
+- **Las posiciones van enteras en un solo pedido,** por columnas y en centímetros. Medido con 90 minutos simulados (1.035.000 posiciones): 18 MB y 0,6 s en la misma laptop. No hizo falta comprimir ni guardar en caché.
+
+**Verificado:**
+- Tests de la API: ninguna ruta responde sin sesión (se recorren todas las del contrato), permisos por rol, bloqueo, vencimiento, partido inexistente, video por tramos, datos inválidos, y un tag que no se puede tocar desde otro partido.
+- En el navegador, sobre una copia: dashboard y API a la vez sobre la misma base. Un tag creado por la API se corrigió y se borró desde el dashboard, y quedó en el registro.
+
+**Límite:** `/docs` (la documentación interactiva de FastAPI) carga recursos de internet. Sin conexión, el contrato está en `/openapi.json`.
+
 ## Mejora futura: propagar la calibración en video con paneo (no implementada)
 
 **Contexto:** en `partido_clip2` (transmisión con paneo), una matriz única valida solo el 12 % del clip. El caso de uso real del club es cámara fija (Sportivo), donde una matriz alcanza, así que esto queda registrado y no se implementa por ahora.

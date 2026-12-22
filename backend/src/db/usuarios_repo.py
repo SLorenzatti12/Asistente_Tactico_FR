@@ -68,6 +68,7 @@ FUNCIONES = {
 MIN_LARGO_CONTRASENA = 8
 MAX_INTENTOS_FALLIDOS = 5
 VENTANA_BLOQUEO_MIN = 15
+INACTIVIDAD_MAX_MIN = 30   # la sesión se cierra sola
 
 
 class IngresoBloqueado(Exception):

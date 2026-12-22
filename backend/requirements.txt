@@ -34,6 +34,8 @@ scikit-learn==1.9.0      # KMeans — asignación de equipo por color de camiset
 
 # ── Interfaz y visualización ───────────────────────────────
 streamlit==1.60.0        # trae starlette y uvicorn (servidor de videos de video_sync.py)
+fastapi==0.141.1         # API para la interfaz nueva (backend/api/)
+uvicorn==0.54.0          # servidor de la API
 starlette==0.52.1        # con 1.10 y 1.11, Streamlit 1.60 responde 500 al pedir un video
 plotly==6.9.0            # mapa 2D interactivo
 streamlit-sortables==0.3.1  # drag-and-drop de tipos de evento — sin

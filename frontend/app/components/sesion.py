@@ -35,7 +35,7 @@ from src.db import registro_repo, respaldo, usuarios_repo  # noqa: E402
 
 _CLAVE = "usuario_id"
 _ACTIVIDAD = "_ultima_actividad"
-INACTIVIDAD_MAX_MIN = 30
+INACTIVIDAD_MAX_MIN = usuarios_repo.INACTIVIDAD_MAX_MIN
 
 
 def _vencida() -> bool:

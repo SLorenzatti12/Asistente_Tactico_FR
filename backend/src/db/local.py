@@ -1,15 +1,15 @@
 """
 Helpers de solo-lectura (+ marcado de sync) sobre la SQLite local — Nico
 ==========================================================================
-No duplica ni reemplaza `frontend/app/components/tagging.py` (que sigue siendo dueño
+No duplica ni reemplaza `eventos_repo.py` (que sigue siendo dueño
 de crear/leer/tagear eventos y semáforo durante el partido). Esto solo:
 
   1. Agrega, de forma aditiva, una columna `synced_at` a `events` y
-     `semaforo` — igual patrón de migración que ya usa `tagging.init_db()`.
+     `semaforo` — igual patrón de migración que ya usa `eventos_repo.init_db()`.
   2. Lee las filas todavía no sincronizadas.
   3. Marca filas como sincronizadas después de subirlas a Supabase.
 
-Vive aparte para no tocar tagging.py y no arriesgar conflictos con el
+Vive aparte para no tocar eventos_repo.py y no arriesgar conflictos con el
 desarrollo en curso de ese archivo.
 """
 from __future__ import annotations
@@ -30,7 +30,7 @@ def _connect() -> sqlite3.Connection:
 
 
 def _table_exists(conn: sqlite3.Connection, table: str) -> bool:
-    """`events`/`semaforo` los crea tagging.init_db() la primera vez que se
+    """`events`/`semaforo` los crea eventos_repo.init_db() la primera vez que se
     corre la app — hasta entonces (ej. si solo se cargó plantel/video, sin
     tocar el tab de tagueo todavía) no existen, y hay que tratarlo como
     "sin datos" en vez de romper con `sqlite3.OperationalError`."""

@@ -11,12 +11,12 @@ sys.path[:0] = [str(ROOT / "backend"), str(ROOT / "frontend" / "app")]   # los c
 @pytest.fixture
 def base(tmp_path, monkeypatch):
     """Base SQLite vacía: ningún test toca data/db/analizador.sqlite."""
-    from components import tagging
-    from src.db import registro_repo, usuarios_repo
+    from src.db import eventos_repo, partido_repo, registro_repo, respaldo, usuarios_repo
 
     ruta = tmp_path / "prueba.sqlite"
-    for modulo in (tagging, registro_repo, usuarios_repo):
+    for modulo in (eventos_repo, partido_repo, registro_repo, respaldo, usuarios_repo):
         monkeypatch.setattr(modulo, "DB_PATH", ruta)
-    tagging.init_db()
+    monkeypatch.setenv("ANALIZADOR_DIR_RESPALDOS", str(tmp_path / "respaldos"))
+    eventos_repo.init_db()
     usuarios_repo.init_usuarios_table()
     return ruta

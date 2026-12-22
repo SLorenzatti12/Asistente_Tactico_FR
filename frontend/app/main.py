@@ -46,18 +46,17 @@ from components.sesion import (nombre_rol, puede, render_login, render_menu_usua
                                vigilar_inactividad)
 from components.usuarios_view import render_usuarios
 
-# Partidos de dos tiempos: un video por tiempo (backend/src/db/partido_repo.py)
+# Qué partidos hay procesados (backend/src/partidos.py)
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
-from src.db import partido_repo  # noqa: E402
+from src import partidos  # noqa: E402
 
 from src.homography.medidas_cancha import medidas_de_df  # noqa: E402
 
 # Identidad visual del sistema (paleta, tipografía, CSS global)
 from theme import TEAM_LABELS, aplicar_estilos_globales
 
-ROOT    = Path(__file__).resolve().parents[2]
-OUTPUTS = ROOT / "data" / "outputs"
+ROOT = Path(__file__).resolve().parents[2]
 
 st.set_page_config(page_title="Veta Analytics", page_icon="⚽", layout="wide")
 aplicar_estilos_globales()
@@ -267,12 +266,12 @@ def init_state():
 
 
 # ── Selector de partido ──────────────────────────────────────
-def _match_dict(name: str, field_parquet: Path, partido: str | None = None, tiempo: int | None = None) -> dict:
+def _match_dict(name: str, partido: str | None = None, tiempo: int | None = None) -> dict:
     return {
         "name": name,
-        "field_parquet": field_parquet,
+        "field_parquet": partidos.procesados()[name],
         "video_path": ROOT / "data" / "videos" / f"{name}.mp4",
-        "tracked_video": OUTPUTS / f"{name}_tracked.mp4",
+        "tracked_video": partidos.video_anotado(name),
         "partido": partido,   # None si es un video suelto
         "tiempo": tiempo,     # 1 / 2, o None
     }
@@ -280,33 +279,23 @@ def _match_dict(name: str, field_parquet: Path, partido: str | None = None, tiem
 
 def match_selector() -> dict | None:
     """
-    Busca en data/outputs los videos ya procesados (necesitan
-    <nombre>_coords_field.parquet, generado por homography/calibrate.py).
-    Los que son un tiempo de un partido registrado (backend/scripts/partidos.py) se
-    agrupan bajo el partido, con un selector de tiempo: cada tiempo sigue
-    siendo un video propio (su parquet, su dirección de ataque, sus eventos).
+    Elige entre los partidos procesados (backend/src/partidos.py). Los de dos
+    tiempos tienen además un selector de tiempo: cada tiempo sigue siendo un
+    video propio (su parquet, su dirección de ataque, sus eventos).
     Retorna un dict con las rutas relevantes, o None si no hay nada.
     """
-    field_files = list(OUTPUTS.glob("*_field.parquet")) if OUTPUTS.exists() else []
-    if not field_files:
+    opciones = {("partido" if p["tiempos"][0]["tiempo"] else "video", p["nombre"]): p for p in partidos.listar()}
+    if not opciones:
         return None     # main() avisa: este selector vive dentro de un popover
 
-    parquets = {f.stem.replace("_coords_field", ""): f for f in field_files}
-    partido_repo.init_partidos_table()
-    partidos = {nombre: [t for t in tiempos if t["match_name"] in parquets]
-                for nombre, tiempos in partido_repo.list_partidos().items()}
-    partidos = {nombre: tiempos for nombre, tiempos in partidos.items() if tiempos}
-    agrupados = {t["match_name"] for tiempos in partidos.values() for t in tiempos}
-    opciones = ([("partido", nombre) for nombre in sorted(partidos)]
-                + [("video", nombre) for nombre in sorted(parquets) if nombre not in agrupados])
-
     # Label oculto: el popover que lo envuelve (en main()) ya dice "Partido".
-    tipo, elegido = st.selectbox("Partido", opciones, format_func=lambda o: o[1],
-                                 label_visibility="collapsed", key="partido_elegido")
+    opcion = st.selectbox("Partido", list(opciones), format_func=lambda o: o[1],
+                          label_visibility="collapsed", key="partido_elegido")
+    tipo, elegido = opcion
     if tipo == "video":
-        return _match_dict(elegido, parquets[elegido])
+        return _match_dict(elegido)
 
-    tiempos = {t["tiempo"]: t["match_name"] for t in partidos[elegido]}
+    tiempos = {t["tiempo"]: t["match_name"] for t in opciones[opcion]["tiempos"]}
     etiquetas = {1: "1° tiempo", 2: "2° tiempo"}
     tiempo = st.segmented_control("Tiempo", list(tiempos), format_func=etiquetas.get,
                                   default=min(tiempos), required=True, key=f"tiempo_elegido_{elegido}")
@@ -314,7 +303,7 @@ def match_selector() -> dict | None:
     if faltan:
         st.caption(f"Sin procesar todavía: {', '.join(faltan)}.")
     nombre = tiempos[tiempo]
-    return _match_dict(nombre, parquets[nombre], elegido, tiempo)
+    return _match_dict(nombre, elegido, tiempo)
 
 
 # ── Video sincronizado + slider manual + mapa + métricas ─────
