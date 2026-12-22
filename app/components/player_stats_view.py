@@ -356,7 +356,7 @@ def _mini_cancha(fila: pd.Series, medidas: dict) -> go.Figure:
     ))
     fig.update_layout(
         xaxis=dict(range=[-2, largo + 2], fixedrange=True, showgrid=False, zeroline=False, visible=False),
-        yaxis=dict(range=[-2, ancho + 2], fixedrange=True, showgrid=False, zeroline=False,
+        yaxis=dict(range=[ancho + 2, -2], fixedrange=True, showgrid=False, zeroline=False,
                    visible=False, scaleanchor="x"),
     )
     return fig
@@ -454,7 +454,7 @@ def _render_mapa_posiciones(stats: pd.DataFrame, medidas: dict) -> None:
     ))
     fig.update_layout(
         xaxis=dict(range=[-2, medidas["largo"] + 2], showgrid=False, zeroline=False, visible=False),
-        yaxis=dict(range=[-2, medidas["ancho"] + 2], showgrid=False, zeroline=False, visible=False,
+        yaxis=dict(range=[medidas["ancho"] + 2, -2], showgrid=False, zeroline=False, visible=False,
                    scaleanchor="x"),
     )
     st.plotly_chart(fig, width="stretch")

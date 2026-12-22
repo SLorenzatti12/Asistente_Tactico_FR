@@ -371,9 +371,10 @@ def render_map(df: pd.DataFrame, current_time: float, medidas: dict | None = Non
         legend=dict(orientation="h", yanchor="bottom", y=1.0, x=0, font=dict(color=FIELD_LINES)),
         showlegend=has_team,
     ))
+    # El eje y va al revés: field_y = 0 es la banda lejana, que en el video está arriba.
     fig.update_layout(
         xaxis=dict(range=[-2, L + 2], fixedrange=True, showgrid=False, zeroline=False, visible=False),
-        yaxis=dict(range=[-2, W + 2], fixedrange=True, showgrid=False, zeroline=False, visible=False,
+        yaxis=dict(range=[W + 2, -2], fixedrange=True, showgrid=False, zeroline=False, visible=False,
                    scaleanchor="x"),
     )
     with st.container(key="mapa_2d"):
