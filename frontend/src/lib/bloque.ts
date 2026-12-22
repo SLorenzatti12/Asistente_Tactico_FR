@@ -1,5 +1,5 @@
-// Métricas del bloque de un equipo. Las mismas cuentas que `_block_metrics` de
-// frontend/app/components/map_view.py: tests/bloque.json se prueba contra las dos.
+// Métricas del bloque de un equipo. Las mismas cuentas que `medir_bloque` de
+// backend/src/analysis/bloque.py: tests/bloque.json se prueba contra las dos.
 export type Punto = readonly [number, number];
 
 export interface Bloque {

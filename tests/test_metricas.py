@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from components.map_view import _block_metrics
+from src.analysis.bloque import medir_bloque
 from src.analysis.player_stats import compute_player_stats, filter_noise, infer_formation_zones
 
 
@@ -17,7 +17,7 @@ def _track(track_id, xs, dt=0.1):
 
 
 def test_bloque_rectangular():
-    m = _block_metrics(_jugadores([(20, 10), (50, 10), (20, 50), (50, 50), (35, 30)]))
+    m = medir_bloque(_jugadores([(20, 10), (50, 10), (20, 50), (50, 50), (35, 30)]))
     assert (m["profundidad"], m["amplitud"], m["area"]) == (30, 40, 1200)
     assert (m["cx"], m["cy"], m["n"]) == (35, 30, 5)
     assert m["dispersion"] == pytest.approx(20)   # cuatro esquinas a 25 m y uno en el centro
@@ -25,11 +25,11 @@ def test_bloque_rectangular():
 
 def test_bloque_descarta_un_punto_disparado():
     linea = [(30, 10), (31, 20), (32, 30), (33, 40), (34, 50)]
-    assert _block_metrics(_jugadores(linea + [(300, 30)]))["profundidad"] == 4
+    assert medir_bloque(_jugadores(linea + [(300, 30)]))["profundidad"] == 4
 
 
 def test_bloque_necesita_dos_jugadores():
-    assert _block_metrics(_jugadores([(20, 10)])) is None
+    assert medir_bloque(_jugadores([(20, 10)])) is None
 
 
 def test_distancia_y_velocidad_de_un_track():

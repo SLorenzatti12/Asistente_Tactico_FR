@@ -62,13 +62,11 @@ from theme import (
 _BACKEND = Path(__file__).resolve().parents[3] / "backend"
 if str(_BACKEND) not in sys.path:
     sys.path.insert(0, str(_BACKEND))
+from src.analysis.bloque import envolvente, jugadores_de_campo, limpiar, medir_bloque  # noqa: E402
 from src.homography.medidas_cancha import completar_medidas, medidas_de_df  # noqa: E402
 
 # Alto fijo del mapa (px): el mismo en cada actualización.
 MAP_HEIGHT = 420
-
-# Umbral del test de outliers de Iglewicz-Hoaglin sobre el z-score robusto.
-_MAD_Z_THRESHOLD = 3.5
 
 
 # ── Helpers de datos ─────────────────────────────────────────
@@ -81,17 +79,6 @@ def _frame_at_time(df: pd.DataFrame, current_time: float) -> pd.DataFrame:
     return df[df["frame"] == frame_num]
 
 
-def _players(frame_df: pd.DataFrame) -> pd.DataFrame:
-    """Filtra solo jugadores (excluye pelota, árbitro, etc.), y los arqueros
-    que el detector vio como `player` en ese cuadro (equipos_info["ids_arquero"]
-    del parquet): si no, el bloque se estira hasta el arco."""
-    if "class_name" in frame_df.columns:
-        jugadores = frame_df[frame_df["class_name"] == "player"]
-        ids_arquero = frame_df.attrs.get("equipos_info", {}).get("ids_arquero")
-        return jugadores[~jugadores["track_id"].isin(ids_arquero)] if ids_arquero else jugadores
-    return frame_df
-
-
 def _team_color(team) -> str:
     return TEAM_COLORS.get(team, UNKNOWN_COLOR)
 
@@ -101,100 +88,6 @@ def _track_color(track_id) -> str:
     hue = (int(track_id) * 0.618_033_988_75) % 1.0
     r, g, b = colorsys.hsv_to_rgb(hue, 0.65, 0.95)
     return f"#{int(r * 255):02x}{int(g * 255):02x}{int(b * 255):02x}"
-
-
-# ── Geometría del bloque ─────────────────────────────────────
-def _inlier_mask(values: np.ndarray, threshold: float = _MAD_Z_THRESHOLD) -> np.ndarray:
-    """
-    Máscara de inliers por MAD (Iglewicz-Hoaglin). Marca como outlier lo que
-    tenga |z_robusto| > threshold, con z = 0.6745·(x − mediana) / MAD.
-    Sirve para descartar detecciones imposibles (homografía que dispara un
-    punto fuera de la cancha) sin tocar formaciones reales.
-    """
-    med = np.median(values)
-    mad = np.median(np.abs(values - med))
-    if mad == 0:  # todos iguales: nada que descartar
-        return np.ones(len(values), dtype=bool)
-    z = 0.6745 * (values - med) / mad
-    return np.abs(z) <= threshold
-
-
-def _clean_positions(players_df: pd.DataFrame) -> np.ndarray:
-    """
-    Posiciones (Nx2) del bloque sin NaN ni outliers groseros. Si el filtro de
-    outliers dejara menos de 2 jugadores, se prefiere conservar todo (no vale
-    la pena "limpiar" hasta romper la métrica).
-    """
-    pos = players_df[["field_x", "field_y"]].dropna().to_numpy(dtype=float)
-    if len(pos) < 2:
-        return pos
-    keep = _inlier_mask(pos[:, 0]) & _inlier_mask(pos[:, 1])
-    return pos[keep] if keep.sum() >= 2 else pos
-
-
-def _convex_hull(points: np.ndarray) -> np.ndarray:
-    """
-    Envolvente convexa (monotone chain de Andrew), vértices ordenados en Kx2.
-    Devuelve un array vacío si hay menos de 3 puntos no colineales.
-    """
-    pts = np.unique(points, axis=0)
-    if len(pts) < 3:
-        return np.empty((0, 2))
-    pts = pts[np.lexsort((pts[:, 1], pts[:, 0]))]
-
-    def cross(o, a, b):
-        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
-
-    lower = []
-    for p in pts:
-        while len(lower) >= 2 and cross(lower[-2], lower[-1], p) <= 0:
-            lower.pop()
-        lower.append(p)
-    upper = []
-    for p in pts[::-1]:
-        while len(upper) >= 2 and cross(upper[-2], upper[-1], p) <= 0:
-            upper.pop()
-        upper.append(p)
-
-    hull = np.array(lower[:-1] + upper[:-1])
-    return hull if len(hull) >= 3 else np.empty((0, 2))
-
-
-def _polygon_area(polygon: np.ndarray) -> float:
-    """Área de un polígono por la fórmula del zapatero (shoelace)."""
-    if len(polygon) < 3:
-        return 0.0
-    x, y = polygon[:, 0], polygon[:, 1]
-    return float(0.5 * abs(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1))))
-
-
-def _block_metrics(players_df: pd.DataFrame) -> dict | None:
-    """
-    Métricas del bloque a partir de field_x/field_y (ver docstring del módulo).
-      - amplitud    : ancho del bloque, rango de field_y (eje 68m)
-      - profundidad : largo del bloque, rango de field_x (eje 105m)
-      - area        : superficie de la envolvente convexa (m²) — ocupación real
-      - dispersion  : stretch index, distancia media al centroide (m)
-      - cx, cy      : centroide del bloque
-      - n           : jugadores usados (después de limpiar outliers)
-    Devuelve None si hay menos de 2 jugadores (no hay bloque que medir).
-    """
-    pos = _clean_positions(players_df)
-    if len(pos) < 2:
-        return None
-
-    x, y = pos[:, 0], pos[:, 1]
-    cx, cy = float(x.mean()), float(y.mean())
-    hull = _convex_hull(pos)
-    return {
-        "amplitud": float(y.max() - y.min()),
-        "profundidad": float(x.max() - x.min()),
-        "area": _polygon_area(hull),
-        "dispersion": float(np.mean(np.hypot(x - cx, y - cy))),
-        "cx": cx,
-        "cy": cy,
-        "n": int(len(pos)),
-    }
 
 
 # ── Dibujo del mapa ──────────────────────────────────────────
@@ -275,11 +168,11 @@ def _hex_to_rgba(hex_color: str, alpha: float) -> str:
 
 def _add_team_block(fig: go.Figure, players: pd.DataFrame, team_key: str) -> None:
     """Envolvente convexa (tenue) + centroide del bloque de un equipo."""
-    pos = _clean_positions(players)
+    pos = limpiar(players)
     if len(pos) < 3:
         return
     color = _team_color(team_key)
-    hull = _convex_hull(pos)
+    hull = envolvente(pos)
     if len(hull) >= 3:
         ring = np.vstack([hull, hull[0]])  # cerrar el polígono
         fig.add_trace(go.Scatter(
@@ -340,7 +233,7 @@ def render_map(df: pd.DataFrame, current_time: float, medidas: dict | None = Non
     _draw_field_shapes(fig, medidas)
 
     frame_df = _frame_at_time(df, current_time)
-    players = _players(frame_df)
+    players = jugadores_de_campo(frame_df)
     has_team = "team" in df.columns
 
     if not players.empty:
@@ -393,7 +286,7 @@ def _render_team_metrics(label: str, players_df: pd.DataFrame, color: str = UNKN
             unsafe_allow_html=True,
         )
         medidas = medidas or medidas_de_df(players_df)
-        m = _block_metrics(players_df)
+        m = medir_bloque(players_df)
         if m is None:
             st.caption("Sin datos suficientes en este instante.")
             return
@@ -415,7 +308,7 @@ def render_metrics_panel(df: pd.DataFrame, current_time: float) -> None:
     medidas = medidas_de_df(df)
 
     frame_df = _frame_at_time(df, current_time)
-    players = _players(frame_df)
+    players = jugadores_de_campo(frame_df)
     if players.empty:
         st.caption("Sin datos para este instante.")
         return
