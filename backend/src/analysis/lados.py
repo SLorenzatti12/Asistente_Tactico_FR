@@ -128,13 +128,14 @@ def control_entre_tiempos(match_name: str, df: pd.DataFrame, outputs_dir: Path |
     raiz = Path(__file__).resolve().parents[2]
     if str(raiz) not in sys.path:
         sys.path.insert(0, str(raiz))
+    from src import partidos
     from src.db import partido_repo
 
     partido_repo.init_partidos_table()
     propio, otro = partido_repo.get_tiempo(match_name), partido_repo.otro_tiempo(match_name)
     if propio is None or otro is None:
         return None
-    ruta_otro = (outputs_dir or raiz / "data" / "outputs") / f"{otro['match_name']}_coords_field.parquet"
+    ruta_otro = (outputs_dir or partidos.OUTPUTS) / f"{otro['match_name']}_coords_field.parquet"
     if not ruta_otro.exists():
         return None
     df_otro = pd.read_parquet(ruta_otro)
