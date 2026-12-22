@@ -1,5 +1,5 @@
 """
-Analizador Táctico — Descarga de videos de YouTube
+Veta Analytics — Descarga de videos de YouTube
 ===================================================
 Descarga un partido desde YouTube en 720p (ideal para YOLOv8).
 El video queda en data/videos/ listo para procesar.
@@ -80,7 +80,7 @@ def download(url: str, out_dir: Path, start: str = None, duration: str = None) -
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Descarga videos de YouTube para el Analizador Táctico",
+        description="Descarga videos de YouTube para Veta Analytics",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Ejemplos:

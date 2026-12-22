@@ -1,5 +1,5 @@
 """
-Analizador Táctico — Módulo de Inferencia (Roboflow)
+Veta Analytics — Módulo de Inferencia (Roboflow)
 ======================================================
 Corre el modelo custom entrenado en Roboflow (RF-DETR Small, 4 clases:
 player/goalkeeper/referee/ball) + ByteTrack (vía supervision) sobre un
@@ -10,7 +10,8 @@ el Workflow de Roboflow:
     duplicado "player" cuando se superpone con un "goalkeeper")
 
 Exporta:
-  - Video anotado con bounding boxes, track IDs y clase (color por rol)
+  - Video anotado con bounding boxes, track IDs y clase (color por rol), en
+    H.264, con las cajas en todos los frames (ver video_anotado.py)
   - Archivo .parquet con coordenadas frame a frame
 
 Requiere:
@@ -32,9 +33,15 @@ import numpy as np
 import pandas as pd
 from tqdm import tqdm
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # importable también desde otra carpeta
+from video_anotado import CLASS_COLORS, EscritorVideo, dibujar_cajas  # noqa: E402,F401 (CLASS_COLORS: compatibilidad)
+
 # ── Rutas base ─────────────────────────────────────────────
 ROOT    = Path(__file__).resolve().parents[2]
 OUTPUTS = ROOT / "data" / "outputs"
+
+sys.path.insert(0, str(ROOT))
+from src.utils.procedencia import escribir_parquet_con_meta, info_archivo, meta_base  # noqa: E402
 
 # Cache persistente de pesos — evita que se pierdan al reiniciar la compu
 os.environ.setdefault("MODEL_CACHE_DIR", str(ROOT / "models" / "roboflow_cache"))
@@ -53,14 +60,6 @@ DEFAULT_CONF = 0.40  # fallback por si aparece alguna clase no mapeada
 
 # Umbral de superposición para descartar el "player" duplicado sobre un "goalkeeper"
 GOALKEEPER_OVERLAP_IOU = 0.50
-
-CLASS_COLORS = {
-    "player":     (60, 60, 220),    # rojo
-    "goalkeeper": (30, 170, 250),   # naranja
-    "referee":    (0, 210, 210),    # amarillo
-    "ball":       (255, 255, 255),  # blanco
-}
-
 
 def _lazy_imports():
     """Importa inference/supervision recién acá, con mensaje claro si faltan instalar."""
@@ -129,6 +128,19 @@ def run(video_path: Path, frame_skip: int = 2, api_key: str = None) -> Path:
     OUTPUTS.mkdir(parents=True, exist_ok=True)
     stem = video_path.stem
 
+    # Procedencia: el hash del video de entrada, antes de procesarlo (ver
+    # src/utils/procedencia.py). Viaja en el parquet y en todos los que salen de él.
+    print(f"\n[0/4] Calculando el SHA-256 de {video_path.name}...")
+    meta = meta_base(__file__, {
+        "model_id": MODEL_ID,
+        "umbrales_confianza": dict(CONF_THRESHOLDS),
+        "umbral_confianza_otras_clases": DEFAULT_CONF,
+        "iou_supresion_goalkeeper_player": GOALKEEPER_OVERLAP_IOU,
+        "skip": frame_skip,
+    })
+    meta["video"] = info_archivo(video_path)
+    print(f"       {meta['video']['sha256']}")
+
     print(f"\n[1/4] Cargando modelo {MODEL_ID}...")
     print("       (primera vez: descarga y cachea los pesos localmente)")
     model = get_model(model_id=MODEL_ID, api_key=api_key)
@@ -149,11 +161,14 @@ def run(video_path: Path, frame_skip: int = 2, api_key: str = None) -> Path:
     out_video_path  = OUTPUTS / f"{stem}_tracked.mp4"
     out_coords_path = OUTPUTS / f"{stem}_coords.parquet"
 
-    fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-    writer = cv2.VideoWriter(str(out_video_path), fourcc, fps, (width, height))
+    writer = EscritorVideo(out_video_path, fps, width, height)
+    print(f"       Video anotado: {writer.codec}\n")
 
     records = []
     frame_idx = 0
+    # Cajas del último frame procesado: se repiten en los frames que el skip
+    # saltea, para que no parpadeen en el video anotado.
+    ultimas_cajas = []
 
     print("[3/4] Corriendo inferencia...")
     with tqdm(total=total_frames, desc="Frames", unit="fr", ncols=70) as pbar:
@@ -166,7 +181,7 @@ def run(video_path: Path, frame_skip: int = 2, api_key: str = None) -> Path:
             pbar.update(1)
 
             if frame_idx % frame_skip != 0:
-                writer.write(frame)
+                writer.escribir(dibujar_cajas(frame, ultimas_cajas))
                 continue
 
             # ── Detección ───────────────────────────────────
@@ -191,18 +206,20 @@ def run(video_path: Path, frame_skip: int = 2, api_key: str = None) -> Path:
 
             # ── Tracking (ByteTrack, vía supervision) ──────
             detections = tracker.update_with_detections(detections)
+            # La clase se lee de las detecciones QUE DEVUELVE el tracker: ByteTrack
+            # descarta las que no logra asociar, así que la lista de arriba ya no
+            # está alineada con estas cajas. Usarla etiquetaba mal ~0.7% de las
+            # filas (jugadores como "ball"/"referee") — ver decisiones.md.
+            if "class_name" in detections.data:
+                class_names = list(detections.data["class_name"])
 
             # ── Dibujar anotación ───────────────────────────
-            annotated = frame.copy()
+            ultimas_cajas = []
             for i in range(len(detections)):
                 x1, y1, x2, y2 = detections.xyxy[i].astype(int)
                 tid  = int(detections.tracker_id[i]) if detections.tracker_id is not None else -1
                 name = class_names[i] if i < len(class_names) else "unknown"
-                color = CLASS_COLORS.get(name, (200, 200, 200))
-                label = f"{name} #{tid}" if tid != -1 else name
-                cv2.rectangle(annotated, (x1, y1), (x2, y2), color, 2)
-                cv2.putText(annotated, label, (x1, max(y1 - 6, 10)),
-                            cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 2)
+                ultimas_cajas.append((x1, y1, x2, y2, tid, name))
 
                 # ── Guardar coordenadas ─────────────────────
                 records.append({
@@ -218,10 +235,10 @@ def run(video_path: Path, frame_skip: int = 2, api_key: str = None) -> Path:
                              if detections.confidence is not None else None,
                 })
 
-            writer.write(annotated)
+            writer.escribir(dibujar_cajas(frame, ultimas_cajas))
 
     cap.release()
-    writer.release()
+    writer.cerrar()
 
     print("\n[4/4] Exportando coordenadas...")
     df = pd.DataFrame(records)
@@ -229,7 +246,7 @@ def run(video_path: Path, frame_skip: int = 2, api_key: str = None) -> Path:
     if df.empty:
         print("[ADVERTENCIA] No se detectaron objetos.")
     else:
-        df.to_parquet(out_coords_path, index=False)
+        escribir_parquet_con_meta(df, out_coords_path, meta)
         _print_summary(df, out_video_path, out_coords_path)
 
     return out_coords_path
@@ -259,7 +276,7 @@ def _print_summary(df: pd.DataFrame, video_out: Path, coords_out: Path) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Analizador Táctico — Inferencia con modelo Roboflow (4 clases)",
+        description="Veta Analytics — Inferencia con modelo Roboflow (4 clases)",
     )
     parser.add_argument("video", type=str, help="Ruta al video .mp4")
     parser.add_argument("--skip", type=int, default=2, help="Procesar 1 de cada N frames")

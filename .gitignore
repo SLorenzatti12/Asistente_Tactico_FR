@@ -2,6 +2,7 @@
 data/videos/
 data/outputs/
 data/db/
+data/respaldos/
 outputs/
 runs/
 *.mp4
@@ -38,6 +39,7 @@ env/
 
 # ── Streamlit ─────────────────────────────────────────────
 .streamlit/secrets.toml
+.streamlit/ui_prefs.json
 
 # app/static/ la genera automáticamente components/video_sync.py en tiempo
 # de ejecución (hardlink del video servido al reproductor sincronizado del
@@ -55,3 +57,10 @@ app/static/
 .DS_Store
 Thumbs.db
 *.log
+
+# ── Skills autogeneradas por herramientas locales ──────────
+# Streamlit crea estos symlinks apuntando a la instalación local de Python
+# (ruta absoluta específica de cada máquina) — no son código fuente y se
+# rompen en cualquier otra computadora o clon del repo.
+.agents/skills/
+.claude/skills/
