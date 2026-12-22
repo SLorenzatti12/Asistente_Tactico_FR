@@ -1,0 +1,274 @@
+"""La interfaz en un navegador de verdad: lo que un test de Python no ve (video, atajos, cancha).
+
+Necesita la interfaz compilada (`npm run build` en frontend/) y el navegador
+(`python3 -m playwright install chromium`). Sin la compilación, se saltea."""
+import socket
+import threading
+import time
+
+import cv2
+import numpy as np
+import pytest
+
+from api import analisis, sesion
+from api import main as api
+from src import partidos
+from src.db import eventos_repo, partido_repo, semaforo_repo, usuarios_repo
+from test_api_analisis import _partido
+
+uvicorn = pytest.importorskip("uvicorn")
+sync_api = pytest.importorskip("playwright.sync_api")
+pytestmark = pytest.mark.skipif(not (api.INTERFAZ / "index.html").is_file(), reason="falta compilar frontend/")
+CLAVE, SEGUNDOS = "clave-de-prueba", 200
+
+
+def _video(ruta) -> None:
+    """VP8, que abre cualquier Chromium. El brillo dice el segundo."""
+    v = cv2.VideoWriter(str(ruta.with_suffix(".webm")), cv2.VideoWriter_fourcc(*"VP80"), 5, (480, 116))
+    assert v.isOpened()
+    for i in range(SEGUNDOS * 5):
+        v.write(np.full((116, 480, 3), i * 250 // (SEGUNDOS * 5), np.uint8))
+    v.release()
+    ruta.with_suffix(".webm").rename(ruta)
+
+
+@pytest.fixture
+def direccion(base, tmp_path, monkeypatch):
+    monkeypatch.setattr(partidos, "OUTPUTS", tmp_path)
+    monkeypatch.setattr(sesion, "_sesiones", {})
+    analisis._calculados.cache_clear()
+    df = _partido(SEGUNDOS)
+    df.to_parquet(tmp_path / "p_t1_coords_field.parquet")
+    espejo = df.assign(field_x=102 - df["field_x"])
+    espejo.attrs = df.attrs
+    espejo.to_parquet(tmp_path / "p_t2_coords_field.parquet")
+    _video(tmp_path / "p_t1_tracked.mp4")
+    partido_repo.init_partidos_table()
+    partido_repo.set_tiempo("p_t1", "Uno vs Otro", 1)
+    partido_repo.set_tiempo("p_t2", "Uno vs Otro", 2)
+    for rol in usuarios_repo.ROLES:
+        usuarios_repo.crear_usuario(rol, rol, rol, CLAVE, funcion="dt" if rol == "coach" else None)
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        puerto = s.getsockname()[1]
+    servidor = uvicorn.Server(uvicorn.Config(api.app, host="127.0.0.1", port=puerto, log_level="error"))
+    hilo = threading.Thread(target=servidor.run)
+    hilo.start()
+    while not servidor.started:
+        time.sleep(0.05)
+    yield f"http://127.0.0.1:{puerto}"
+    servidor.should_exit = True
+    hilo.join()
+
+
+@pytest.fixture
+def abrir(direccion):
+    """abrir(rol) → la página, ya ingresada. Al final comprueba que no hubo errores ni pedidos a otro lado."""
+    errores = []
+    with sync_api.sync_playwright() as pw:
+        navegador = pw.chromium.launch()
+
+        def _abrir(rol, ancho=1440, alto=900):
+            pagina = navegador.new_context(viewport={"width": ancho, "height": alto}).new_page()
+            pagina.set_default_timeout(15_000)
+            pagina.on("pageerror", lambda e: errores.append(str(e)))
+            pagina.on("console", lambda m: errores.append(m.text)
+                      if m.type in ("error", "warning") and "401" not in m.text else None)   # 401: todavía no ingresó
+            pagina.on("request", lambda r: errores.append(r.url)
+                      if not r.url.startswith((direccion, "data:", "blob:")) else None)
+            pagina.goto(direccion)
+            pagina.get_by_label("Usuario").fill(rol)
+            pagina.get_by_label("Contraseña").fill(CLAVE)
+            pagina.get_by_role("button", name="Ingresar").click()
+            pagina.locator(".cancha").wait_for()
+            return pagina
+        yield _abrir
+        navegador.close()
+    assert not errores
+
+
+def _esperar(condicion, que, segundos=15):
+    limite = time.time() + segundos
+    while not condicion():
+        assert time.time() < limite, f"no pasó: {que}"
+        time.sleep(0.05)
+
+
+def _hasta(pagina, condicion):
+    """Como wait_for_function, que usa eval() y la política de la página no lo permite."""
+    _esperar(lambda: pagina.evaluate(condicion), condicion)
+
+
+def _ir(pagina, vista):
+    pagina.locator("header nav").get_by_role("link", name=vista).click()
+
+
+def _segundo(pagina) -> float:
+    return pagina.evaluate("document.querySelector('.mesa video').currentTime")
+
+
+def _pixeles(pagina) -> str:
+    return pagina.evaluate("document.querySelector('.mesa canvas').toDataURL()")
+
+
+def test_mesa_tactica(abrir):
+    p = abrir("analyst")
+    _hasta(p, "document.querySelector('.mesa video')?.readyState >= 2")
+    # Reproducir mueve la cancha junto con el video.
+    antes = _pixeles(p)
+    p.keyboard.press("Space")
+    _esperar(lambda: _segundo(p) > 1, "el video avanza")
+    p.keyboard.press("Space")
+    assert _pixeles(p) != antes
+    # Atajos: visitante, primer botón. El tag queda en el segundo que se estaba viendo.
+    p.evaluate("document.querySelector('.mesa video').currentTime = 60")
+    _esperar(lambda: _segundo(p) == 60, "salta a 60")
+    p.keyboard.press("v")
+    p.locator(".botonera.away").wait_for()
+    _hasta(p, "document.querySelectorAll('.botones button').length > 0")
+    p.keyboard.press("1")
+    _esperar(lambda: len(eventos_repo.get_events("p_t1")) == 1, "se guarda el tag")
+    tag = eventos_repo.get_events("p_t1").iloc[0]
+    assert (tag["team"], tag["time_sec"], tag["created_by"]) == ("away", 60, "analyst")
+    # Editarlo y borrarlo.
+    p.locator(".historial li").hover()
+    p.locator(".historial").get_by_role("button", name="Editar").click()
+    p.keyboard.press("1")   # con una ventana abierta, los atajos no taguean
+    p.locator("dialog").get_by_label("Momento").fill("1:30")
+    p.get_by_role("button", name="Guardar").click()
+    _esperar(lambda: eventos_repo.get_events("p_t1").iloc[0]["time_sec"] == 90, "se corrige")
+    assert len(eventos_repo.get_events("p_t1")) == 1
+    p.locator("dialog").wait_for(state="detached")
+    p.locator(".historial li").hover()
+    p.locator(".historial").get_by_role("button", name="Borrar").click()
+    p.locator("dialog").get_by_role("button", name="Borrar").click()
+    _esperar(lambda: eventos_repo.get_events("p_t1").empty, "se borra")
+    p.locator("dialog").wait_for(state="detached")
+    # Juego detenido: un toque al parar y otro al reanudar.
+    for t in (100, 112):
+        p.evaluate(f"document.querySelector('.mesa video').currentTime = {t}")
+        _esperar(lambda: _segundo(p) == t, "salta")
+        p.keyboard.press("d")
+        _esperar(lambda: len(eventos_repo.get_paradas("p_t1", solo_cerradas=t == 112)) == 1, "se guarda la parada")
+    # Botones propios.
+    p.get_by_role("button", name="Editar los botones").click()
+    p.get_by_role("button", name="Agregar botón").click()
+    p.get_by_label("Nombre").fill("Saque largo")
+    p.get_by_role("button", name="Agregar", exact=True).click()
+    p.locator(".lista-botones").get_by_text("Saque largo").wait_for()
+    p.get_by_role("button", name="Subir Saque largo").click()
+    _esperar(lambda: eventos_repo.get_event_types_for_team("away")[-1]["name"] != "Saque largo", "sube un lugar")
+
+
+def test_clips_uno_atras_del_otro(abrir):
+    for t in (20.0, 60.0):
+        eventos_repo.save_event("p_t1", "Presión", t, "home", "analyst")
+    p = abrir("viewer")
+    _ir(p, "Clips")
+    p.get_by_role("button", name="Ver todos seguidos").click()
+    video = "document.querySelector('.clips video')"
+    p.get_by_text("clip 1 de 2").wait_for()
+    _hasta(p, f"{video}.currentTime >= 15 && !{video}.paused")
+    p.evaluate(f"{video}.currentTime = 29.5")   # casi al final del primero
+    p.get_by_text("clip 2 de 2").wait_for()
+    _hasta(p, f"{video}.currentTime >= 55")
+    p.evaluate(f"{video}.currentTime = 69.5")
+    _hasta(p, f"{video}.paused")      # termina solo
+
+
+def test_patrones_ver_opinar_y_volver(abrir):
+    p = abrir("coach")
+    _ir(p, "Patrones")
+    p.locator("summary", has_text="Probar otros criterios").click()
+    p.locator(".perillas input").nth(0).fill("10")
+    p.locator(".perillas input").nth(1).fill("30")
+    p.get_by_role("button", name="Probar", exact=True).click()
+    momento = p.locator(".probar .momento").first
+    momento.locator(".opinion").get_by_role("button", name="Útil").click()
+    momento.get_by_text("Guardado").wait_for()
+    momento.get_by_label("Comentario").fill("se abre para recibir")
+    p.keyboard.press("Enter")
+    ver = momento.get_by_role("button", name="Ver en la Mesa").first
+    minutos, segundos = ver.locator(".num").inner_text().split(":")
+    ver.click()
+    _hasta(p, f"Math.abs(document.querySelector('.mesa video').currentTime - {int(minutos) * 60 + int(segundos)}) < 1.1")
+    assert p.locator(".botonera").count() == 0   # el cuerpo técnico no taguea
+    p.get_by_role("button", name="Volver a Patrones").click()
+    assert momento.locator(".opinion").get_by_role("button", name="Útil").get_attribute("aria-pressed") == "true"
+    p.reload()
+    p.locator("summary", has_text="Lo que opinó").click()
+    p.get_by_text("«se abre para recibir»").wait_for()
+
+
+def test_jugadores_lleva_al_video(abrir):
+    p = abrir("viewer")
+    _ir(p, "Jugadores")
+    p.get_by_role("searchbox").fill("104")
+    p.get_by_role("heading", name="Número 104").wait_for()
+    p.get_by_role("button", name="Ver en la Mesa táctica").click()
+    _hasta(p, "Math.abs(document.querySelector('.mesa video').currentTime - 99.75) < 0.5")
+    p.get_by_role("button", name="Volver a Jugadores").click()
+    assert p.get_by_role("searchbox").input_value() == "104"   # los filtros quedan
+
+
+def test_plantel_y_semaforo(abrir, tmp_path):
+    p = abrir("admin")
+    _ir(p, "Semáforo")
+    p.get_by_role("button", name="Plantel", exact=True).click()
+    p.get_by_role("button", name="Crear equipo").click()
+    p.get_by_label("Nombre").fill("Primera")
+    p.get_by_role("button", name="Crear", exact=True).click()
+    planilla = tmp_path / "plantel.csv"
+    planilla.write_bytes("Apellido;Nombre;Dorsal\r\nPérez;Juan;9\r\nNúñez;Ana;\r\n".encode("windows-1252"))   # como Excel
+    p.locator("input[type=file]").set_input_files(planilla)
+    p.get_by_text("2 jugadores agregados").wait_for()
+    p.get_by_role("rowheader", name="Núñez, Ana").wait_for()
+    p.get_by_role("button", name="Planilla del partido").click()
+    p.get_by_label("Equipo que jugó").select_option("Primera")
+    p.get_by_label("Minutos de Pérez").fill("75")
+    p.keyboard.press("Enter")
+    p.get_by_text("Minutos de Pérez guardados").wait_for()
+    assert p.locator(".luces").count() == 0   # sin función no valora
+    dt = abrir("coach")
+    _ir(dt, "Semáforo")
+    dt.get_by_role("group", name="Valoración de Pérez").get_by_role("button", name="Destacado").click()
+    dt.get_by_text("Valoración de Pérez guardada").wait_for()
+    fila = next(f for f in semaforo_repo.planilla("Uno vs Otro").values())
+    assert (fila["minutos"]["minutos"], fila["dt"]["rating"], fila["dt"]["created_by"]) == (75, "destacado", "coach")
+    lector = abrir("viewer")
+    _ir(lector, "Semáforo")
+    lector.locator(".luz.destacado").wait_for()
+    assert lector.locator(".semaforo input, .luces").count() == 0
+
+
+def test_usuarios_y_contrasena(abrir):
+    p = abrir("admin")
+    p.locator(".usuario").click()
+    p.get_by_role("button", name="Usuarios").click()
+    p.get_by_role("button", name="Agregar usuario").click()
+    p.get_by_label("Nombre y apellido").fill("Persona Inventada")
+    p.get_by_label("Usuario, para ingresar").fill("nueva")
+    p.locator("dialog").get_by_label("Contraseña nueva").fill("una-clave-larga")
+    p.get_by_label("Repetila").fill("otra")
+    p.get_by_role("button", name="Agregar", exact=True).click()
+    p.get_by_text("no coinciden").wait_for()
+    p.get_by_label("Repetila").fill("una-clave-larga")
+    p.get_by_role("button", name="Agregar", exact=True).click()
+    p.get_by_role("rowheader", name="Persona Inventada").wait_for()
+    v = abrir("viewer")
+    v.goto(v.url.split("#")[0] + "#/usuarios/p_t1")   # escribir la dirección no saltea el permiso
+    v.locator(".cancha").wait_for()
+    assert v.get_by_role("heading", name="Usuarios").count() == 0
+    # Se vence la sesión: vuelve al ingreso y lo explica.
+    sesion._sesiones.clear()
+    _ir(p, "Clips")
+    p.get_by_text("La sesión se cerró").wait_for()
+
+
+@pytest.mark.parametrize("ancho, alto", [(1440, 900), (1024, 768), (820, 1180)])
+def test_nada_se_sale_de_la_pantalla(abrir, ancho, alto):
+    p = abrir("admin", ancho, alto)
+    for vista in ("Mesa táctica", "Clips", "Patrones", "Jugadores", "Semáforo"):
+        _ir(p, vista)
+        p.wait_for_load_state("networkidle")
+        assert p.evaluate("document.documentElement.scrollWidth") <= ancho, vista

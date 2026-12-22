@@ -1,6 +1,8 @@
 # Lo mínimo para correr los tests (sin el detector ni PyTorch, que pesan ~3 GB).
-# Con requirements.txt ya instalado, esto solo agrega pytest.
+# Con requirements.txt ya instalado, esto solo agrega pytest y playwright.
 #   pip install -r backend/requirements-tests.txt && python3 -m pytest
+# Los de la interfaz necesitan además `npm ci && npm run build` en frontend/ y
+# `python3 -m playwright install chromium`; sin la compilación, se saltean.
 -c constraints.txt
 numpy
 pandas
@@ -13,3 +15,4 @@ streamlit
 streamlit-sortables
 plotly
 pytest==9.2.0
+playwright==1.66.1
