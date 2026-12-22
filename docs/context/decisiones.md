@@ -1275,9 +1275,10 @@ El de 25 cuadros/s con horario redondo parece un archivo exportado (los iPhone g
 **Los momentos se calculan en la API** y quedan en memoria hasta que cambien el parquet, los criterios o las paradas. Se hace un cálculo por vez. Al calificar, el valor medido lo pone el servidor, no el navegador.
 
 **Verificado (datos de prueba, sin un partido real):**
-- 85 tests. Nueve recorren la interfaz en Chromium contra la API real: reproducir y que se mueva la cancha, atajos, tags, clips seguidos, calificar y volver, plantel, semáforo por función, usuarios, sesión vencida, y que nada se salga de la pantalla a 1440, 1024 y 820 px.
+- 86 tests. Diez recorren la interfaz en Chromium contra la API real: reproducir y que se mueva la cancha, atajos, tags, clips seguidos, calificar y volver, plantel, semáforo por función, usuarios, sesión vencida, y que nada se salga de la pantalla a 1440, 1024 y 820 px.
 - Accesibilidad con axe (WCAG 2.2 A y AA) en Mesa, Clips, Patrones, Jugadores, Semáforo y Plantel: 0 problemas. Se comprobó que detecta un contraste malo puesto a propósito. Es un control automático: no reemplaza probar con lector de pantalla.
 - Capturas revisadas a 1440, 1024 y 820 px, con video panorámico y 16:9.
+- **Un error que apareció recién en GitHub,** por ser una máquina más lenta: si se apretaba una tecla mientras se guardaba el tag anterior, el segundo se perdía sin aviso. Ahora las teclas esperan su turno y cada tag conserva el segundo en que se apretó. Contracara: apretar dos veces la misma tecla guarda dos tags.
 
 **Falta:** un partido real de punta a punta, Safari y Firefox, una tablet física, y mirar a un DT usarla.
 

@@ -32,7 +32,7 @@ Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`
 
 | Qué | Resultado |
 |---|---|
-| Tests de Python, incluidos los del navegador (Chromium) | pasó, 85 de 85 |
+| Tests de Python, incluidos los del navegador (Chromium) | pasó, 86 de 86 |
 | Tests de la interfaz sin navegador (`npm test`) | pasó, 11 de 11 |
 | Accesibilidad automática (axe, WCAG 2.2 AA), seis pantallas | 0 problemas |
 | Pantallas a 1440, 1024 y 820 px; video panorámico y 16:9 | revisadas, con datos de prueba |

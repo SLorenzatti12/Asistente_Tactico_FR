@@ -26,7 +26,7 @@ export function Mesa({ partido, posiciones, tieneVideo, salto, puedeTaguear, vol
   const [equipo, setEquipo] = useState<Equipo>("home");
   const [mensaje, setMensaje] = useState<{ texto: string; error: boolean } | null>(null);
   const [ocupado, setOcupado] = useState(false), [editandoBotones, setEditandoBotones] = useState(false);
-  const guardando = useRef(false);
+  const cola = useRef(Promise.resolve()), pendientes = useRef(0);
 
   const base = rutaPartido(partido);
   const eventos = useDatos<Evento[]>(`${base}/eventos`), paradas = useDatos<Parada[]>(`${base}/paradas`);
@@ -41,26 +41,33 @@ export function Mesa({ partido, posiciones, tieneVideo, salto, puedeTaguear, vol
     window.scrollTo(0, 0);
   }, [salto, reloj, tieneVideo, video]);
 
-  /** Guarda de a uno: mientras hay un pedido en curso, otro toque no duplica el tag. */
-  const guardar = async (accion: () => Promise<string>) => {
-    if (guardando.current) return;
-    guardando.current = true;
+  /** Guarda de a uno y en orden. Los botones se deshabilitan mientras tanto; una tecla espera su turno, para no perder un tag. */
+  const guardar = (accion: () => Promise<string>) => {
+    pendientes.current++;
     setOcupado(true);
-    try { setMensaje({ texto: await accion(), error: false }); }
-    catch (e) { setMensaje({ texto: `No se guardó. ${mensajeDe(e)}`, error: true }); }
-    finally { guardando.current = false; setOcupado(false); }
+    cola.current = cola.current.then(async () => {
+      try { setMensaje({ texto: await accion(), error: false }); }
+      catch (e) { setMensaje({ texto: `No se guardó. ${mensajeDe(e)}`, error: true }); }
+      finally { if (--pendientes.current === 0) setOcupado(false); }
+    });
   };
-  const taguear = (tipo: string) => guardar(async () => {
+  // El segundo es el de la pulsación, no el de cuando le toca guardarse.
+  const taguear = (tipo: string) => {
     const t = reloj.t;
-    await pedir(`${base}/eventos`, "POST", { tipo, equipo, t });
-    await eventos.recargar();
-    return `Guardado: ${tipo}, ${EQUIPOS[equipo]}, ${mmss(t)}`;
-  });
-  const alternarDetenido = () => guardar(async () => {
-    const p = await pedir<Parada>(`${base}/paradas/alternar`, "POST", { t: reloj.t });
-    await paradas.recargar();
-    return p.fin === null ? `${JUEGO_DETENIDO} desde ${mmss(p.inicio)}` : `El juego se reanudó en ${mmss(p.fin)}`;
-  });
+    guardar(async () => {
+      await pedir(`${base}/eventos`, "POST", { tipo, equipo, t });
+      await eventos.recargar();
+      return `Guardado: ${tipo}, ${EQUIPOS[equipo]}, ${mmss(t)}`;
+    });
+  };
+  const alternarDetenido = () => {
+    const t = reloj.t;
+    guardar(async () => {
+      const p = await pedir<Parada>(`${base}/paradas/alternar`, "POST", { t });
+      await paradas.recargar();
+      return p.fin === null ? `${JUEGO_DETENIDO} desde ${mmss(p.inicio)}` : `El juego se reanudó en ${mmss(p.fin)}`;
+    });
+  };
 
   useAtajos((e) => {
     if (e.key === " ") return () => reloj.alternar();

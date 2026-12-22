@@ -160,6 +160,15 @@ def test_mesa_tactica(abrir):
     _esperar(lambda: eventos_repo.get_event_types_for_team("away")[-1]["name"] != "Saque largo", "sube un lugar")
 
 
+def test_dos_teclas_seguidas_guardan_los_dos_tags(abrir):
+    """La segunda llega mientras se guarda la primera: antes se perdía sin aviso."""
+    p = abrir("analyst")
+    _hasta(p, "document.querySelectorAll('.botones button').length > 1")
+    p.evaluate("for (const key of ['1', '2']) document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))")
+    _esperar(lambda: len(eventos_repo.get_events("p_t1")) == 2, "se guardan los dos", 5)
+    p.locator(".historial li").nth(1).wait_for()
+
+
 def test_clips_uno_atras_del_otro(abrir):
     for t in (20.0, 60.0):
         eventos_repo.save_event("p_t1", "Presión", t, "home", "analyst")
