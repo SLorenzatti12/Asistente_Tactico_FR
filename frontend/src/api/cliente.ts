@@ -14,6 +14,7 @@ export type Momento = E["Momento"];
 export type Momentos = E["Momentos"];
 export type Criterios = Required<E["Criterios"]>;
 export type Opiniones = E["Opiniones"];
+export type InformeTiempo = E["InformeTiempo"];
 export type Semaforo = E["Semaforo"];
 export type FilaSemaforo = E["FilaSemaforo"];
 export type EquipoClub = E["EquipoClub"];

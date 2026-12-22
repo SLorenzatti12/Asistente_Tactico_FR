@@ -145,6 +145,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/partidos/{match_name}/informe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Informe
+         * @description Todos los tiempos del partido al que pertenece `match_name`, en orden.
+         */
+        get: operations["informe_api_partidos__match_name__informe_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/equipos": {
         parameters: {
             query?: never;
@@ -569,6 +589,26 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * BloqueTipico
+         * @description Con el juego en marcha y suficientes jugadores a la vista (informe.py).
+         */
+        BloqueTipico: {
+            /**
+             * Equipo
+             * @enum {string}
+             */
+            equipo: "home" | "away";
+            /**
+             * Medido
+             * @description Parte del tiempo de juego en que se pudo medir
+             */
+            medido: number;
+            /** Profundidad */
+            profundidad: number | null;
+            /** Amplitud */
+            amplitud: number | null;
+        };
         /** CambioSemaforo */
         CambioSemaforo: {
             /** Fecha */
@@ -739,6 +779,18 @@ export interface components {
             /** Contrasena */
             contrasena: string;
         };
+        /** Detenido */
+        Detenido: {
+            /**
+             * Fuente
+             * @enum {string}
+             */
+            fuente: "tagueado" | "estimado";
+            /** Veces */
+            veces: number;
+            /** Segundos */
+            segundos: number;
+        };
         /** EquipoClub */
         EquipoClub: {
             /** Id */
@@ -750,6 +802,20 @@ export interface components {
         EquipoNuevo: {
             /** Nombre */
             nombre: string;
+        };
+        /** Estirado */
+        Estirado: {
+            /**
+             * Equipo
+             * @enum {string}
+             */
+            equipo: "home" | "away";
+            /** Inicio */
+            inicio: number;
+            /** Fin */
+            fin: number;
+            /** Profundidad */
+            profundidad: number;
         };
         /** Evento */
         Evento: {
@@ -825,6 +891,29 @@ export interface components {
             repetidos: number;
             /** Errores */
             errores: string[];
+        };
+        /** InformeTiempo */
+        InformeTiempo: {
+            /** Match Name */
+            match_name: string;
+            /** Tiempo */
+            tiempo: (1 | 2) | null;
+            /**
+             * Aviso
+             * @description Por qué los equipos de este tiempo pueden estar cruzados con los del otro
+             */
+            aviso: string | null;
+            /** Duracion */
+            duracion: number;
+            detenido: components["schemas"]["Detenido"];
+            /** Bloque */
+            bloque: components["schemas"]["BloqueTipico"][];
+            /** Estirado */
+            estirado: components["schemas"]["Estirado"][];
+            /** Tags */
+            tags: components["schemas"]["TagsPorTipo"][];
+            /** Utiles */
+            utiles: components["schemas"]["MomentoUtil"][];
         };
         /** Instante */
         Instante: {
@@ -946,6 +1035,22 @@ export interface components {
             /** Tramos */
             tramos: components["schemas"]["Tramo"][];
             revision: components["schemas"]["Revision"] | null;
+        };
+        /** MomentoUtil */
+        MomentoUtil: {
+            /** Patron */
+            patron: string;
+            /** Numero */
+            numero: number;
+            /** Equipo */
+            equipo: ("home" | "away") | null;
+            /**
+             * Inicios
+             * @description Dónde verlo: los tramos útiles o, si no hay, el comienzo del momento
+             */
+            inicios: number[];
+            /** Comentario */
+            comentario: string | null;
         };
         /** Momentos */
         Momentos: {
@@ -1121,6 +1226,15 @@ export interface components {
             jugadores: components["schemas"]["FilaSemaforo"][];
             /** Historial */
             historial: components["schemas"]["CambioSemaforo"][];
+        };
+        /** TagsPorTipo */
+        TagsPorTipo: {
+            /** Tipo */
+            tipo: string;
+            /** Equipo */
+            equipo: ("home" | "away") | null;
+            /** Cantidad */
+            cantidad: number;
         };
         /** Tiempo */
         Tiempo: {
@@ -1549,6 +1663,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Opiniones"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    informe_api_partidos__match_name__informe_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_name: string;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InformeTiempo"][];
                 };
             };
             /** @description Validation Error */

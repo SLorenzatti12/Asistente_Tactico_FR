@@ -12,10 +12,11 @@ from api.sesion import NombrePartido, UsuarioActual, con_permiso
 from src import partidos
 from src.analysis import jugadores as analisis_jugadores
 from src.analysis import momentos as analisis_momentos
+from src.analysis.informe import medir_tiempo
 from src.analysis.lados import control_entre_tiempos
 from src.analysis.player_stats import MAX_SPEED_MS, MIN_FRAMES
 from src.analysis.tactical_patterns import CRITERIOS_POR_DEFECTO, CambioDeLadoError, criterios_completos
-from src.db import partido_repo
+from src.db import eventos_repo, partido_repo
 from src.db import revision_patrones_repo as revisiones
 from src.homography.medidas_cancha import medidas_de_df
 
@@ -292,3 +293,97 @@ def opiniones(_usuario: UsuarioActual):
             "comentarios": [{"partido": _titulo(f["match_name"]), "patron": f["patron"], "numero": f["track_id"],
                              "veredicto": f["veredicto"], "comentario": f["comentario"], "autor": f["created_by"]}
                             for f in revisiones.con_comentario(limite=30)]}
+
+
+# ── Informe del partido ─────────────────────────────────────
+class Detenido(BaseModel):
+    fuente: Literal["tagueado", "estimado"]
+    veces: int
+    segundos: float
+
+
+class BloqueTipico(BaseModel):
+    """Con el juego en marcha y suficientes jugadores a la vista (informe.py)."""
+    equipo: Equipo
+    medido: float = Field(description="Parte del tiempo de juego en que se pudo medir")
+    profundidad: float | None
+    amplitud: float | None
+
+
+class Estirado(BaseModel):
+    equipo: Equipo
+    inicio: float
+    fin: float
+    profundidad: float
+
+
+class TagsPorTipo(BaseModel):
+    tipo: str
+    equipo: Equipo | None
+    cantidad: int
+
+
+class MomentoUtil(BaseModel):
+    patron: str
+    numero: int
+    equipo: Equipo | None
+    inicios: list[float] = Field(description="Dónde verlo: los tramos útiles o, si no hay, el comienzo del momento")
+    comentario: str | None
+
+
+class InformeTiempo(BaseModel):
+    match_name: str
+    tiempo: Literal[1, 2] | None
+    aviso: str | None = Field(description="Por qué los equipos de este tiempo pueden estar cruzados con los del otro")
+    duracion: float
+    detenido: Detenido
+    bloque: list[BloqueTipico]
+    estirado: list[Estirado]
+    tags: list[TagsPorTipo]
+    utiles: list[MomentoUtil]
+
+
+@lru_cache(maxsize=16)
+def _medido(ruta: Path, _fecha: float, paradas: tuple) -> dict:
+    return medir_tiempo(pd.read_parquet(ruta), paradas)
+
+
+def _tags(match_name: str) -> list[dict]:
+    eventos = eventos_repo.get_events(match_name)
+    return [{"tipo": tipo, "equipo": equipo if equipo in ("home", "away") else None, "cantidad": int(n)}
+            for (tipo, equipo), n in eventos.groupby(["tag_type", "team"], dropna=False).size().items()]
+
+
+def _utiles(match_name: str) -> list[dict]:
+    """Lo que el cuerpo técnico calificó "Útil": el momento entero o alguno de sus tramos."""
+    momentos, tramos = revisiones.vigentes(match_name), revisiones.tramos_vigentes(match_name)
+    inicios = {k: [f["t_inicio"]] for k, f in momentos.items() if f["veredicto"] == "util" and f["t_inicio"] is not None}
+    con_tramo: dict[tuple, list[float]] = {}
+    for (patron, numero, _), f in tramos.items():
+        if f["veredicto"] == "util":
+            con_tramo.setdefault((patron, numero), []).append(f["t_ini"])
+    salida = []
+    for (patron, numero), donde in {**inicios, **con_tramo}.items():
+        m = momentos.get((patron, numero), {})
+        salida.append({"patron": patron, "numero": numero, "equipo": m.get("team"), "inicios": sorted(donde),
+                       # El comentario habla del momento entero: si no fue útil, no explica un tramo que sí.
+                       "comentario": m.get("comentario") if m.get("veredicto") == "util" else None})
+    return sorted(salida, key=lambda u: u["inicios"][0])
+
+
+@router.get("/api/partidos/{match_name}/informe", response_model=list[InformeTiempo])
+def informe(match_name: NombrePartido):
+    """Todos los tiempos del partido al que pertenece `match_name`, en orden."""
+    propio = partido_repo.get_tiempo(match_name)
+    procesados = partidos.procesados()
+    tiempos = ([t for t in partido_repo.tiempos_de(propio["partido"]) if t["match_name"] in procesados] if propio
+               else [{"match_name": match_name, "tiempo": None}])
+    salida = []
+    for t in tiempos:
+        nombre = t["match_name"]
+        control = _control_tiempos(nombre)
+        salida.append({**_medido(*_firma(nombre), analisis_momentos.paradas_tagueadas(nombre)),
+                       "match_name": nombre, "tiempo": t["tiempo"],
+                       "aviso": control["motivo"] if control and not control["ok"] else None,
+                       "tags": _tags(nombre), "utiles": _utiles(nombre)})
+    return salida

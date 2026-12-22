@@ -120,8 +120,9 @@ python backend/scripts/sync_to_cloud.py <match_name>
 
 Motivos, diseño y límites en `decisiones.md` ("API del backend…" e "Interfaz nueva en React"). Las pantallas nuevas van acá, no en Streamlit.
 
-- `backend/api/`: `main.py` (partidos, posiciones, video, tags, paradas, botones; sirve `frontend/dist`), `sesion.py` (cookie, `con_permiso`, `NombrePartido`), `analisis.py` (jugadores, momentos y sus calificaciones), `club.py` (equipos, plantel, semáforo, usuarios, registro). Sin SQL ni cálculo: llaman a `backend/src/`.
-- Lógica compartida con Streamlit: `backend/src/partidos.py`, `analysis/jugadores.py`, `analysis/momentos.py`, `db/plantel.py`.
+- `backend/api/`: `main.py` (partidos, posiciones, video, tags, paradas, botones; sirve `frontend/dist`), `sesion.py` (cookie, `con_permiso`, `NombrePartido`), `analisis.py` (jugadores, momentos y sus calificaciones, informe), `club.py` (equipos, plantel, semáforo, usuarios, registro). Sin SQL ni cálculo: llaman a `backend/src/`.
+- Lógica compartida con Streamlit: `backend/src/partidos.py`, `analysis/jugadores.py`, `analysis/momentos.py`, `analysis/bloque.py` (geometría del bloque), `db/plantel.py`.
+- `analysis/informe.py`: lo que se informa de un tiempo y con qué mínimo de jugadores a la vista. Los textos los arma `vistas/Informe.tsx`, con reglas fijas y sin IA. El informe es del partido entero: no va dentro de `PartidoAbierto`.
 - `frontend/src/`: `App.tsx` (sesión, encabezado, partido abierto, saltos entre vistas), `vistas/` (una por pantalla), `componentes/` (`Cancha` en un lienzo, `Veta` = barra de tiempo, `Tagueo`, `basicos`), `lib/` (cálculo sin React, con tests; `reloj.ts` lleva el tiempo del video), `api/cliente.ts` (único lugar que llama a la API), `estilos.css` (colores solo en `:root`).
 - La CSP prohíbe `eval` y recursos externos; en Playwright, `wait_for_function` no anda (usar `_hasta` de `tests/test_interfaz.py`).
 

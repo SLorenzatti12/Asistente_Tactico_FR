@@ -220,6 +220,47 @@ def test_jugadores_lleva_al_video(abrir):
     assert p.get_by_role("searchbox").input_value() == "104"   # los filtros quedan
 
 
+def test_informe(abrir, tmp_path):
+    _partido(20).to_parquet(tmp_path / "suelto_coords_field.parquet")
+    _partido(20).to_parquet(tmp_path / "otro_coords_field.parquet")
+    eventos_repo.save_event("p_t1", "Salida", 50, "home")
+    for tiempo in ("p_t1", "p_t2"):   # corren tan lento que, sin una parada tagueada, el juego se estima siempre detenido
+        for t in (0.0, 1.0):
+            eventos_repo.alternar_parada(tiempo, t)
+    p = abrir("viewer")
+    _ir(p, "Informe")
+    p.get_by_role("row", name="Salida 1 0").wait_for()
+    p.get_by_text("El 2.º tiempo no tiene tags").wait_for()
+    p.get_by_label("Conclusiones del cuerpo técnico").fill("Una conclusión")
+    p.get_by_label("Incluir: Lo que se tagueó").uncheck()
+    renglones = p.locator(".renglones li")
+    cuantos = renglones.count()
+    renglones.first.get_by_role("checkbox").uncheck()
+    # Un momento del otro tiempo: lleva a su video y vuelve al informe como estaba.
+    boton = p.get_by_role("button", name="del 2.º tiempo en el video").first
+    segundo = boton.inner_text().removeprefix("Ver ")
+    boton.click()
+    p.locator(".ahora", has_text=segundo).wait_for()
+    assert p.get_by_role("button", name="2.º tiempo").get_attribute("aria-pressed") == "true"
+    p.get_by_role("button", name="Volver a Informe").click()
+    p.get_by_role("heading", name="Uno vs Otro").wait_for()
+    assert p.get_by_label("Conclusiones del cuerpo técnico").input_value() == "Una conclusión"
+    # En papel salen las conclusiones, y no lo que se destildó ni los controles.
+    p.emulate_media(media="print")
+    assert p.locator(".solo-imprimir").is_visible() and not p.locator("header.encabezado").is_visible()
+    assert not p.get_by_role("heading", name="Lo que se tagueó").is_visible()
+    assert not renglones.first.is_visible() and renglones.nth(1).is_visible() and renglones.count() == cuantos
+    p.emulate_media(media="screen")
+    # Recargar no pierde lo escrito; cambiar de partido no deja el informe anterior.
+    p.reload()
+    assert p.get_by_label("Conclusiones del cuerpo técnico").input_value() == "Una conclusión"
+    for nombre in ("otro", "suelto"):
+        p.get_by_label("Partido", exact=True).select_option(nombre)
+        p.get_by_role("heading", name=nombre, exact=True).wait_for()
+        assert p.locator(".informe").count() == 1
+        assert p.get_by_label("Conclusiones del cuerpo técnico").input_value() == ""
+
+
 def test_plantel_y_semaforo(abrir, tmp_path):
     p = abrir("admin")
     _ir(p, "Semáforo")
@@ -277,7 +318,7 @@ def test_usuarios_y_contrasena(abrir):
 @pytest.mark.parametrize("ancho, alto", [(1440, 900), (1024, 768), (820, 1180)])
 def test_nada_se_sale_de_la_pantalla(abrir, ancho, alto):
     p = abrir("admin", ancho, alto)
-    for vista in ("Mesa táctica", "Clips", "Patrones", "Jugadores", "Semáforo"):
+    for vista in ("Mesa táctica", "Clips", "Patrones", "Jugadores", "Semáforo", "Informe"):
         _ir(p, vista)
         p.wait_for_load_state("networkidle")
         assert p.evaluate("document.documentElement.scrollWidth") <= ancho, vista

@@ -223,6 +223,7 @@ button.enlace:hover { color: var(--tiza); background: none !important; }
 .pestanas button:hover:not(:disabled) { background: none; color: var(--tiza); }
 
 .tabla th, .tabla td { padding: 7px 14px 7px 0; border-top: 1px solid var(--linea); }
+.tabla thead td { border-top: 0; }
 .tabla thead th { border-top: 0; color: var(--apagado); font-size: 0.9rem; vertical-align: bottom; }
 .tabla th small { display: inline; }
 .tabla .apagada > * { color: var(--apagado); }
@@ -282,6 +283,24 @@ input.minutos { width: 74px; }
 .lista-botones .acciones { gap: 4px; }
 .lista-botones .acciones button { padding: 3px 9px; min-height: 30px; font-size: 0.9rem; }
 
+/* ── Informe: una hoja que se lee y se imprime ─────── */
+.informe { max-width: 860px; gap: 30px; }
+.informe section, .informe .presentacion > div { display: grid; gap: 10px; justify-items: start; }
+.informe section > * { max-width: 100%; }
+.informe textarea { padding: 10px 12px; max-width: 72ch; }
+.informe h2 .en-linea { cursor: pointer; }
+.informe .tabla { width: auto; }
+.informe .tabla th, .informe .tabla td { padding-right: 28px; }
+.informe .acciones { flex-wrap: wrap; gap: 6px 16px; }
+.informe a { color: var(--apagado); text-underline-offset: 3px; }
+.informe a:hover { color: var(--tiza); }
+.renglones { width: 100%; }
+.renglones li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 7px 0; border-top: 1px solid var(--linea); }
+.renglones p { max-width: 72ch; }
+.fuera, .fuera h2 { color: var(--apagado); }
+.renglones .fuera p { text-decoration: line-through; }
+.solo-imprimir { display: none; white-space: pre-wrap; }
+
 /* ── Tablet y menos ────────────────────────────────── */
 @media (max-width: 1100px) {
   :root { --panel: 270px; }
@@ -302,3 +321,14 @@ input.minutos { width: 74px; }
   .mesa.comun.ver-todo .cancha, .mesa.comun.ver-todo .bloque { grid-column: 1; grid-row: auto; margin: 0; width: 100%; }
 }
 @media (prefers-reduced-motion: no-preference) { button { transition: background-color 0.12s; } }
+
+/* ── En papel: tinta sobre blanco, sin controles ni lo que se destildó ── */
+@media print {
+  :root { color-scheme: light; --pizarra-0: #fff; --pizarra-1: #fff; --pizarra-2: #fff; --linea: #b9c0c9; --tiza: #14181d; --apagado: #4a535e; --local: #2f86c4; --visitante: #d9660f; font-size: 11pt; }
+  .encabezado, .no-imprimir, .fuera, .informe input { display: none !important; }
+  .solo-imprimir { display: block; }
+  .hoja { padding: 0; max-width: none; }
+  .escudo { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  h2 { break-after: avoid; }
+  li, tr { break-inside: avoid; }
+}

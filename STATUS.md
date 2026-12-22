@@ -22,23 +22,25 @@ Fase 2: separar la interfaz del análisis (API en FastAPI + interfaz en React) s
 | 2. Separar (carpetas, SQL, API) | hecho |
 | 3. Mesa táctica nueva | hecho |
 | 4. Migrar Clips, Patrones, Jugadores, Semáforo y Usuarios | hecho |
+| Informe del partido, sin IA (vista Informe) | hecho; falta que lo use un DT |
 | 5. Probar con usuarios | **en curso**: recorridos automáticos y accesibilidad automática hechos. Falta probar con personas |
 
 **Los análisis de la fase 2 dan lo mismo que `v1.0` con los partidos reales.** La interfaz nueva todavía no la usó un DT: para trabajar en el club, seguir usando Streamlit.
 
-Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`", "API del backend…", "Interfaz nueva en React" y "Error propio al separar las carpetas".
+Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`", "API del backend…", "Interfaz nueva en React", "Informe del partido, sin IA" y "Error propio al separar las carpetas".
 
 ## Verificaciones (22/12/2026, macOS, Python 3.12)
 
 | Qué | Resultado |
 |---|---|
-| Tests de Python, incluidos los del navegador (Chromium) | pasó, 88 de 88 |
+| Tests de Python, incluidos los del navegador (Chromium) | pasó, 96 de 96 |
 | Tests de la interfaz sin navegador (`npm test`) | pasó, 11 de 11 |
-| Accesibilidad automática (axe, WCAG 2.2 AA), seis pantallas | 0 problemas |
+| Accesibilidad automática (axe, WCAG 2.2 AA), siete pantallas | 0 problemas |
 | Pantallas a 1440, 1024 y 820 px; video panorámico y 16:9 | revisadas, con datos de prueba |
 | Streamlit después de compartir la lógica: sus vistas con los cuatro roles | pasó |
 | Instalación desde cero con el detector | pasó antes de separar las carpetas; no se repitió |
 | Jugadores y momentos de los partidos reales contra `v1.0` | idénticos |
+| Informe con Sportivo – Crecer: pantalla y saltos (Chromium y WebKit), PDF (Chromium) | revisado |
 | Firefox, tablet física, lector de pantalla | **sin probar**; Safari, solo el menú y Usuarios (en WebKit de Playwright pasa todo) |
 | Detección y línea base `sportivo_min` | **sin correr** en la fase 2 |
 | Sync con Supabase | **sin correr** |
@@ -53,7 +55,7 @@ GitHub Actions corre todos los tests en cada push: el estado se ve en la pestañ
 
 **Para avisar:**
 - **A Nico y a Luci:** cambiaron las carpetas. Si tienen cambios sin subir en `src/` o `app/`, van en las nuevas.
-- **A Nico:** cambiaron `map_view.py`, `player_stats_view.py`, `roster_view.py`, `team_selector.py`, `tactical_patterns_view.py` y `team_repo.py`.
+- **A Nico:** cambiaron `map_view.py` (la geometría del bloque ahora está en `backend/src/analysis/bloque.py`), `player_stats_view.py`, `roster_view.py`, `team_selector.py`, `tactical_patterns_view.py` y `team_repo.py`.
 - **A Luci:** el SQL de `tagging.py` está en `backend/src/db/eventos_repo.py`.
 - **A los dos:** si procesaron un 2.º tiempo con `fase-2` antes del arreglo de `lados.py`, rehacer sus patrones.
 
@@ -64,4 +66,4 @@ GitHub Actions corre todos los tests en cada push: el estado se ve en la pestañ
 
 ## Próximo paso
 
-Que un DT use la interfaz nueva con Sportivo – Crecer y tareas concretas.
+Que un DT use la interfaz nueva con Sportivo – Crecer y tareas concretas, y arme un informe.

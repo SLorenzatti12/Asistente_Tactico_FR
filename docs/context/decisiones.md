@@ -1295,6 +1295,59 @@ El de 25 cuadros/s con horario redondo parece un archivo exportado (los iPhone g
 - **Para compilar hace falta Node.** La idea es que el club reciba la interfaz ya compilada: falta armar ese paquete.
 - **Escucha solo en la laptop.** Usarla desde una tablet en la red local no está resuelto en la API (en Streamlit, sí).
 
+## Informe del partido, sin IA (22/12/2026)
+
+**Pedido (Santi):** un informe del partido para el cuerpo técnico. Se preguntó si convenía usar un modelo de lenguaje; primero se hizo la versión que no lo necesita.
+
+**Qué es:** la vista **Informe** de la interfaz nueva, del partido entero (los dos tiempos). Es un borrador: una persona lo revisa, destilda lo que no sirve, escribe las conclusiones y lo imprime o lo guarda en PDF.
+
+**Por qué sin IA:** los textos salen de reglas fijas, así que no puede inventar un dato, funciona sin internet y no manda nada afuera. Si más adelante se prueba un modelo para redactar, hay contra qué compararlo.
+
+**Qué incluye:**
+- cuánto estuvo detenido el juego, diciendo si alguien lo tagueó o si es una estimación;
+- los momentos y tramos que el cuerpo técnico calificó "Útil", con su comentario;
+- los tags, por jugada y equipo;
+- el largo y el ancho habituales del bloque;
+- los tres momentos de cada equipo y tiempo con el bloque más largo.
+
+Los renglones de momentos llevan al segundo del video, también si es del otro tiempo.
+
+**Qué quedó afuera a propósito:** recomendaciones tácticas (el sistema no sabe quién tiene la pelota ni por qué alguien está donde está), el área del bloque (abajo), la planilla del Semáforo (tiene nombres y el informe se comparte), las distancias por jugador (son por número de seguimiento, no por persona) y los momentos que nadie revisó.
+
+**Cuándo se puede medir el bloque.** Se tomaron instantes de Sportivo – Crecer con 10 jugadores de un equipo a la vista y se sacaron jugadores al azar:
+
+| A la vista | Profundidad | Amplitud | Área |
+|---|---|---|---|
+| 9 | 97 % | 95 % | 90 % |
+| **8** | **96 %** | **92 %** | 88 % |
+| 7 | 89 % | 85 % | 71 % |
+| 6 | 85 % | 79 % | 69 % |
+| 5 | 76 % | 68 % | 45 % |
+
+Por eso se mide solo con **8 o más** (`MIN_VISTOS`), y el área no se informa. Tampoco cuentan el juego detenido ni los tramos sin calibración válida.
+
+| | Largo | Ancho | Medido en |
+|---|---|---|---|
+| 1.er tiempo, local / visitante | 33 / 33 m | 40 / 35 m | 75 % / 28 % del juego |
+| 2.º tiempo, local / visitante | 33 / 31 m | 41 / 38 m | 80 % / 42 % |
+
+- **Esos números no muestran una diferencia de largo entre equipos ni entre tiempos.** 1 o 2 metros entran en el error, y el informe lo dice.
+- **Pueden diferir de los de la Mesa táctica,** que muestra el instante, con los jugadores que haya a la vista.
+
+**Los momentos más largos** usan la mediana de ventanas de 15 s, separadas por al menos 60 s, para que un cuadro malo no cree uno. Los 12 de este partido se revisaron por número de jugador y varios contra el video: en los extremos siempre hay jugadores de campo, no arqueros. Falta que un DT diga si le sirven.
+
+**Código:** `backend/src/analysis/informe.py` mide, `GET /api/partidos/{match_name}/informe` lo junta con lo cargado, y `frontend/src/vistas/Informe.tsx` arma los textos. La geometría del bloque pasó de `map_view.py` (de Nico) a `backend/src/analysis/bloque.py`, sin cambiarla, para no tenerla dos veces.
+
+**Límites:**
+- Las conclusiones y lo destildado quedan en el navegador de esa laptop, por usuario. No entran en la base ni en el respaldo: lo que se conserva es el PDF.
+- Los comentarios se copian como se escribieron. Si alguno nombra a un jugador, hay que destildarlo antes de compartir.
+- El visitante se ve menos de la mitad del tiempo con 8 jugadores: sus números representan menos partido.
+- Si nadie tagueó las paradas, qué cuenta como juego sale de la estimación por movimiento, que se equivoca (ver "Posible juego detenido").
+
+**Verificado:** 8 tests nuevos (7 de la medición y la API, 1 en el navegador). Con Sportivo – Crecer, en Chromium y WebKit: el informe, el salto a un momento del otro tiempo y la vuelta; accesibilidad con axe, 0 problemas; el PDF, en Chromium.
+
+**Un error que apareció al probarlo con varios partidos:** al cambiar de partido, el informe anterior quedaba en pantalla junto al nuevo, porque dos partes de la página usaban la misma clave. Corregido, con un test que fallaba antes.
+
 ## Error propio al separar las carpetas: el control de lado entre tiempos no corría (22/12/2026)
 
 - **Qué pasaba:** al mover `src/` a `backend/src/`, `lados.py` quedó buscando el otro tiempo en `backend/data/outputs`, que no existe. `control_entre_tiempos` devolvía "sin dato" y no avisaba: si las etiquetas de los equipos hubieran estado cruzadas entre tiempos, los patrones del 2.º se habrían calculado igual.

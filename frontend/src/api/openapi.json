@@ -561,6 +561,66 @@
     }
    }
   },
+  "/api/partidos/{match_name}/informe": {
+   "get": {
+    "summary": "Informe",
+    "description": "Todos los tiempos del partido al que pertenece `match_name`, en orden.",
+    "operationId": "informe_api_partidos__match_name__informe_get",
+    "parameters": [
+     {
+      "name": "match_name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Match Name"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/InformeTiempo"
+         },
+         "title": "Response Informe Api Partidos  Match Name  Informe Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/equipos": {
    "get": {
     "summary": "Equipos",
@@ -2342,6 +2402,54 @@
  },
  "components": {
   "schemas": {
+   "BloqueTipico": {
+    "properties": {
+     "equipo": {
+      "type": "string",
+      "enum": [
+       "home",
+       "away"
+      ],
+      "title": "Equipo"
+     },
+     "medido": {
+      "type": "number",
+      "title": "Medido",
+      "description": "Parte del tiempo de juego en que se pudo medir"
+     },
+     "profundidad": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profundidad"
+     },
+     "amplitud": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amplitud"
+     }
+    },
+    "type": "object",
+    "required": [
+     "equipo",
+     "medido",
+     "profundidad",
+     "amplitud"
+    ],
+    "title": "BloqueTipico",
+    "description": "Con el juego en marcha y suficientes jugadores a la vista (informe.py)."
+   },
    "CambioSemaforo": {
     "properties": {
      "fecha": {
@@ -2797,6 +2905,33 @@
     ],
     "title": "CuentaNueva"
    },
+   "Detenido": {
+    "properties": {
+     "fuente": {
+      "type": "string",
+      "enum": [
+       "tagueado",
+       "estimado"
+      ],
+      "title": "Fuente"
+     },
+     "veces": {
+      "type": "integer",
+      "title": "Veces"
+     },
+     "segundos": {
+      "type": "number",
+      "title": "Segundos"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fuente",
+     "veces",
+     "segundos"
+    ],
+    "title": "Detenido"
+   },
    "EquipoClub": {
     "properties": {
      "id": {
@@ -2830,6 +2965,38 @@
      "nombre"
     ],
     "title": "EquipoNuevo"
+   },
+   "Estirado": {
+    "properties": {
+     "equipo": {
+      "type": "string",
+      "enum": [
+       "home",
+       "away"
+      ],
+      "title": "Equipo"
+     },
+     "inicio": {
+      "type": "number",
+      "title": "Inicio"
+     },
+     "fin": {
+      "type": "number",
+      "title": "Fin"
+     },
+     "profundidad": {
+      "type": "number",
+      "title": "Profundidad"
+     }
+    },
+    "type": "object",
+    "required": [
+     "equipo",
+     "inicio",
+     "fin",
+     "profundidad"
+    ],
+    "title": "Estirado"
    },
    "Evento": {
     "properties": {
@@ -3093,6 +3260,89 @@
      "errores"
     ],
     "title": "Importados"
+   },
+   "InformeTiempo": {
+    "properties": {
+     "match_name": {
+      "type": "string",
+      "title": "Match Name"
+     },
+     "tiempo": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "enum": [
+         1,
+         2
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tiempo"
+     },
+     "aviso": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Aviso",
+      "description": "Por qué los equipos de este tiempo pueden estar cruzados con los del otro"
+     },
+     "duracion": {
+      "type": "number",
+      "title": "Duracion"
+     },
+     "detenido": {
+      "$ref": "#/components/schemas/Detenido"
+     },
+     "bloque": {
+      "items": {
+       "$ref": "#/components/schemas/BloqueTipico"
+      },
+      "type": "array",
+      "title": "Bloque"
+     },
+     "estirado": {
+      "items": {
+       "$ref": "#/components/schemas/Estirado"
+      },
+      "type": "array",
+      "title": "Estirado"
+     },
+     "tags": {
+      "items": {
+       "$ref": "#/components/schemas/TagsPorTipo"
+      },
+      "type": "array",
+      "title": "Tags"
+     },
+     "utiles": {
+      "items": {
+       "$ref": "#/components/schemas/MomentoUtil"
+      },
+      "type": "array",
+      "title": "Utiles"
+     }
+    },
+    "type": "object",
+    "required": [
+     "match_name",
+     "tiempo",
+     "aviso",
+     "duracion",
+     "detenido",
+     "bloque",
+     "estirado",
+     "tags",
+     "utiles"
+    ],
+    "title": "InformeTiempo"
    },
    "Instante": {
     "properties": {
@@ -3434,6 +3684,61 @@
      "revision"
     ],
     "title": "Momento"
+   },
+   "MomentoUtil": {
+    "properties": {
+     "patron": {
+      "type": "string",
+      "title": "Patron"
+     },
+     "numero": {
+      "type": "integer",
+      "title": "Numero"
+     },
+     "equipo": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "home",
+         "away"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Equipo"
+     },
+     "inicios": {
+      "items": {
+       "type": "number"
+      },
+      "type": "array",
+      "title": "Inicios",
+      "description": "Dónde verlo: los tramos útiles o, si no hay, el comienzo del momento"
+     },
+     "comentario": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Comentario"
+     }
+    },
+    "type": "object",
+    "required": [
+     "patron",
+     "numero",
+     "equipo",
+     "inicios",
+     "comentario"
+    ],
+    "title": "MomentoUtil"
    },
    "Momentos": {
     "properties": {
@@ -3986,6 +4291,40 @@
      "historial"
     ],
     "title": "Semaforo"
+   },
+   "TagsPorTipo": {
+    "properties": {
+     "tipo": {
+      "type": "string",
+      "title": "Tipo"
+     },
+     "equipo": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "home",
+         "away"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Equipo"
+     },
+     "cantidad": {
+      "type": "integer",
+      "title": "Cantidad"
+     }
+    },
+    "type": "object",
+    "required": [
+     "tipo",
+     "equipo",
+     "cantidad"
+    ],
+    "title": "TagsPorTipo"
    },
    "Tiempo": {
     "properties": {

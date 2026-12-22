@@ -1,15 +1,13 @@
 import { useRef, useState } from "react";
 import { mensajeDe, pedir, rutaPartido, useDatos, type Criterios, type Equipo, type Momento, type Momentos, type Opiniones } from "../api/cliente";
 import { Aviso, Cargando, Escudo, Opciones, Vacio } from "../componentes/basicos";
-import { cuantos, EQUIPOS, fecha, mmss, numero } from "../lib/formato";
+import { cuantos, EQUIPOS, fecha, mmss, nombrePatron, numero } from "../lib/formato";
 
 type Veredicto = "util" | "correcto" | "no_se_ve";
 // Los mismos nombres que en el dashboard: son la evidencia para ajustar criterios, y tienen que ser comparables.
 const VEREDICTOS = [["util", "Útil"], ["correcto", "Correcto tácticamente"], ["no_se_ve", "No se ve en el video"]] as const;
 const CORTOS = [["util", "Útil"], ["correcto", "Correcto"], ["no_se_ve", "No se ve"]] as const;
 const nombreVeredicto = (v: Veredicto | null) => VEREDICTOS.find(([k]) => k === v)?.[1] ?? "Sin calificar";
-const PATRONES: Record<string, string> = { desconectado: "Más despegado de su línea que sus compañeros", no_achica: "Se queda atrás cuando su línea sube" };
-const titulo = (patron: string) => PATRONES[patron] ?? patron;
 const clave = (m: { patron: string; numero: number }) => `${m.patron} ${m.numero}`;
 
 type Perilla = { c: keyof Criterios; nombre: string; ayuda: string; min: number; max: number; paso: number; unidad: string; factor?: number };
@@ -108,7 +106,7 @@ function FichaMomento({ m, duracion, puedeRevisar, irA, base, onGuardado, fuente
     <article className={`momento ${m.equipo}`} aria-labelledby={id}>
       <div className="momento-que">
         <h3 id={id}><Escudo equipo={m.equipo} />{EQUIPOS[m.equipo]}, número {m.numero}</h3>
-        <p className="momento-titulo">{titulo(m.patron)}</p>
+        <p className="momento-titulo">{nombrePatron(m.patron)}</p>
         <p className="medida"><strong className="num">{m.patron === "desconectado" ? `${numero((m.valor - 1) * 100)} %` : `${numero(m.valor, 1)} m`}</strong> {m.patron === "desconectado" ? "más separado que lo típico de su línea" : "menos que lo que avanzó su línea"}</p>
         <p className="nota">{m.descripcion.replace(/^Momento para revisar\. /, "").replace(/ Puede ser .*$/, "")}</p>
         {m.mismo_jugador.length > 0 && <p className="nota">Puede ser la misma persona que {m.mismo_jugador.length === 1 ? "el número" : "los números"} {m.mismo_jugador.join(", ")}.</p>}
@@ -165,7 +163,7 @@ function ProbarCriterios({ datos, comun }: { datos: Momentos; comun: Comun }) {
   const hoy = new Set(datos.momentos.map(clave)), probados = new Set(prueba?.momentos.map(clave));
   const nuevos = prueba?.momentos.filter((m) => !hoy.has(clave(m))) ?? [], quedan = prueba?.momentos.filter((m) => hoy.has(clave(m))) ?? [];
   const salen = datos.momentos.filter((m) => !probados.has(clave(m)));
-  const renglon = (m: Momento) => <li key={clave(m)}>{EQUIPOS[m.equipo]}, número {m.numero}: {titulo(m.patron).toLowerCase()} <small>{nombreVeredicto(m.revision?.veredicto ?? null)}</small></li>;
+  const renglon = (m: Momento) => <li key={clave(m)}>{EQUIPOS[m.equipo]}, número {m.numero}: {nombrePatron(m.patron).toLowerCase()} <small>{nombreVeredicto(m.revision?.veredicto ?? null)}</small></li>;
   return (
     <details className="probar">
       <summary>Probar otros criterios</summary>
@@ -208,7 +206,7 @@ function LoQueDijo({ o }: { o: Opiniones }) {
     <table>
       <caption>{que}</caption>
       <thead><tr><th scope="col">Qué marcó el sistema</th>{VEREDICTOS.map(([v, n]) => <th key={v} scope="col" className="der">{n}</th>)}<th scope="col" className="der">% útil</th></tr></thead>
-      <tbody>{filas.map((f) => <tr key={f.patron}><th scope="row">{titulo(f.patron)}</th>{VEREDICTOS.map(([v]) => <td key={v} className="num der">{f[v]}</td>)}<td className="num der">{numero((100 * f.util) / (f.util + f.correcto + f.no_se_ve))} %</td></tr>)}</tbody>
+      <tbody>{filas.map((f) => <tr key={f.patron}><th scope="row">{nombrePatron(f.patron)}</th>{VEREDICTOS.map(([v]) => <td key={v} className="num der">{f[v]}</td>)}<td className="num der">{numero((100 * f.util) / (f.util + f.correcto + f.no_se_ve))} %</td></tr>)}</tbody>
     </table>
   );
   return (

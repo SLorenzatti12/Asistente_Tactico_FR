@@ -86,7 +86,9 @@ cd frontend && npm ci && npm run build && cd ..    # una vez, y después de cada
 python3 backend/api/main.py                        # → http://127.0.0.1:8000
 ```
 
-Todavía no se probó con un partido real: para trabajar en el club, usar Streamlit. Se pueden tener las dos abiertas.
+Se probó con un partido real, pero todavía no la usó un DT: para trabajar en el club, usar Streamlit. Se pueden tener las dos abiertas.
+
+**Informe del partido** (solo en esta interfaz): un borrador con lo que midió el sistema y lo que cargó el cuerpo técnico, armado con reglas fijas, sin IA ni internet. Se revisa, se destilda lo que no sirve, se escriben las conclusiones y se imprime o se guarda en PDF. Lo escrito queda en ese navegador, no en la base ni en el respaldo.
 
 ### Probarlo sin un partido real
 
@@ -234,7 +236,7 @@ backend/                    # Python: análisis, datos, API y herramientas de co
   src/
     detection/              # run_inference.py (RF-DETR + ByteTrack), video_anotado.py
     homography/             # calibrate.py (calibración, control de calidad, tramos), medidas de cancha
-    analysis/               # equipos, estadísticas, patrones, juego detenido, lados
+    analysis/               # equipos, estadísticas, patrones, juego detenido, lados, bloque, informe
     db/                     # Repositorios SQLite (uno por tabla), registro, respaldo, sync a Supabase
     utils/                  # procedencia.py: de dónde viene cada salida
   scripts/                  # CLIs: usuarios, respaldo, estadios, partidos, cortar video, sync, procedencia, datos de prueba…
