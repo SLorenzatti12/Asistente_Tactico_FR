@@ -109,11 +109,13 @@ dialog::backdrop { background: rgb(10 16 26 / 0.7); }
 /* Todo en una pantalla: la cancha toma el alto que dejan el encabezado, el video (1920 × 460) y la veta. */
 .panoramico.ver-todo .mesa-cancha { grid-template-columns: minmax(420px, calc((100dvh - 277px - (100vw - var(--panel)) * 0.24) * 1.36)) minmax(250px, 1fr); }
 
-/* Video común (16:9): cancha al lado, para que entre todo sin bajar. */
-.mesa.comun.ver-todo .mesa-visor { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+/* Video común (16:9): cancha al lado, los dos del mismo alto (1,78 y 1,36 de proporción), y las métricas al final. */
+.mesa.comun.ver-todo .mesa-visor { grid-template-columns: minmax(0, 1.31fr) minmax(0, 1fr); column-gap: 8px; }
 .mesa.comun.ver-todo .mesa-visor > * { grid-column: 1 / -1; }
 .mesa.comun.ver-todo .mesa-visor > video { grid-column: 1; grid-row: 1; }
-.mesa.comun.ver-todo .mesa-cancha { grid-column: 2; grid-row: 1; padding: 0 0 0 12px; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.mesa.comun.ver-todo .mesa-cancha { display: contents; }
+.mesa.comun.ver-todo .cancha { grid-column: 2; grid-row: 1; }
+.mesa.comun.ver-todo .bloque { grid-column: 1 / -1; width: auto; margin: 14px 16px 20px; }
 /* En "Solo cancha" el video sigue corriendo (lleva el tiempo), pero no se ve. */
 .ver-cancha .mesa-visor { position: relative; }
 .mesa.ver-cancha video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
@@ -198,20 +200,103 @@ meter.local::-moz-meter-bar { background: var(--local); } meter.visitante::-moz-
 .lista-clips li[aria-current] { background: var(--pizarra-3); }
 .lista-clips li small { display: block; }
 
+/* ── Patrones, Jugadores, Semáforo, Usuarios ───────── */
+.presentacion { display: grid; gap: 6px; }
+.presentacion p { color: var(--apagado); max-width: 72ch; }
+.barra { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.en-linea { display: inline-flex; align-items: center; gap: 8px; }
+.nota { color: var(--apagado); font-size: 0.93rem; max-width: 72ch; }
+.der { text-align: right; }
+.error { color: var(--rojo); }
+button.enlace { border: 0; background: none; padding: 0; min-height: 24px; justify-self: start; text-decoration: underline; text-underline-offset: 3px; color: var(--apagado); }
+button.enlace:hover { color: var(--tiza); background: none !important; }
+.puntos { display: grid; gap: 5px; list-style: disc; padding-left: 1.2em; max-width: 90ch; }
+.hoja details { border-top: 1px solid var(--linea); }
+.hoja summary { cursor: pointer; padding: 12px 0; font-weight: 600; }
+.detalle { display: grid; gap: 14px; padding: 2px 0 16px; }
+.detalle > p { max-width: 72ch; }
+.pestanas { display: flex; gap: 20px; }
+.pestanas button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 5px 0; color: var(--apagado); }
+.pestanas button[aria-current] { color: var(--tiza); font-weight: 600; border-color: var(--tiza); }
+.pestanas button:hover:not(:disabled) { background: none; color: var(--tiza); }
+
+.tabla th, .tabla td { padding: 7px 14px 7px 0; border-top: 1px solid var(--linea); }
+.tabla thead th { border-top: 0; color: var(--apagado); font-size: 0.9rem; vertical-align: bottom; }
+.tabla th small { display: inline; }
+.tabla .apagada > * { color: var(--apagado); }
+.tabla-ancha { overflow-x: auto; }
+.tabla-alta { overflow: auto; max-height: min(620px, 70vh); }
+.tabla-alta thead th { position: sticky; top: 0; background: var(--pizarra-1); z-index: 1; }
+
+.momentos { display: grid; gap: 14px; }
+.momento { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 36px; padding: 16px 0; border-top: 1px solid var(--linea); }
+.momento h3 { display: flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 500; color: var(--apagado); }
+.momento-titulo { font-size: 1.22rem; font-weight: 650; font-stretch: 92%; line-height: 1.25; }
+.medida strong { font-size: 1.55rem; font-weight: 700; }
+.momento-que, .momento-donde { display: grid; gap: 8px; align-content: start; }
+.con-parada { padding: 6px 10px; justify-self: start; background: repeating-linear-gradient(135deg, var(--pizarra-2) 0 6px, var(--pizarra-3) 6px 12px); }
+.regla { position: relative; height: 16px; background: var(--pizarra-0); }
+.regla i { position: absolute; top: 0; bottom: 0; min-width: 3px; background: var(--local); }
+.momento.away .regla i { background: var(--visitante); }
+.momento-donde li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 3px 0; }
+.momento-donde li small { min-width: 3em; }
+.momento-donde li .opciones button { padding: 4px 9px; font-size: 0.88rem; min-height: 30px; }
+.opinion { display: grid; gap: 8px; justify-items: start; margin-top: 4px; }
+.perillas { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px 32px; }
+.perillas label { grid-template-columns: 1fr auto; align-content: start; }
+.perillas input, .perillas small { grid-column: 1 / -1; }
+.perillas output { font-weight: 650; }
+.probar form { display: grid; gap: 14px; }
+input[type="range"] { accent-color: var(--tiza); width: 100%; }
+
+.jugadores-cuerpo { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 36px; align-items: start; }
+.jugadores-cuerpo > * { display: grid; gap: 12px; }
+.jugador { position: sticky; top: 16px; justify-items: start; }
+.jugador h2 { display: flex; align-items: center; gap: 8px; }
+.jugador .cancha { cursor: pointer; }
+input.buscar { width: 110px; }
+.jugadores .tabla button { border: 0; background: none; padding: 0; min-height: 24px; display: inline-flex; align-items: center; gap: 8px; font-weight: inherit; }
+.jugadores .tabla thead button { text-decoration: underline; text-decoration-color: var(--linea); text-underline-offset: 4px; }
+.jugadores .tabla [aria-sort] button { color: var(--tiza); font-weight: 650; }
+.jugadores .tabla [aria-sort="ascending"] button::after { content: "↑"; } .jugadores .tabla [aria-sort="descending"] button::after { content: "↓"; }
+.jugadores .tabla tbody tr { cursor: pointer; }
+.jugadores .tabla tbody tr:hover { background: var(--pizarra-2); }
+.jugadores .tabla tbody tr[aria-current] { background: var(--pizarra-3); }
+.jugadores .tabla tbody th { padding-left: 8px; }
+
+/* Rojo, amarillo y verde solo en el semáforo; la forma también dice cuál es. */
+.luz { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.luz::before { content: ""; width: 12px; height: 12px; flex: none; background: var(--luz); }
+.luz.bajo { --luz: var(--rojo); } .luz.bajo::before { clip-path: polygon(0 10%, 100% 10%, 50% 95%); }
+.luz.regular { --luz: var(--amarillo); } .luz.regular::before { height: 5px; }
+.luz.destacado { --luz: var(--verde); } .luz.destacado::before { clip-path: polygon(50% 5%, 100% 90%, 0 90%); }
+.luces { display: inline-flex; gap: 4px; }
+.luces button { padding: 4px 9px; min-height: 32px; font-size: 0.9rem; background: none; border-color: transparent; color: var(--apagado); }
+.luces button[aria-pressed="true"] { border-color: var(--luz); color: var(--tiza); font-weight: 600; background: var(--pizarra-2); }
+.luces button[aria-pressed="false"]::before { opacity: 0.45; }
+input.minutos { width: 74px; }
+.plantel { display: grid; gap: 12px; max-width: 760px; }
+.lista-botones li { display: grid; grid-template-columns: 1.6em 1fr auto; gap: 8px; align-items: center; padding: 5px 0; border-top: 1px solid var(--linea); }
+.lista-botones .acciones { gap: 4px; }
+.lista-botones .acciones button { padding: 3px 9px; min-height: 30px; font-size: 0.9rem; }
+
 /* ── Tablet y menos ────────────────────────────────── */
 @media (max-width: 1100px) {
   :root { --panel: 270px; }
   .mesa-cancha, .panoramico.ver-todo .mesa-cancha { grid-template-columns: minmax(0, 1fr); }
   .clips-cuerpo { grid-template-columns: minmax(0, 1fr); }
+  .jugadores-cuerpo, .momento { grid-template-columns: minmax(0, 1fr); }
+  .jugador { position: static; order: -1; }
+  .encabezado nav { order: 9; margin: 0; width: 100%; overflow-x: auto; }
+  .encabezado nav a { min-height: 42px; white-space: nowrap; }
+  .usuario { margin-left: auto; }
 }
 @media (max-width: 860px) {
   .mesa { grid-template-columns: minmax(0, 1fr); }
   .mesa-lado { height: auto; position: static; }
   .historial ul { max-height: 340px; }
-  .encabezado nav { order: 9; margin: 0; width: 100%; overflow-x: auto; }
-  .encabezado nav a { min-height: 42px; white-space: nowrap; }
-  .usuario { margin-left: auto; }
   .mesa.comun.ver-todo .mesa-visor { grid-template-columns: minmax(0, 1fr); }
-  .mesa.comun.ver-todo .mesa-visor > .mesa-cancha { grid-column: 1; grid-row: auto; padding: 14px 16px; }
+  .mesa.comun.ver-todo .mesa-visor > .mesa-cancha { display: grid; grid-column: 1; }
+  .mesa.comun.ver-todo .cancha, .mesa.comun.ver-todo .bloque { grid-column: 1; grid-row: auto; margin: 0; width: 100%; }
 }
 @media (prefers-reduced-motion: no-preference) { button { transition: background-color 0.12s; } }

@@ -3,19 +3,24 @@ import { pedir, rutaPartido, sesionVencida, useDatos, type Partido, type Posicio
 import { Aviso, Cargando, Opciones, Vacio } from "./componentes/basicos";
 import { Clips } from "./vistas/Clips";
 import { Ingreso } from "./vistas/Ingreso";
+import { Jugadores } from "./vistas/Jugadores";
 import { Mesa, type Salto } from "./vistas/Mesa";
+import { Patrones } from "./vistas/Patrones";
+import { Semaforo } from "./vistas/Semaforo";
+import { CambiarContrasena, Usuarios } from "./vistas/Usuarios";
 
-const VISTAS = { mesa: "Mesa táctica", clips: "Clips" };
+const VISTAS = { mesa: "Mesa táctica", clips: "Clips", patrones: "Patrones", jugadores: "Jugadores", semaforo: "Semáforo" };
 type Vista = keyof typeof VISTAS;
+type Lugar = Vista | "usuarios";   // Usuarios no es del partido: se abre desde el menú
 
 /** La vista y el partido van en la dirección (#/mesa/<partido>): recargar o volver atrás no pierde el lugar. */
-function leerRuta(): { vista: Vista; partido: string | null } {
+function leerRuta(): { vista: Lugar; partido: string | null } {
   const [, v, p] = location.hash.split("/");
   let partido: string | null = null;
   try { partido = p ? decodeURIComponent(p) : null; } catch { /* dirección escrita a mano */ }
-  return { vista: v && v in VISTAS ? (v as Vista) : "mesa", partido };
+  return { vista: v && (v in VISTAS || v === "usuarios") ? (v as Lugar) : "mesa", partido };
 }
-const ir = (vista: Vista, partido: string) => { location.hash = `/${vista}/${encodeURIComponent(partido)}`; };
+const ir = (vista: Lugar, partido: string) => { location.hash = `/${vista}/${encodeURIComponent(partido)}`; };
 
 export function App() {
   const [usuario, setUsuario] = useState<Usuario | null | undefined>(undefined);
@@ -51,7 +56,7 @@ function useActividad(onUsuario: (u: Usuario) => void): void {
 function Sistema({ usuario, onUsuario }: { usuario: Usuario; onUsuario: (u: Usuario | null) => void }) {
   useActividad(onUsuario);
   const [ruta, setRuta] = useState(leerRuta);
-  const alturas = useRef<Partial<Record<Vista, number>>>({}), antes = useRef(ruta.vista);
+  const alturas = useRef<Partial<Record<Lugar, number>>>({}), antes = useRef(ruta.vista);
   useEffect(() => {
     const cambiar = () => { alturas.current[antes.current] = scrollY; setRuta(leerRuta()); };
     addEventListener("hashchange", cambiar);
@@ -68,13 +73,10 @@ function Sistema({ usuario, onUsuario }: { usuario: Usuario; onUsuario: (u: Usua
   const tiempo = partido?.tiempos.find((t) => t.match_name === ruta.partido) ?? partido?.tiempos[0];
   const nombre = tiempo?.match_name ?? null;
   const posiciones = useDatos<Posiciones>(nombre && `${rutaPartido(nombre)}/posiciones`);
-  const [salto] = useState<Salto | null>(null);
+  const [cambiandoClave, setCambiandoClave] = useState(false);
   const salir = useCallback(() => { void pedir("/sesion", "DELETE").finally(() => onUsuario(null)); }, [onUsuario]);
-
-  const contenido: Record<Vista, () => ReactNode> = {
-    mesa: () => <Mesa partido={nombre!} posiciones={posiciones.datos!} tieneVideo={tiempo!.tiene_video} salto={salto} puedeTaguear={usuario.permisos.includes("taguear")} volver={null} />,
-    clips: () => <Clips partido={nombre!} posiciones={posiciones.datos!} tieneVideo={tiempo!.tiene_video} />,
-  };
+  const administra = usuario.permisos.includes("administrar_usuarios"), enUsuarios = ruta.vista === "usuarios" && administra;
+  const vista = ruta.vista === "usuarios" ? "mesa" : ruta.vista;
 
   return (
     <>
@@ -82,32 +84,50 @@ function Sistema({ usuario, onUsuario }: { usuario: Usuario; onUsuario: (u: Usua
         <span className="marca"><img src="/icono.svg" alt="" />Veta</span>
         {partido && nombre && (
           <div className="partido">
-            <select aria-label="Partido" value={partido.nombre} onChange={(e) => ir(ruta.vista, partidos.datos!.find((p) => p.nombre === e.target.value)!.tiempos[0]!.match_name)}>
+            <select aria-label="Partido" value={partido.nombre} onChange={(e) => ir(vista, partidos.datos!.find((p) => p.nombre === e.target.value)!.tiempos[0]!.match_name)}>
               {partidos.datos!.map((p) => <option key={p.nombre}>{p.nombre}</option>)}
             </select>
-            {tiempo?.tiempo && <Opciones nombre="Tiempo" valor={nombre} onCambio={(n) => ir(ruta.vista, n)}
+            {tiempo?.tiempo && <Opciones nombre="Tiempo" valor={nombre} onCambio={(n) => ir(vista, n)}
               opciones={partido.tiempos.map((t) => [t.match_name, t.tiempo === 1 ? "1.er tiempo" : "2.º tiempo"] as const)} />}
           </div>
         )}
         {nombre && <nav aria-label="Vistas">
-          {(Object.keys(VISTAS) as Vista[]).map((v) => <a key={v} href={`#/${v}/${encodeURIComponent(nombre)}`} aria-current={ruta.vista === v ? "page" : undefined}>{VISTAS[v]}</a>)}
+          {(Object.keys(VISTAS) as Vista[]).map((v) => <a key={v} href={`#/${v}/${encodeURIComponent(nombre)}`} aria-current={!enUsuarios && vista === v ? "page" : undefined}>{VISTAS[v]}</a>)}
         </nav>}
         <button type="button" className="usuario" popoverTarget="menu-usuario">{usuario.nombre}</button>
-        <div id="menu-usuario" popover="auto"><button type="button" onClick={salir}>Salir</button></div>
+        <div id="menu-usuario" popover="auto">
+          {administra && <button type="button" popoverTarget="menu-usuario" onClick={() => ir("usuarios", nombre ?? "")}>Usuarios</button>}
+          <button type="button" popoverTarget="menu-usuario" onClick={() => setCambiandoClave(true)}>Cambiar mi contraseña</button>
+          <button type="button" onClick={salir}>Salir</button>
+        </div>
       </header>
-      {partidos.error ? <main className="hoja"><Aviso texto={partidos.error} reintentar={partidos.recargar} /></main>
+      {cambiandoClave && <CambiarContrasena onCerrar={() => setCambiandoClave(false)} />}
+      {enUsuarios ? <Usuarios yo={usuario} />
+        : partidos.error ? <main className="hoja"><Aviso texto={partidos.error} reintentar={partidos.recargar} /></main>
         : partidos.cargando ? <Cargando que="los partidos" />
         : !nombre ? <main className="hoja"><h1>Todavía no hay partidos</h1><Vacio>Cuando quien procesa los videos termine el primero, aparece acá.</Vacio></main>
         : posiciones.error ? <main className="hoja"><Aviso texto={posiciones.error} reintentar={posiciones.recargar} /></main>
         : !posiciones.datos ? <Cargando que="el partido" />
-        : <Vistas key={nombre} actual={ruta.vista} contenido={contenido} />}
+        : <PartidoAbierto key={nombre} nombre={nombre} vista={vista} posiciones={posiciones.datos} tieneVideo={tiempo!.tiene_video} usuario={usuario} />}
     </>
   );
 }
 
 /** Una vista visitada queda montada y escondida: al volver están sus filtros y el video donde se dejó. */
-function Vistas({ actual, contenido }: { actual: Vista; contenido: Record<Vista, () => ReactNode> }) {
-  const [visitadas, setVisitadas] = useState<Vista[]>([actual]);
-  if (!visitadas.includes(actual)) setVisitadas([...visitadas, actual]);
-  return visitadas.map((v) => <Activity key={v} mode={v === actual ? "visible" : "hidden"}>{contenido[v]()}</Activity>);
+function PartidoAbierto({ nombre, vista, posiciones, tieneVideo, usuario }: { nombre: string; vista: Vista; posiciones: Posiciones; tieneVideo: boolean; usuario: Usuario }) {
+  const [visitadas, setVisitadas] = useState<Vista[]>([vista]);
+  if (!visitadas.includes(vista)) setVisitadas([...visitadas, vista]);
+  // Ver un momento lleva a la Mesa táctica, que ofrece volver a donde se estaba.
+  const [salto, setSalto] = useState<(Salto & { desde: Vista }) | null>(null);
+  const irDesde = (desde: Vista) => (t: number) => { setSalto((s) => ({ id: (s?.id ?? 0) + 1, t, desde })); ir("mesa", nombre); };
+  const volver = salto && { a: VISTAS[salto.desde], ir: () => ir(salto.desde, nombre) };
+  const puede = (p: string) => usuario.permisos.includes(p);
+  const contenido: Record<Vista, () => ReactNode> = {
+    mesa: () => <Mesa partido={nombre} posiciones={posiciones} tieneVideo={tieneVideo} salto={salto} puedeTaguear={puede("taguear")} volver={volver} />,
+    clips: () => <Clips partido={nombre} posiciones={posiciones} tieneVideo={tieneVideo} />,
+    patrones: () => <Patrones partido={nombre} duracion={posiciones.duracion} puedeRevisar={puede("revisar_patrones")} irA={irDesde("patrones")} />,
+    jugadores: () => <Jugadores partido={nombre} posiciones={posiciones} irA={irDesde("jugadores")} />,
+    semaforo: () => <Semaforo partido={nombre} usuario={usuario} />,
+  };
+  return visitadas.map((v) => <Activity key={v} mode={v === vista ? "visible" : "hidden"}>{contenido[v]()}</Activity>);
 }

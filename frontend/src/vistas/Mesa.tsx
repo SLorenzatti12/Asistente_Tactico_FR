@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { mensajeDe, pedir, rutaPartido, useDatos, type Equipo, type Evento, type Parada, type Posiciones, type TipoEvento } from "../api/cliente";
 import { Aviso, Opciones } from "../componentes/basicos";
 import { Cancha, TablaBloque } from "../componentes/Cancha";
-import { Botonera, Historial, JUEGO_DETENIDO } from "../componentes/Tagueo";
+import { Botonera, EditarBotones, Historial, JUEGO_DETENIDO } from "../componentes/Tagueo";
 import { useReloj, useTiempo } from "../componentes/useReloj";
 import { Veta } from "../componentes/Veta";
 import { medirBloque } from "../lib/bloque";
@@ -16,7 +16,7 @@ const MODOS = [["todo", "Video y cancha"], ["video", "Solo video"], ["cancha", "
 const PANORAMICO = 2.6;   // ancho / alto: con esta cámara, el video va a todo el ancho y la cancha debajo
 
 export function Mesa({ partido, posiciones, tieneVideo, salto, puedeTaguear, volver }: {
-  partido: string; posiciones: Posiciones; tieneVideo: boolean; salto: Salto | null; puedeTaguear: boolean; volver: (() => void) | null;
+  partido: string; posiciones: Posiciones; tieneVideo: boolean; salto: Salto | null; puedeTaguear: boolean; volver: { a: string; ir: () => void } | null;
 }) {
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   const reloj = useReloj(video, posiciones.duracion);
@@ -25,7 +25,7 @@ export function Mesa({ partido, posiciones, tieneVideo, salto, puedeTaguear, vol
   const [falloVideo, setFalloVideo] = useState(false);
   const [equipo, setEquipo] = useState<Equipo>("home");
   const [mensaje, setMensaje] = useState<{ texto: string; error: boolean } | null>(null);
-  const [ocupado, setOcupado] = useState(false);
+  const [ocupado, setOcupado] = useState(false), [editandoBotones, setEditandoBotones] = useState(false);
   const guardando = useRef(false);
 
   const base = rutaPartido(partido);
@@ -85,7 +85,7 @@ export function Mesa({ partido, posiciones, tieneVideo, salto, puedeTaguear, vol
         <div className="mesa-transporte">
           <Transporte reloj={reloj} duracion={posiciones.duracion} />
           <p className={`mensaje ${mensaje?.error ? "error" : ""}`} role="status">{mensaje?.texto}</p>
-          {volver && <button type="button" onClick={volver}>Volver a Patrones</button>}
+          {volver && <button type="button" onClick={volver.ir}>Volver a {volver.a}</button>}
           {tieneVideo ? <Opciones nombre="Qué se ve" opciones={MODOS} valor={modo} onCambio={setModo} /> : <small>Este partido no tiene video.</small>}
         </div>
         {falloVideo && <Aviso texto="El navegador no pudo abrir el video. La cancha y los tags siguen funcionando." />}
@@ -96,7 +96,7 @@ export function Mesa({ partido, posiciones, tieneVideo, salto, puedeTaguear, vol
         </div>
       </div>
       <aside className="mesa-lado">
-        {puedeTaguear && <Botonera tipos={tipos.datos ?? []} equipo={equipo} onEquipo={setEquipo} detenido={detenido} ocupado={ocupado} onTag={taguear} onDetenido={alternarDetenido} />}
+        {puedeTaguear && <Botonera tipos={tipos.datos ?? []} equipo={equipo} onEquipo={setEquipo} detenido={detenido} ocupado={ocupado} onTag={taguear} onDetenido={alternarDetenido} onEditar={() => setEditandoBotones(true)} />}
         {errorEventos
           ? <Aviso texto={errorEventos} reintentar={() => { void eventos.recargar(); void paradas.recargar(); void tipos.recargar(); }} />
           : <Historial partido={partido} eventos={eventos.datos ?? []} paradas={paradas.datos ?? []} tipos={tipos.datos ?? []} puedeEditar={puedeTaguear}
@@ -110,6 +110,7 @@ export function Mesa({ partido, posiciones, tieneVideo, salto, puedeTaguear, vol
               <dt><kbd>L</kbd> <kbd>V</kbd></dt><dd>taguear Local o Visitante</dd><dt><kbd>D</kbd></dt><dd>se detuvo o se reanudó el juego</dd></>}
           </dl>
         </details>
+        {editandoBotones && <EditarBotones equipo={equipo} tipos={tipos.datos ?? []} onCerrar={() => setEditandoBotones(false)} onCambio={() => Promise.all([tipos.recargar(), eventos.recargar()])} />}
       </aside>
     </main>
   );

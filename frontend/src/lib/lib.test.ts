@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import type { Posiciones } from "../api/cliente.ts";
+import type { Jugador, Posiciones } from "../api/cliente.ts";
 import { medirBloque, type Punto } from "./bloque.ts";
+import { filtrar, ordenar, totales } from "./jugadores.ts";
 import { cuadroEn, marcasEn, vetaDe } from "./posiciones.ts";
 
 interface Caso { caso: string; posiciones: Punto[]; esperado: Record<string, number> | null }
@@ -34,4 +35,19 @@ test("entre dos cuadros, cada jugador se mueve en línea recta", () => {
 test("la veta no cuenta al arquero y deja vacío lo que no puede medir", () => {
   const v = vetaDe(p, 1);
   assert.deepEqual([v.home, v.away], [[20], [null]]);
+});
+
+test("jugadores: filtros, orden y totales", () => {
+  const j = (id: number, mas: Partial<Jugador>) => ({ id, numeros: [id], equipo: "home", zona: "defensa", tiempo: 40, distancia: 100, vel_max: 5, vel_prom: 1, ...mas }) as Jugador;
+  const filas = [j(12, { numeros: [12, 345], vel_max: null }), j(7, { tiempo: 20, equipo: "away" }), j(30, { distancia: 300, vel_max: 8 }), j(4, { zona: "arquero", vel_max: 6 })];
+  const todos = { duracion: 0, equipo: "todos", zona: "todas", buscar: "" } as const;
+  const ids = (f: Jugador[]) => f.map((x) => x.id);
+  assert.deepEqual(ids(filtrar(filas, { ...todos, duracion: 30 })), [12, 30, 4]);
+  assert.deepEqual(ids(filtrar(filas, { ...todos, equipo: "away" })), [7]);
+  assert.deepEqual(ids(filtrar(filas, { ...todos, buscar: " #34" })), [12]);   // busca en todos los números del grupo
+  assert.deepEqual(ids(ordenar(filas, "vel_max", false)), [30, 4, 7, 12]);     // sin medir, al final
+  assert.deepEqual(ids(ordenar(filas, "vel_max", true)), [7, 4, 30, 12]);
+  assert.equal(ordenar(filas, "zona", true)[0]!.id, 4);
+  assert.deepEqual(totales(filas), { distancia: 600, tiempoMedio: 35 });
+  assert.deepEqual(totales([]), { distancia: 0, tiempoMedio: 0 });
 });

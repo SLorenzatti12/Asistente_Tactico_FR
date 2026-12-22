@@ -9,6 +9,18 @@ export type Posiciones = E["Posiciones"];
 export type Evento = E["Evento"];
 export type Parada = E["Parada"];
 export type TipoEvento = E["TipoEvento"];
+export type Jugador = E["Jugador"];
+export type Momento = E["Momento"];
+export type Momentos = E["Momentos"];
+export type Criterios = Required<E["Criterios"]>;
+export type Opiniones = E["Opiniones"];
+export type Semaforo = E["Semaforo"];
+export type FilaSemaforo = E["FilaSemaforo"];
+export type EquipoClub = E["EquipoClub"];
+export type JugadorPlantel = E["JugadorPlantel"];
+export type Importados = E["Importados"];
+export type Cuenta = E["Cuenta"];
+export type Registro = E["Registro"];
 export type Equipo = "home" | "away";
 
 export class ErrorApi extends Error {
