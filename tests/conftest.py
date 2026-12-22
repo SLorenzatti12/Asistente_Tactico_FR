@@ -1,0 +1,22 @@
+"""Rutas de import y base de datos aislada para todos los tests."""
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT), str(ROOT / "app")]   # los componentes hacen `from theme import ...`
+
+
+@pytest.fixture
+def base(tmp_path, monkeypatch):
+    """Base SQLite vacía: ningún test toca data/db/analizador.sqlite."""
+    from components import tagging
+    from src.db import registro_repo, usuarios_repo
+
+    ruta = tmp_path / "prueba.sqlite"
+    for modulo in (tagging, registro_repo, usuarios_repo):
+        monkeypatch.setattr(modulo, "DB_PATH", ruta)
+    tagging.init_db()
+    usuarios_repo.init_usuarios_table()
+    return ruta

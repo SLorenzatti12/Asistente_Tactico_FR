@@ -1,0 +1,13 @@
+# Lo mínimo para correr los tests (sin el detector ni PyTorch, que pesan ~3 GB).
+# Con requirements.txt ya instalado, esto solo agrega pytest.
+#   pip install -r requirements-tests.txt && python3 -m pytest
+-c constraints.txt
+numpy
+pandas
+pyarrow
+scikit-learn
+opencv-python-headless
+streamlit
+streamlit-sortables
+plotly
+pytest==9.2.0
