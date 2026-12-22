@@ -47,9 +47,9 @@ Streamlit sigue funcionando sobre los mismos datos hasta el último paso, así q
 | 4. Migrar el resto | Clips, Patrones, Jugadores, Semáforo, Usuarios |
 | 5. Probar con usuarios | recorridos automáticos en el navegador, accesibilidad, y tareas reales con un DT |
 
-El avance está en `STATUS.md`.
+El avance está en `STATUS.md`. Lo hecho en los pasos 3 y 4, en `decisiones.md` ("Interfaz nueva en React: las cinco vistas").
 
-**Dato para el paso 3:** las posiciones de un partido de 90 minutos, a 10 por segundo, pesan ~5 MB (medido con datos simulados). Se pueden mandar completas al abrir el partido.
+**Cuándo se retira Streamlit:** cuando la interfaz nueva se haya usado con un partido real, un DT la haya probado y el club la reciba compilada, sin instalar Node. Hasta entonces se mantienen las dos.
 
 ## Método de trabajo
 

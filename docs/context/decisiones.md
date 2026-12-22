@@ -1244,6 +1244,54 @@ El de 25 cuadros/s con horario redondo parece un archivo exportado (los iPhone g
 
 **Límite:** `/docs` (la documentación interactiva de FastAPI) carga recursos de internet. Sin conexión, el contrato está en `/openapi.json`.
 
+## Interfaz nueva en React: las cinco vistas (22/12/2026)
+
+**Qué es:** la interfaz que reemplaza a Streamlit, en `frontend/src/`. Usa la API y la misma base, y la sirve el mismo proceso de Python en `http://127.0.0.1:8000`. Están migradas Mesa táctica, Clips, Patrones, Jugadores, Semáforo (con Plantel) y Usuarios. **Streamlit sigue funcionando sobre los mismos datos.**
+
+**Decisiones técnicas:**
+- **El navegador anima solo.** Recibe las posiciones una vez y dibuja la cancha en un lienzo, siguiendo el tiempo del video. No se vuelve a pedir nada ni a montar el gráfico: era la causa del parpadeo (ver "Mapa 2D: parpadeo al actualizarse").
+- **Pocas dependencias:** React, Vite, TypeScript y la fuente Archivo, incluida en la compilación. Sin librería de gráficos, de componentes ni de rutas.
+- **Los tipos salen del contrato** (`npm run tipos` genera `openapi.json` y `esquema.ts`). Un test falla si quedan desactualizados. TypeScript queda en 5.9: el generador no funciona con la versión 7.
+- **Nada de internet:** el servidor manda una política (`Content-Security-Policy`) que impide cargar recursos de otro lado.
+- **Las vistas visitadas quedan montadas:** al volver, conservan filtros, desplegables y posición.
+
+**Diseño: "partido de noche".** Pizarra azul, tiza y pasto.
+- **Local es celeste y círculo; visitante, naranja y cuadrado.** Esos colores no se usan para otra cosa, y ningún dato se distingue solo por el color. El semáforo usa además ▼ – ▲.
+- **La veta:** la barra de tiempo es el partido entero. Arriba, la profundidad del bloque local; abajo, la del visitante. Los tags van en los bordes y las paradas, rayadas. Reemplaza a las dos barras anteriores y es de donde sale el logo.
+- **Textos para el cuerpo técnico:** "número" en vez de "track", sin nombres de archivos.
+- **La disposición depende del video:** panorámico, video arriba y cancha abajo; 16:9, lado a lado. Con cualquiera, video, cancha y barra entran en una pantalla de 1440 × 900.
+
+**Qué se conservó:** permisos, atajos, saltos al video, "Volver a Patrones", autor de cada carga y registro. **Los nombres de las calificaciones no cambiaron** (Útil, Correcto tácticamente, No se ve en el video), para que la evidencia ya reunida siga siendo comparable.
+
+**Qué cambió:**
+- Cada uno puede cambiar su contraseña, y eso cierra sus otras sesiones.
+- El plantel se edita de a un jugador, no como planilla entera. El CSV acepta el que exporta Excel en español.
+- Los botones de tagueo se ordenan con flechas, así que `streamlit-sortables` deja de hacer falta cuando se retire Streamlit.
+
+**Qué quedó afuera a propósito:** registrar la ruta del video original de un partido. Es una ruta de archivo escrita en el navegador, y la API no las acepta. Se hace desde Streamlit y solo la usa el sync.
+
+**Código compartido entre las dos interfaces.** La lógica que estaba en las pantallas pasó a `backend/src/` sin cambiarla: `analysis/jugadores.py` (filas de la vista Jugadores), `analysis/momentos.py` (qué paradas y tags se usan para calcular los patrones) y `db/plantel.py` (altas, correcciones, CSV). Salió de `player_stats_view.py`, `roster_view.py` y `team_selector.py`, que son de Nico: avisarle.
+
+**Los momentos se calculan en la API** y quedan en memoria hasta que cambien el parquet, los criterios o las paradas. Se hace un cálculo por vez. Al calificar, el valor medido lo pone el servidor, no el navegador.
+
+**Verificado (datos de prueba, sin un partido real):**
+- 85 tests. Nueve recorren la interfaz en Chromium contra la API real: reproducir y que se mueva la cancha, atajos, tags, clips seguidos, calificar y volver, plantel, semáforo por función, usuarios, sesión vencida, y que nada se salga de la pantalla a 1440, 1024 y 820 px.
+- Accesibilidad con axe (WCAG 2.2 A y AA) en Mesa, Clips, Patrones, Jugadores, Semáforo y Plantel: 0 problemas. Se comprobó que detecta un contraste malo puesto a propósito. Es un control automático: no reemplaza probar con lector de pantalla.
+- Capturas revisadas a 1440, 1024 y 820 px, con video panorámico y 16:9.
+
+**Falta:** un partido real de punta a punta, Safari y Firefox, una tablet física, y mirar a un DT usarla.
+
+**Límites:**
+- **Para compilar hace falta Node.** La idea es que el club reciba la interfaz ya compilada: falta armar ese paquete.
+- **Escucha solo en la laptop.** Usarla desde una tablet en la red local no está resuelto en la API (en Streamlit, sí).
+
+## Error propio al separar las carpetas: el control de lado entre tiempos no corría (22/12/2026)
+
+- **Qué pasaba:** al mover `src/` a `backend/src/`, `lados.py` quedó buscando el otro tiempo en `backend/data/outputs`, que no existe. `control_entre_tiempos` devolvía "sin dato" y no avisaba: si las etiquetas de los equipos hubieran estado cruzadas entre tiempos, los patrones del 2.º se habrían calculado igual.
+- **Alcance:** solo la rama `fase-2`, durante el 22/12/2026. La entrega no lo tiene. En esta máquina no se procesó ningún partido con esa versión; si alguien del equipo lo hizo, conviene rehacer los patrones del 2.º tiempo.
+- **Arreglo:** usa la misma ruta que el resto (`partidos.OUTPUTS`), con un test que fallaba antes. Se revisaron los demás usos de rutas: era el único.
+- **Por qué no se vio:** los tests de rutas comparaban la base y las salidas de los módulos conocidos, y este armaba la suya aparte.
+
 ## Mejora futura: propagar la calibración en video con paneo (no implementada)
 
 **Contexto:** en `partido_clip2` (transmisión con paneo), una matriz única valida solo el 12 % del clip. El caso de uso real del club es cámara fija (Sportivo), donde una matriz alcanza, así que esto queda registrado y no se implementa por ahora.

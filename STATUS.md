@@ -12,50 +12,55 @@ Fase 2: separar la interfaz del análisis (API en FastAPI + interfaz en React) s
 |---|---|
 | `v1.0`, `Santi` | la entrega del Seminario (noviembre de 2026). No se toca |
 | `main` | anterior a la entrega: no tiene los últimos 70 commits de `Santi`. No se toca |
-| `fase-2` | trabajo actual. Sale de `Santi` + `main`. **Solo local: no está en GitHub** |
+| `fase-2` | trabajo actual, subido a GitHub. No está integrado en `main` |
 
 ## Avance
 
 | Paso | Estado |
 |---|---|
-| 1. Estabilizar | **hecho**, commiteado en `fase-2`. Falta probarlo con un partido real |
-| 2. Separar | **en curso**: carpetas `backend/` y `frontend/` hechas y commiteadas. Siguen el SQL de `tagging.py` y la API |
-| 3. Mesa táctica nueva | pendiente |
-| 4. Migrar el resto de las vistas | pendiente |
-| 5. Probar con usuarios | pendiente |
+| 1. Estabilizar | hecho |
+| 2. Separar (carpetas, SQL, API) | hecho |
+| 3. Mesa táctica nueva | hecho |
+| 4. Migrar Clips, Patrones, Jugadores, Semáforo y Usuarios | hecho |
+| 5. Probar con usuarios | **en curso**: recorridos automáticos y accesibilidad automática hechos. Falta probar con personas |
 
-**Paso 1** (detalle en `decisiones.md`, "Fase 2, paso 1"):
-- instalación reproducible con `backend/constraints.txt`; el video vuelve a cargar en una instalación nueva;
-- la cancha 2D ya no se ve espejada respecto del video;
-- tests automáticos y su ejecución en GitHub;
-- `AGENTS.md` rehecho y este archivo.
+**Nada de la fase 2 se probó con un partido real.** Para trabajar en el club, seguir usando Streamlit.
 
-**Paso 2:** carpetas separadas en el mismo repositorio (`decisiones.md`, "Carpetas `backend/` y `frontend/`", con la tabla de rutas viejas y nuevas).
+Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`", "API del backend…", "Interfaz nueva en React" y "Error propio al separar las carpetas".
 
 ## Verificaciones (22/12/2026, macOS, Python 3.12)
 
 | Qué | Resultado |
 |---|---|
-| Instalación desde cero de `backend/requirements-tests.txt` + tests | pasó, 23 de 23 |
-| Instalación desde cero de `backend/requirements.txt` (con el detector) | pasó, sin conflictos; el detector importa |
-| Tests en esa instalación completa | pasó, 23 de 23 |
-| Después de separar las carpetas: tests | pasó, 25 de 25 (sin repetir la instalación completa) |
-| Después de separar las carpetas: mismos resultados de análisis que antes | pasó, solo con datos de prueba |
-| Mapa y reproducción de video en el navegador (Chromium) | pasó, con datos de prueba |
-| Workflow de GitHub Actions | **sin correr**: necesita que la rama esté en GitHub |
+| Tests de Python, incluidos los del navegador (Chromium) | pasó, 85 de 85 |
+| Tests de la interfaz sin navegador (`npm test`) | pasó, 11 de 11 |
+| Accesibilidad automática (axe, WCAG 2.2 AA), seis pantallas | 0 problemas |
+| Pantallas a 1440, 1024 y 820 px; video panorámico y 16:9 | revisadas, con datos de prueba |
+| Streamlit después de compartir la lógica: sus vistas con los cuatro roles | pasó |
+| Instalación desde cero con el detector | pasó antes de separar las carpetas; no se repitió |
+| Safari, Firefox, tablet física, lector de pantalla | **sin probar** |
 | Partido real, detección y línea base `sportivo_min` | **sin correr**: los videos y parquets no están en esta copia |
 | Sync con Supabase | **sin correr** |
 
+GitHub Actions corre todos los tests en cada push: el estado se ve en la pestaña Actions.
+
 ## Pendientes y bloqueos
 
-- **Subir `fase-2` a GitHub:** falta el OK de Santi. Sin eso no corren los tests automáticos ni la ven Nico y Luci.
-- **Avisar a Nico y a Luci:** cambiaron las carpetas. En GitHub no tienen nada sin integrar; si tienen cambios sin subir en `src/` o `app/`, van en las carpetas nuevas.
-- **Avisar a Nico:** se corrigió la orientación en `map_view.py` y `player_stats_view.py`.
-- **Avisar a Luci:** el paso 2 mueve el SQL de `tagging.py` a `backend/src/db/`.
-- **Decidir:** `time_sec` con 2 decimales sesga la velocidad máxima en videos de 30 cuadros por segundo. Corregirlo cambia métricas ya informadas.
-- **Decidir:** el repositorio es público y `docs/context/1.1-analisis-de-entrevistas.md` tiene nombres y citas de los entrevistados.
-- **De antes de la fase 2:** aplicar la seguridad de Supabase en el proyecto real (Nico; pasos en `8-base-de-datos-hibrida.md`). También `docs/pendiente_luci.md` y `docs/pendiente_nico_medidas_cancha.md`.
+**Para decidir (Santi):**
+- El repositorio es público y `docs/context/1.1-analisis-de-entrevistas.md` tiene nombres y citas de los entrevistados: anonimizarlo o pasar el repositorio a privado.
+- `time_sec` con 2 decimales sesga la velocidad máxima en videos de 30 cuadros por segundo. Corregirlo cambia métricas ya informadas.
+
+**Para avisar:**
+- **A Nico y a Luci:** cambiaron las carpetas. Si tienen cambios sin subir en `src/` o `app/`, van en las nuevas.
+- **A Nico:** cambiaron `map_view.py`, `player_stats_view.py`, `roster_view.py`, `team_selector.py`, `tactical_patterns_view.py` y `team_repo.py`.
+- **A Luci:** el SQL de `tagging.py` está en `backend/src/db/eventos_repo.py`.
+- **A los dos:** si procesaron un 2.º tiempo con `fase-2` antes del arreglo de `lados.py`, rehacer sus patrones.
+
+**Falta hacer:**
+- Entregar la interfaz ya compilada, para que el club no instale Node.
+- Usar la interfaz nueva desde una tablet en la red local.
+- De antes de la fase 2: aplicar la seguridad de Supabase en el proyecto real (Nico; pasos en `8-base-de-datos-hibrida.md`), `docs/pendiente_luci.md` y `docs/pendiente_nico_medidas_cancha.md`.
 
 ## Próximo paso
 
-Paso 2, lo que falta: mover el SQL de `tagging.py` a `backend/src/db/` con los tests actuales como red, y después la API mínima que necesita la Mesa táctica (ingreso, partidos, posiciones, video y tags).
+En la laptop que tiene los videos: abrir Sportivo – Crecer en la interfaz nueva y compararla con Streamlit (mismos momentos, mismos jugadores, mismos tags). Después, que un DT la use con tareas concretas.

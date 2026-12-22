@@ -77,6 +77,17 @@ streamlit run frontend/app/main.py
 
 La base de datos (`data/db/analizador.sqlite`) se crea sola. No hay scripts de migración: cada módulo de `backend/src/db/` crea su tabla (`CREATE TABLE IF NOT EXISTS`) la primera vez que se usa.
 
+### La interfaz nueva (fase 2)
+
+Reemplaza a Streamlit y usa los mismos usuarios y datos. Hace falta [Node](https://nodejs.org) 22.18 o más nuevo, solo para compilarla:
+
+```bash
+cd frontend && npm ci && npm run build && cd ..    # una vez, y después de cada actualización
+python3 backend/api/main.py                        # → http://127.0.0.1:8000
+```
+
+Todavía no se probó con un partido real: para trabajar en el club, usar Streamlit. Se pueden tener las dos abiertas.
+
 ### Probarlo sin un partido real
 
 ```bash
@@ -205,7 +216,8 @@ Para actualizar una instalación:
 python3 backend/scripts/respaldo.py crear          # 1. respaldo antes de actualizar
 git pull                                   # 2. código nuevo
 pip install -r backend/requirements.txt            # 3. dependencias (por si cambiaron)
-streamlit run frontend/app/main.py                  # 4. probar de punta a punta: ingresar, abrir un partido, taguear
+(cd frontend && npm ci && npm run build)   # 4. solo si se usa la interfaz nueva
+streamlit run frontend/app/main.py                  # 5. probar de punta a punta: ingresar, abrir un partido, taguear
 ```
 
 **Para volver atrás:**
@@ -217,7 +229,8 @@ streamlit run frontend/app/main.py                  # 4. probar de punta a punta
 ## Estructura
 
 ```text
-backend/                    # Python: análisis, datos y herramientas de consola
+backend/                    # Python: análisis, datos, API y herramientas de consola
+  api/                      # API (FastAPI) que usa la interfaz nueva; también la sirve
   src/
     detection/              # run_inference.py (RF-DETR + ByteTrack), video_anotado.py
     homography/             # calibrate.py (calibración, control de calidad, tramos), medidas de cancha
@@ -228,7 +241,8 @@ backend/                    # Python: análisis, datos y herramientas de consola
   db/                       # SQL de la nube (Supabase): schema_cloud.sql y rls_cloud.sql
   requirements.txt          # Dependencias; constraints.txt fija también las indirectas
 frontend/                   # Lo que se ve en el navegador
-  app/                      # Dashboard actual (Streamlit)
+  src/                      # Interfaz nueva (React): vistas/, componentes/, api/, lib/, estilos.css
+  app/                      # Dashboard de la entrega (Streamlit)
     main.py                 # Entry point: encabezado, vistas, login, orquestación
     theme.py                # Colores y tipografía (en espejo con .streamlit/config.toml)
     components/             # Video sincronizado, mapa 2D, tagueo, clips, jugadores, patrones, semáforo, sesión, usuarios…
@@ -248,10 +262,12 @@ STATUS.md                   # En qué estamos y qué sigue
 
 ```bash
 pip install -r backend/requirements-tests.txt     # una vez; no necesita el detector
+python3 -m playwright install chromium            # una vez, para los de la interfaz
+(cd frontend && npm ci && npm test && npm run build)
 python3 -m pytest
 ```
 
-Usan una base temporal: no tocan `data/`. En GitHub corren solos en cada push. Qué cubren y qué no: `docs/context/decisiones.md`, "Fase 2, paso 1".
+Usan una base temporal: no tocan `data/`. Sin compilar la interfaz, los del navegador se saltean. En GitHub corren todos en cada push. Qué cubren y qué no: `docs/context/decisiones.md`, "Fase 2, paso 1" e "Interfaz nueva en React".
 
 ---
 

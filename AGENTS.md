@@ -34,11 +34,11 @@ Análisis táctico **post-partido** para fútbol amateur (Liga de San Francisco,
 
 ## Backend (`backend/`): análisis, datos y API
 
-En `backend/src/` está la lógica; la API se agrega en el paso 2 de la fase 2.
+En `backend/src/` está la lógica; en `backend/api/`, la API.
 
 - **Dependencia en un solo sentido:** `frontend/` usa `backend/`, nunca al revés.
 - **Responsabilidades:** `backend/src/` tiene la lógica y no conoce ni la pantalla ni HTTP. La API recibe el pedido, valida, llama a `backend/src/` y responde. El SQL vive solo en `backend/src/db/`.
-- **Contrato entre etapas:** el `.parquet` (abajo). **Contrato con la interfaz:** el OpenAPI que FastAPI genera del código; no se escribe otro a mano. Un cambio de contrato se hace junto con quienes lo consumen, en el mismo commit.
+- **Contrato entre etapas:** el `.parquet` (abajo). **Contrato con la interfaz:** el OpenAPI que FastAPI genera del código; no se escribe otro a mano (`npm run tipos` lo regenera). Un cambio de contrato se hace junto con quienes lo consumen, en el mismo commit.
 - **Validar toda entrada** en la API, tomando solo los campos permitidos y acotando tamaños. Nunca una ruta de archivo que venga del navegador.
 - **Permisos en el servidor**, con `usuarios_repo.puede()`. Ocultar un botón no reemplaza ese control.
 - **Errores:** mensaje genérico y claro para el usuario; el detalle, en la terminal.
@@ -48,7 +48,7 @@ En `backend/src/` está la lógica; la API se agrega en el paso 2 de la fase 2.
 
 ## Frontend (`frontend/`): lo que se ve en el navegador
 
-- **`frontend/app/` (Streamlit)** sigue siendo la versión en uso hasta terminar la migración. Ahí se corrigen errores; las pantallas nuevas van en la interfaz React, en `frontend/`.
+- **`frontend/app/` (Streamlit)** sigue siendo la versión en uso hasta terminar la migración. Ahí se corrigen errores; las pantallas nuevas van en la interfaz React, en `frontend/src/`.
 - **Llamadas a la API** solo desde `frontend/src/api/`, nunca directo desde una pantalla.
 - **Sin recursos externos:** fuentes, íconos y librerías van incluidos en la compilación.
 - **Estilos** en hojas de estilo, con los colores definidos en un solo lugar. Sin estilos en línea, salvo para posiciones que se calculan (jugadores en la cancha, tiempo en la barra).
@@ -70,7 +70,7 @@ En `backend/src/` está la lógica; la API se agrega en el paso 2 de la fase 2.
 1. **`python3 -m pytest`** (dependencias en `backend/requirements-tests.txt`). Un error corregido deja un test que fallaba antes del arreglo.
 2. **Análisis:** probar contra los parquets reales de `data/outputs/`, no solo con datos sintéticos. Varios errores importantes aparecieron recién ahí. Si no están en la máquina, decirlo.
 3. **Detección o seguimiento:** comparar con la línea base de `sportivo_min` (`decisiones.md`).
-4. **Interfaz:** abrirla en el navegador. AppTest no ejecuta JavaScript, así que no prueba el video ni los atajos. Revisar 1440 px de ancho y tablet.
+4. **Interfaz:** abrirla en el navegador, además de correr `tests/test_interfaz.py` (con la interfaz compilada; si no, se saltea). Revisar 1440 px de ancho y tablet.
 5. **Documentar:** la decisión en `decisiones.md` (qué, por qué, lo medido y los límites), lo que cambia para quien usa el sistema en `README.md`, y actualizar `STATUS.md`.
 6. **Informar** qué cambió, qué se verificó y qué quedó sin probar. Una excepción a estas reglas se explica.
 

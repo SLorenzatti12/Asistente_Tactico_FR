@@ -37,6 +37,12 @@ python3 backend/scripts/usuarios.py crear <usuario> --nombre "Nombre Apellido" -
 
 # Levantar el dashboard (entry point real, no app.py)
 streamlit run frontend/app/main.py
+
+# Interfaz nueva (fase 2): compilar y levantar la API, que también la sirve → http://127.0.0.1:8000
+(cd frontend && npm ci && npm run build)
+python3 backend/api/main.py
+#    Desarrollando la interfaz: la API en una terminal y `npm run dev` en frontend/ en otra.
+#    Si cambió la API: `npm run tipos` en frontend/ (regenera openapi.json y esquema.ts; un test lo controla).
 ```
 
 El dashboard pide usuario y contraseña (login local, sin internet; ver "Login local y roles" y "Seguridad: checklist de la Clase 21" en `decisiones.md`). Escucha solo en `localhost` y en el navegador muestra errores genéricos; para ver el traceback al desarrollar: `STREAMLIT_CLIENT_SHOW_ERROR_DETAILS=full streamlit run frontend/app/main.py`. Para AppTest, iniciar la sesión con `at.session_state["usuario_id"] = <id>` antes del primer `run()`, apuntar `DB_PATH` de `usuarios_repo`, `registro_repo` y `respaldo` a una copia de la base, y `ANALIZADOR_DIR_RESPALDOS` a una carpeta temporal (si no, el respaldo automático del ingreso escribe en `data/respaldos/`).
@@ -55,6 +61,8 @@ Tests con pytest (`tests/`; en GitHub corren en cada push). No hay linter ni bui
 
 ```bash
 pip install -r backend/requirements-tests.txt    # una vez
+python3 -m playwright install chromium           # una vez; los usa tests/test_interfaz.py
+(cd frontend && npm test && npm run build)       # sin compilar, los tests del navegador se saltean
 python3 -m pytest
 ```
 
@@ -107,6 +115,15 @@ Sync manual a la nube (Supabase) — solo con internet, nunca requerido en canch
 python backend/scripts/sync_to_cloud.py --all
 python backend/scripts/sync_to_cloud.py <match_name>
 ```
+
+## Interfaz nueva (`backend/api/` y `frontend/src/`)
+
+Motivos, diseño y límites en `decisiones.md` ("API del backend…" e "Interfaz nueva en React"). Las pantallas nuevas van acá, no en Streamlit.
+
+- `backend/api/`: `main.py` (partidos, posiciones, video, tags, paradas, botones; sirve `frontend/dist`), `sesion.py` (cookie, `con_permiso`, `NombrePartido`), `analisis.py` (jugadores, momentos y sus calificaciones), `club.py` (equipos, plantel, semáforo, usuarios, registro). Sin SQL ni cálculo: llaman a `backend/src/`.
+- Lógica compartida con Streamlit: `backend/src/partidos.py`, `analysis/jugadores.py`, `analysis/momentos.py`, `db/plantel.py`.
+- `frontend/src/`: `App.tsx` (sesión, encabezado, partido abierto, saltos entre vistas), `vistas/` (una por pantalla), `componentes/` (`Cancha` en un lienzo, `Veta` = barra de tiempo, `Tagueo`, `basicos`), `lib/` (cálculo sin React, con tests; `reloj.ts` lleva el tiempo del video), `api/cliente.ts` (único lugar que llama a la API), `estilos.css` (colores solo en `:root`).
+- La CSP prohíbe `eval` y recursos externos; en Playwright, `wait_for_function` no anda (usar `_hasta` de `tests/test_interfaz.py`).
 
 ## Arquitectura del dashboard (`frontend/app/`)
 

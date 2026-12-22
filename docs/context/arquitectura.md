@@ -6,7 +6,8 @@
 - **Detección:** modelo propio en Roboflow (RF-DETR Small, 4 clases: `player`/`goalkeeper`/`referee`/`ball`), vía paquete `inference` — no `ultralytics.YOLO` (ver `decisiones.md`)
 - **Tracking:** `supervision.ByteTrack()`
 - **Visión & geometría:** OpenCV (homografía)
-- **Interfaz:** Streamlit
+- **Interfaz:** Streamlit (dashboard de la entrega) y, desde la fase 2, React + TypeScript (Vite)
+- **API:** FastAPI, en la misma laptop
 - **Base de datos:** SQLite (serverless)
 - **Procesamiento de video:** FFmpeg / MoviePy
 
@@ -15,12 +16,14 @@
 ## Estructura real de carpetas
 
 ```
-backend/      Python: análisis, datos y herramientas de consola
+backend/      Python: análisis, datos, API y herramientas de consola
+  api/        FastAPI: sesión, partidos y tags (main), jugadores y momentos (analisis), plantel, semáforo y usuarios (club)
   src/        detection, homography, analysis, db, utils
   scripts/    CLIs
   db/         SQL de la nube (Supabase)
 frontend/     lo que se ve en el navegador
-  app/        dashboard actual (Streamlit); la interfaz nueva va al lado (ver 9-fase-2.md)
+  src/        interfaz nueva (React): vistas, componentes, api, lib
+  app/        dashboard de la entrega (Streamlit)
   mockup/     referencia visual
 data/         videos, salidas, base y respaldos, compartida por las dos partes (fuera de Git)
 docs/  tests/
@@ -38,6 +41,7 @@ video (.mp4)
    → *_coords.parquet                         (player/goalkeeper/referee/ball + track_id)
    → backend/src/homography/calibrate.py     (homografía manual, 4 puntos)
    → *_coords_field.parquet                   (coordenadas en metros reales)
+   → backend/api/main.py → frontend/src/      (interfaz nueva)
    → frontend/app/main.py                     (dashboard Streamlit)
 ```
 
