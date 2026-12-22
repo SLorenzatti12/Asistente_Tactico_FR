@@ -1,0 +1,217 @@
+/* Veta Analytics. Los colores se definen acá y en ningún otro lado (la cancha los lee de estas variables).
+   Partido de noche: pizarra azul, tiza y pasto. Sin color de acento: lo único que llama la atención es la veta.
+   --local y --visitante son de los equipos y no se usan para otra cosa; además se distinguen por la forma. */
+:root {
+  color-scheme: dark;
+  --pizarra-0: #152030;
+  --pizarra-1: #1e2a3a;
+  --pizarra-2: #28374b;
+  --pizarra-3: #374a63;
+  --linea: #40556f;
+  --tiza: #f4f1e8;
+  --apagado: #afbdce;
+  --local: #a9dcff;
+  --visitante: #ff9148;
+  --pasto: #255440;
+  --pasto-2: #2a5d47;
+  --verde: #5fcf86;
+  --amarillo: #f2d349;
+  --rojo: #ff7b7b;
+  --panel: 320px;
+  font: 400 15px/1.45 "Archivo Variable", system-ui, sans-serif;
+  background: var(--pizarra-1);
+  color: var(--tiza);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1 { font-size: 1.6rem; font-weight: 700; font-stretch: 88%; line-height: 1.15; }
+h2 { font-size: 1.05rem; font-weight: 650; }
+h2 .num, h2 small { font-weight: 400; color: var(--apagado); font-size: 0.9rem; margin-left: 6px; }
+small { font-size: 0.82rem; color: var(--apagado); }
+.num { font-stretch: 80%; font-variant-numeric: tabular-nums; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:focus-visible { outline: 2px solid var(--tiza); outline-offset: 2px; }
+
+/* ── Controles ─────────────────────────────────────── */
+button, select, input, textarea { font: inherit; color: inherit; }
+button, select, input:not([type="range"], [type="checkbox"]), textarea {
+  min-height: 34px; padding: 5px 12px; border: 1px solid var(--linea); border-radius: 5px; background: var(--pizarra-2);
+}
+button { cursor: pointer; }
+button:hover:not(:disabled) { background: var(--pizarra-3); }
+button:disabled { opacity: 0.5; cursor: default; }
+button.principal { background: var(--tiza); border-color: var(--tiza); color: var(--pizarra-0); font-weight: 650; }
+button.principal:hover:not(:disabled) { background: #fff; }
+input:not([type="range"], [type="checkbox"]), textarea { background: var(--pizarra-0); width: 100%; }
+input[type="checkbox"] { accent-color: var(--tiza); width: 17px; height: 17px; margin: 0; }
+label { display: grid; gap: 4px; }
+kbd { font: inherit; font-size: 0.78rem; font-stretch: 80%; min-width: 1.5em; padding: 0 5px; text-align: center; border: 1px solid var(--linea); border-radius: 3px; color: var(--apagado); display: inline-block; }
+.opciones { display: inline-flex; border: 1px solid var(--linea); border-radius: 5px; overflow: hidden; }
+.opciones button { border: 0; border-radius: 0; min-height: 32px; background: none; color: var(--apagado); white-space: nowrap; }
+.opciones button + button { border-left: 1px solid var(--linea); }
+.opciones button[aria-pressed="true"] { background: var(--pizarra-3); color: var(--tiza); font-weight: 600; }
+.opciones button:focus-visible { outline-offset: -3px; }
+.aviso { padding: 10px 12px; border-left: 3px solid var(--rojo); background: var(--pizarra-2); display: grid; gap: 8px; justify-items: start; }
+.vacio, .cargando { color: var(--apagado); max-width: 60ch; }
+.cargando { padding: 32px 20px; }
+.escudo { display: inline-block; width: 11px; height: 11px; flex: none; }
+.escudo.home { background: var(--local); border-radius: 50%; }
+.escudo.away { background: var(--visitante); border-radius: 2px; }
+.escudo.ambos { background: repeating-linear-gradient(135deg, var(--tiza) 0 2px, transparent 2px 4px); }
+.acciones { display: inline-flex; gap: 6px; }
+
+dialog { border: 1px solid var(--linea); border-radius: 8px; padding: 0; background: var(--pizarra-1); color: inherit; width: min(460px, calc(100vw - 32px)); }
+dialog::backdrop { background: rgb(10 16 26 / 0.7); }
+.dialogo { padding: 20px; display: grid; gap: 14px; }
+.dialogo form { display: grid; gap: 12px; }
+.pie { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+/* ── Encabezado ────────────────────────────────────── */
+.encabezado { display: flex; align-items: center; gap: 8px 20px; padding: 0 16px; min-height: 52px; background: var(--pizarra-0); flex-wrap: wrap; }
+.marca { display: flex; align-items: center; gap: 8px; font-weight: 750; font-size: 1.15rem; font-stretch: 88%; }
+.marca img { width: 26px; height: 26px; }
+.partido { display: flex; gap: 8px; min-width: 0; }
+.partido select { max-width: 260px; min-height: 34px; font-weight: 600; }
+.encabezado nav { display: flex; gap: 2px; align-self: stretch; margin-left: auto; }
+.encabezado nav a { display: flex; align-items: center; padding: 0 12px; min-height: 52px; color: var(--apagado); text-decoration: none; border-bottom: 3px solid transparent; border-top: 3px solid transparent; }
+.encabezado nav a:hover { color: var(--tiza); }
+.encabezado nav a[aria-current] { color: var(--tiza); font-weight: 600; border-bottom-color: var(--tiza); }
+.encabezado nav a:focus-visible { outline-offset: -4px; }
+.usuario { anchor-name: --usuario; background: none; border-color: transparent; }
+[popover] { position-anchor: --usuario; inset: auto; top: anchor(bottom); right: anchor(right); margin: 4px 0 0; padding: 6px; border: 1px solid var(--linea); border-radius: 6px; background: var(--pizarra-2); color: inherit; min-width: 200px; }
+[popover]:popover-open { display: grid; gap: 2px; }
+[popover] button { border: 0; background: none; text-align: left; }
+
+/* ── Ingreso ───────────────────────────────────────── */
+.ingreso { min-height: 100dvh; display: grid; place-items: center; padding: 20px; background: var(--pizarra-0); }
+.ingreso form { width: min(340px, 100%); display: grid; gap: 14px; }
+.ingreso h1 { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.ingreso h1 img { width: 40px; height: 40px; }
+.ingreso button { min-height: 42px; }
+
+/* ── Mesa táctica ──────────────────────────────────── */
+.mesa { display: grid; grid-template-columns: minmax(0, 1fr) var(--panel); min-height: calc(100dvh - 52px); }
+.mesa-visor { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); }
+.mesa video, .clips video { display: block; width: 100%; max-height: 56vh; background: #000; cursor: pointer; object-fit: contain; }
+.mesa-transporte { display: flex; align-items: center; gap: 6px 14px; padding: 10px 16px; flex-wrap: wrap; }
+.transporte { display: flex; align-items: center; gap: 8px; }
+.reproducir { width: 42px; padding: 0; display: grid; place-items: center; align-self: center; }
+.reproducir svg { width: 16px; height: 16px; fill: currentColor; }
+.ahora { font-size: 1.75rem; font-weight: 700; font-stretch: 75%; line-height: 1; min-width: 3.1ch; }
+.total { color: var(--apagado); align-self: end; }
+.mensaje { flex: 1; min-width: 140px; color: var(--apagado); }
+.mensaje.error { color: var(--rojo); }
+.mesa-cancha { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(250px, 1fr); gap: 20px; padding: 14px 16px 20px; align-items: start; }
+.cancha { display: block; width: 100%; border-radius: 3px; }
+.mesa-lado { background: var(--pizarra-2); padding: 16px; display: flex; flex-direction: column; gap: 18px; height: calc(100dvh - 52px); position: sticky; top: 0; }
+
+/* Todo en una pantalla: la cancha toma el alto que dejan el encabezado, el video (1920 × 460) y la veta. */
+.panoramico.ver-todo .mesa-cancha { grid-template-columns: minmax(420px, calc((100dvh - 277px - (100vw - var(--panel)) * 0.24) * 1.36)) minmax(250px, 1fr); }
+
+/* Video común (16:9): cancha al lado, para que entre todo sin bajar. */
+.mesa.comun.ver-todo .mesa-visor { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.mesa.comun.ver-todo .mesa-visor > * { grid-column: 1 / -1; }
+.mesa.comun.ver-todo .mesa-visor > video { grid-column: 1; grid-row: 1; }
+.mesa.comun.ver-todo .mesa-cancha { grid-column: 2; grid-row: 1; padding: 0 0 0 12px; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+/* En "Solo cancha" el video sigue corriendo (lleva el tiempo), pero no se ve. */
+.ver-cancha .mesa-visor { position: relative; }
+.mesa.ver-cancha video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.ver-cancha .mesa-cancha { order: -1; }
+.ver-video .cancha { display: none; }
+.ver-video .mesa-cancha { grid-template-columns: minmax(0, 560px); }
+.mesa.ver-video video { max-height: 68vh; }
+
+table { border-collapse: collapse; width: 100%; }
+caption { text-align: left; font-weight: 650; font-size: 1.05rem; padding-bottom: 6px; }
+th { text-align: left; font-weight: 500; }
+th small { display: block; font-weight: 400; line-height: 1.25; }
+.bloque td, .bloque th { padding: 7px 0; border-top: 1px solid var(--linea); vertical-align: top; }
+.bloque thead th { border: 0; padding-bottom: 4px; }
+.bloque td, .bloque thead th:not(:first-child) { text-align: right; padding-left: 14px; white-space: nowrap; }
+.bloque td { font-size: 1.2rem; font-weight: 600; }
+.de-local { color: var(--local); } .de-visitante { color: var(--visitante); }
+.bloque .de-local::before, .bloque .de-visitante::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; background: currentColor; border-radius: 50%; }
+.bloque .de-visitante::before { border-radius: 2px; }
+
+/* ── La veta ───────────────────────────────────────── */
+.veta { --p: 0%; padding: 0 16px; }
+.veta-capas { position: relative; height: 92px; background: var(--pizarra-0); }
+.veta-capas svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.capa-local { fill: var(--local); } .capa-visitante { fill: var(--visitante); }
+.por-venir { opacity: 0.42; }
+.jugado { clip-path: inset(0 calc(100% - var(--p)) 0 0); }
+.veta-parada { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, rgb(21 32 48 / 0.82) 0 4px, rgb(21 32 48 / 0.35) 4px 7px); border-inline: 1px solid var(--pizarra-0); pointer-events: none; }
+.veta-aguja { position: absolute; left: var(--p); top: -14px; bottom: -14px; width: 2px; margin-left: -1px; background: var(--tiza); box-shadow: 0 0 0 1px var(--pizarra-1); pointer-events: none; z-index: 2; }
+.veta-capas input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: crosshair; }
+.veta-capas:has(input:focus-visible) { outline: 2px solid var(--tiza); outline-offset: 2px; }
+.veta-tags { position: relative; height: 14px; }
+.veta-tags button { position: absolute; top: 0; width: 11px; height: 14px; min-height: 0; margin-left: -5.5px; padding: 0; border: 0; border-radius: 0; background: none !important; }
+.veta-tags button::before { content: ""; position: absolute; left: 4px; width: 3px; top: 3px; bottom: 0; background: var(--local); }
+.veta-tags.away button::before { background: var(--visitante); top: 0; bottom: 3px; }
+.veta-tags button:hover::before { left: 2px; width: 7px; }
+.veta-eje { position: relative; height: 20px; font-size: 0.8rem; color: var(--apagado); }
+.veta-eje span { position: absolute; transform: translateX(-50%); }
+.veta-eje span:first-child { transform: none; }
+.veta-lectura { position: absolute; bottom: calc(100% + 16px); z-index: 3; pointer-events: none; padding: 5px 9px; border-radius: 4px; background: var(--tiza); color: var(--pizarra-0); white-space: nowrap; font-size: 0.88rem; }
+.veta-lectura.a-izquierda { transform: translateX(-100%); }
+.veta-lectura span { margin-left: 10px; }
+
+/* ── Tagueo ────────────────────────────────────────── */
+.botonera { display: grid; gap: 10px; }
+.botonera .opciones { display: grid; grid-template-columns: 1fr 1fr; }
+.botonera.home .opciones [aria-pressed="true"] { background: var(--local); color: var(--pizarra-0); }
+.botonera.away .opciones [aria-pressed="true"] { background: var(--visitante); color: var(--pizarra-0); }
+.botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.botones button, .detenido { display: flex; align-items: center; gap: 8px; min-height: 46px; text-align: left; line-height: 1.2; background: var(--pizarra-1); font-weight: 550; }
+.botones button:active { background: var(--tiza); color: var(--pizarra-0); }
+.detenido[aria-pressed="true"] { background: repeating-linear-gradient(135deg, var(--pizarra-1) 0 6px, var(--pizarra-3) 6px 12px); }
+.historial { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 120px; }
+.historial ul { overflow-y: auto; flex: 1; margin-right: -10px; padding-right: 10px; }
+.historial li { display: flex; align-items: center; border-top: 1px solid var(--linea); }
+.historial .ir { flex: 1; min-width: 0; display: grid; grid-template-columns: 3.2em 14px 1fr; gap: 6px; align-items: center; border: 0; background: none; text-align: left; padding: 6px 0; border-radius: 0; }
+.historial .ir:hover { background: var(--pizarra-3); }
+.historial .acciones { gap: 0; opacity: 0; }
+.historial li:hover .acciones, .historial li:focus-within .acciones { opacity: 1; }
+.historial .acciones button { border: 0; background: none; padding: 4px 6px; font-size: 0.85rem; color: var(--apagado); }
+.historial .acciones button:hover { color: var(--tiza); }
+@media (hover: none) { .historial .acciones { opacity: 1; } }
+.atajos { color: var(--apagado); font-size: 0.88rem; }
+.atajos summary { cursor: pointer; }
+.atajos dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; padding-top: 8px; }
+
+/* ── Vistas de una hoja ────────────────────────────── */
+.hoja { padding: 24px 20px 48px; max-width: 1360px; margin: 0 auto; display: grid; gap: 18px; }
+.clips { padding-top: 0; }
+.clips-cuerpo { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 32px; align-items: start; }
+.clips-filtro { display: grid; gap: 12px; justify-items: start; }
+.mariposa { width: 100%; }
+.clips-titulo { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; }
+.mariposa label { display: grid; grid-template-columns: 17px 1fr 2ch 56px 56px 2ch; gap: 6px; align-items: center; min-height: 34px; cursor: pointer; }
+.mariposa .num { text-align: right; } .mariposa meter + .num { text-align: left; } .mariposa .solo { grid-column: 3 / -1; text-align: center; }
+meter { width: 100%; height: 10px; border: 0; background: none; appearance: none; }
+meter::-webkit-meter-inner-element, meter::-webkit-meter-bar { display: block; height: 10px; border: 0; border-radius: 0; background: var(--pizarra-2); }
+meter.local { transform: scaleX(-1); }
+meter.local::-webkit-meter-optimum-value { background: var(--local); } meter.visitante::-webkit-meter-optimum-value { background: var(--visitante); }
+meter.local::-moz-meter-bar { background: var(--local); } meter.visitante::-moz-meter-bar { background: var(--visitante); }
+.lista-clips li { display: grid; grid-template-columns: 3.4em 14px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border-top: 1px solid var(--linea); }
+.lista-clips li[aria-current] { background: var(--pizarra-3); }
+.lista-clips li small { display: block; }
+
+/* ── Tablet y menos ────────────────────────────────── */
+@media (max-width: 1100px) {
+  :root { --panel: 270px; }
+  .mesa-cancha, .panoramico.ver-todo .mesa-cancha { grid-template-columns: minmax(0, 1fr); }
+  .clips-cuerpo { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  .mesa { grid-template-columns: minmax(0, 1fr); }
+  .mesa-lado { height: auto; position: static; }
+  .historial ul { max-height: 340px; }
+  .encabezado nav { order: 9; margin: 0; width: 100%; overflow-x: auto; }
+  .encabezado nav a { min-height: 42px; white-space: nowrap; }
+  .usuario { margin-left: auto; }
+  .mesa.comun.ver-todo .mesa-visor { grid-template-columns: minmax(0, 1fr); }
+  .mesa.comun.ver-todo .mesa-visor > .mesa-cancha { grid-column: 1; grid-row: auto; padding: 14px 16px; }
+}
+@media (prefers-reduced-motion: no-preference) { button { transition: background-color 0.12s; } }

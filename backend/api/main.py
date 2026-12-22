@@ -3,6 +3,7 @@ API del backend — lo que la interfaz necesita para la Mesa táctica
 ===================================================================
 Correr con:
     python3 backend/api/main.py        # http://127.0.0.1:8000 (solo esta laptop)
+También sirve la interfaz, si está compilada (frontend/dist, con `npm run build`).
 
 El contrato es el OpenAPI que FastAPI arma con los modelos de este archivo:
 http://127.0.0.1:8000/openapi.json (/docs lo muestra, pero necesita internet).
@@ -25,6 +26,7 @@ import numpy as np
 import pandas as pd
 from fastapi import Cookie, Depends, FastAPI, HTTPException, Response
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 _BACKEND = Path(__file__).resolve().parents[1]
@@ -326,6 +328,24 @@ def alternar_parada(usuario: QuienTaguea, match_name: NombrePartido, instante: I
 @app.delete("/api/partidos/{match_name}/paradas/{parada_id}", status_code=204)
 def borrar_parada(usuario: QuienTaguea, match_name: NombrePartido, parada_id: int):
     eventos_repo.delete_parada(match_name, _buscar(eventos_repo.get_paradas(match_name), parada_id), usuario)
+
+
+# ── Interfaz ────────────────────────────────────────────────
+INTERFAZ = _BACKEND.parent / "frontend" / "dist"
+
+
+@app.middleware("http")
+async def _sin_recursos_externos(request, call_next):
+    """El navegador no carga nada de afuera ni deja incrustar el sistema en otra página."""
+    respuesta = await call_next(request)
+    if request.url.path != "/docs":
+        respuesta.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'"
+        respuesta.headers["X-Content-Type-Options"] = "nosniff"
+    return respuesta
+
+
+if INTERFAZ.is_dir():   # al final: lo que no es de la API es de la interfaz
+    app.mount("/", StaticFiles(directory=INTERFAZ, html=True))
 
 
 if __name__ == "__main__":

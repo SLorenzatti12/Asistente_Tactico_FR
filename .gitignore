@@ -64,3 +64,6 @@ Thumbs.db
 # rompen en cualquier otra computadora o clon del repo.
 .agents/skills/
 .claude/skills/
+
+# ── Interfaz React ────────────────────────────────────────
+node_modules/

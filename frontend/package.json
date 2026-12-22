@@ -1,0 +1,27 @@
+{
+  "name": "veta-analytics",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "tipos": "cd ../backend && python3 -c \"import json; from api.main import app; print(json.dumps(app.openapi(), ensure_ascii=False, indent=1))\" > ../frontend/src/api/openapi.json && cd ../frontend && openapi-typescript src/api/openapi.json -o src/api/esquema.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "5.3.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.5"
+  }
+}
