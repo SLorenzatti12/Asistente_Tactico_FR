@@ -1194,6 +1194,36 @@ El de 25 cuadros/s con horario redondo parece un archivo exportado (los iPhone g
 
 **Encontrado y no corregido:** `time_sec` se guarda con 2 decimales. En un video de 30 cuadros por segundo eso sesga la velocidad máxima: simulando un jugador a 1,5 m/s, dio 1,66 con `--skip 1`, 1,42 con `--skip 2` y 1,49 con `--skip 3`. Corregirlo cambia métricas ya informadas, así que se decide aparte, mostrando antes el efecto.
 
+## Carpetas `backend/` y `frontend/` (22/12/2026)
+
+**Pedido (Santi):** separar front y back, con otro repositorio si hacía falta. **No hizo falta:** los motivos para quedarse con uno solo están en `9-fase-2.md`.
+
+**Las rutas de este archivo anteriores a esta fecha son las viejas.** Equivalencias:
+
+| Antes | Ahora |
+|---|---|
+| `src/`, `scripts/` | `backend/src/`, `backend/scripts/` |
+| `db/` (SQL de Supabase) | `backend/db/` |
+| `requirements*.txt`, `constraints.txt` | `backend/` |
+| `app/` | `frontend/app/` |
+| `.streamlit/` | `frontend/app/.streamlit/` |
+| `mockup/` | `frontend/mockup/` |
+| `data/`, `docs/`, `tests/`, `.env` | igual, en la raíz |
+
+**Por qué así:**
+- **`data/` no se mueve.** Nadie tiene que trasladar videos, base ni parquets, y se puede cambiar entre la entrega y `fase-2` en la misma carpeta con los mismos datos.
+- **`.streamlit/` va junto a `main.py`.** Streamlit lo lee de ahí aunque se levante desde otra carpeta. Antes, levantarlo desde otro lado perdía la configuración, incluida la de escuchar solo en la laptop.
+- **En el código se sigue importando `src.…`:** lo que cambió es qué carpeta está en `sys.path` (`backend/`).
+- Se movió con `git mv`: `git log --follow <archivo>` muestra el historial completo.
+
+**Verificado:**
+- 25 tests, dos de ellos nuevos: todos los módulos apuntan a la misma base y a las mismas salidas.
+- Los CLIs del pipeline y los scripts arrancan desde otra carpeta.
+- Con los datos de demostración, `player_stats`, `tactical_patterns` y `estado_juego` dan lo mismo que antes. Prueba poco en los dos últimos: con esos datos no detectan nada.
+- En el navegador, levantado desde otra carpeta: escucha solo en `127.0.0.1`, con el tema, el video y el mapa funcionando.
+
+**Falta:** correr el pipeline con un partido real.
+
 ## Mejora futura: propagar la calibración en video con paneo (no implementada)
 
 **Contexto:** en `partido_clip2` (transmisión con paneo), una matriz única valida solo el 12 % del clip. El caso de uso real del club es cámara fija (Sportivo), donde una matriz alcanza, así que esto queda registrado y no se implementa por ahora.

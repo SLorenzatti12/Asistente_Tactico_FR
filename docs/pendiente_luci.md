@@ -1,10 +1,10 @@
-# Pendientes para Luci (`app/components/tagging.py`)
+# Pendientes para Luci (`frontend/app/components/tagging.py`)
 
 Anotados por Santi. `tagging.py` es tuyo: no se tocó.
 
 ## Semáforo por partido, no por video (18/10/2026)
 
-**Por qué.** Desde ahora cada tiempo es un video propio, con su `match_name` (por ejemplo `sportivo_crecer_t1` y `sportivo_crecer_t2`). La tabla `partido_tiempos` (`src/db/partido_repo.py`) los agrupa en un partido. El dashboard muestra un selector de partido y, debajo, uno de tiempo.
+**Por qué.** Desde ahora cada tiempo es un video propio, con su `match_name` (por ejemplo `sportivo_crecer_t1` y `sportivo_crecer_t2`). La tabla `partido_tiempos` (`backend/src/db/partido_repo.py`) los agrupa en un partido. El dashboard muestra un selector de partido y, debajo, uno de tiempo.
 
 **Qué pasa hoy.** `render_semaforo_tab(match_name)` recibe el video del tiempo elegido, así que la calificación queda guardada en uno solo de los dos tiempos. Un jugador se califica una vez por partido.
 
@@ -13,7 +13,7 @@ Anotados por Santi. `tagging.py` es tuyo: no se tocó.
   - Lo más simple sin cambiar la tabla: guardar con el `match_name` del primer tiempo (`partido_repo.tiempos_de(partido)[0]["match_name"]`) y leer igual, elija el tiempo que elija.
   - O agregar una columna `partido` a `semaforo`.
 - Los **eventos** (`events`) siguen por video: su tiempo es relativo al video de cada tiempo, y así está bien.
-- Si cambia la tabla `semaforo`, avisarle a Nico: `src/db/local.py` y `src/db/sync.py` la leen para el sync.
+- Si cambia la tabla `semaforo`, avisarle a Nico: `backend/src/db/local.py` y `backend/src/db/sync.py` la leen para el sync.
 
 ## `use_container_width` deprecado
 
@@ -74,7 +74,7 @@ Para revisar cuando vuelvas: el semáforo sigue identificando por dorsal (dos si
 
 ### El semáforo salió de `tagging.py` (27/10/2026, Santi con tu OK)
 
-Rediseño pedido por el club (ver decisiones.md, "Semáforo por partido…"). Ahora es `components/semaforo_view.py`, con los datos en `src/db/semaforo_repo.py`:
+Rediseño pedido por el club (ver decisiones.md, "Semáforo por partido…"). Ahora es `components/semaforo_view.py`, con los datos en `backend/src/db/semaforo_repo.py`:
 - una fila por jugador del plantel (por id, no por dorsal);
 - minutos jugados;
 - valoración 🔴🟡🟢 del DT, del ayudante y del coordinador, donde cada usuario completa la columna de su función;

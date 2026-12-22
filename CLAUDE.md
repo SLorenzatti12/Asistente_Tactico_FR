@@ -30,130 +30,130 @@ Contexto persistente del proyecto para Claude Code. Los archivos importados abaj
 
 ```bash
 python3 -m venv venv && source venv/bin/activate
-pip install -r requirements.txt
+pip install -r backend/requirements.txt
 
 # Primer administrador (una vez por laptop; la contraseña se pide por teclado)
-python3 scripts/usuarios.py crear <usuario> --nombre "Nombre Apellido" --rol admin
+python3 backend/scripts/usuarios.py crear <usuario> --nombre "Nombre Apellido" --rol admin
 
 # Levantar el dashboard (entry point real, no app.py)
-streamlit run app/main.py
+streamlit run frontend/app/main.py
 ```
 
-El dashboard pide usuario y contraseña (login local, sin internet; ver "Login local y roles" y "Seguridad: checklist de la Clase 21" en `decisiones.md`). Escucha solo en `localhost` y en el navegador muestra errores genéricos; para ver el traceback al desarrollar: `STREAMLIT_CLIENT_SHOW_ERROR_DETAILS=full streamlit run app/main.py`. Para AppTest, iniciar la sesión con `at.session_state["usuario_id"] = <id>` antes del primer `run()`, apuntar `DB_PATH` de `usuarios_repo`, `registro_repo` y `respaldo` a una copia de la base, y `ANALIZADOR_DIR_RESPALDOS` a una carpeta temporal (si no, el respaldo automático del ingreso escribe en `data/respaldos/`).
+El dashboard pide usuario y contraseña (login local, sin internet; ver "Login local y roles" y "Seguridad: checklist de la Clase 21" en `decisiones.md`). Escucha solo en `localhost` y en el navegador muestra errores genéricos; para ver el traceback al desarrollar: `STREAMLIT_CLIENT_SHOW_ERROR_DETAILS=full streamlit run frontend/app/main.py`. Para AppTest, iniciar la sesión con `at.session_state["usuario_id"] = <id>` antes del primer `run()`, apuntar `DB_PATH` de `usuarios_repo`, `registro_repo` y `respaldo` a una copia de la base, y `ANALIZADOR_DIR_RESPALDOS` a una carpeta temporal (si no, el respaldo automático del ingreso escribe en `data/respaldos/`).
 
 ```bash
 # Respaldo de la base, calibraciones y parquets (el dashboard hace uno automático al ingresar, cada 24 h)
-python3 scripts/respaldo.py crear [--destino /Volumes/PENDRIVE/respaldos]
-python3 scripts/respaldo.py listar
-python3 scripts/respaldo.py restaurar data/respaldos/respaldo_<fecha> [--con-archivos]
-python3 scripts/usuarios.py registro      # últimos accesos y cambios
+python3 backend/scripts/respaldo.py crear [--destino /Volumes/PENDRIVE/respaldos]
+python3 backend/scripts/respaldo.py listar
+python3 backend/scripts/respaldo.py restaurar data/respaldos/respaldo_<fecha> [--con-archivos]
+python3 backend/scripts/usuarios.py registro      # últimos accesos y cambios
 ```
 
-**Después de cambiar algo en `src/`, reiniciar el dashboard.** Streamlit recarga solo los módulos de `app/` cuando cambian; los de `src/` quedan en memoria con la versión vieja, y la mezcla puede romper (28/10/2026: la vista de Patrones nueva pedía un criterio que el `tactical_patterns` en memoria no tenía → `KeyError`). AppTest no lo detecta porque arranca de cero.
+**Después de cambiar algo en `backend/src/`, reiniciar el dashboard.** Streamlit recarga solo los módulos de `frontend/app/` cuando cambian; los de `backend/src/` quedan en memoria con la versión vieja, y la mezcla puede romper (28/10/2026: la vista de Patrones nueva pedía un criterio que el `tactical_patterns` en memoria no tenía → `KeyError`). AppTest no lo detecta porque arranca de cero.
 
 Tests con pytest (`tests/`; en GitHub corren en cada push). No hay linter ni build configurados. Qué cubren: `decisiones.md`, "Fase 2, paso 1".
 
 ```bash
-pip install -r requirements-tests.txt    # una vez
+pip install -r backend/requirements-tests.txt    # una vez
 python3 -m pytest
 ```
 
-Después de cambiar `requirements.txt`, regenerar `constraints.txt` (el comando está en su encabezado). Para verificar un cambio de UI sin depender del navegador, se puede usar `streamlit.testing.v1.AppTest` para correr `app/main.py` real y clickear widgets por `key` desde un script — ver cualquier sesión reciente que haya tocado `app/` para el patrón.
+Después de cambiar `backend/requirements.txt`, regenerar `backend/constraints.txt` (el comando está en su encabezado). Para verificar un cambio de UI sin depender del navegador, se puede usar `streamlit.testing.v1.AppTest` para correr `frontend/app/main.py` real y clickear widgets por `key` desde un script — ver cualquier sesión reciente que haya tocado `frontend/app/` para el patrón.
 
 Para probar el dashboard sin un video/pipeline real, generar datos sintéticos:
 
 ```bash
-python scripts/make_sample_parquet.py   # crea data/outputs/demo_field.parquet
+python backend/scripts/make_sample_parquet.py   # crea data/outputs/demo_field.parquet
 ```
 
 Pipeline completo sobre un video real (offline, por etapas — ver "Flujo de datos" en `arquitectura.md`):
 
 ```bash
 # 0. (opcional) bajar un partido de YouTube a data/videos/
-python scripts/download_video.py "<url>" --start 00:05:00 --duration 00:10:00
+python backend/scripts/download_video.py "<url>" --start 00:05:00 --duration 00:10:00
 
 # 1. Detección + tracking (requiere ROBOFLOW_API_KEY en el entorno)
 export ROBOFLOW_API_KEY="..."
-python src/detection/run_inference.py data/videos/<clip>.mp4
+python backend/src/detection/run_inference.py data/videos/<clip>.mp4
 
 # 2. Homografía: calibrar (una vez por cámara/ángulo) y aplicar.
 #    Las medidas de la cancha son por estadio (default 105×68): cargarlo una vez
 #    y pasarlo al calibrar — quedan copiadas en la calibración y en el parquet.
-python scripts/estadios.py alta "<estadio>" --largo <m> --ancho <m>
-python src/homography/calibrate.py data/videos/<clip>.mp4 --estadio "<estadio>"
+python backend/scripts/estadios.py alta "<estadio>" --largo <m> --ancho <m>
+python backend/src/homography/calibrate.py data/videos/<clip>.mp4 --estadio "<estadio>"
 #    (o, con puntos medidos sobre la imagen en vez de clics:
 #     --puntos-archivo data/calibracion/<clip>_puntos_f<N>.json)
-python src/homography/calibrate.py data/videos/<clip>.mp4 --apply data/outputs/<clip>_coords.parquet
+python backend/src/homography/calibrate.py data/videos/<clip>.mp4 --apply data/outputs/<clip>_coords.parquet
 
 # Procedencia: cada parquet guarda de dónde viene (script, parámetros, commit,
-# versiones y la cadena hasta el SHA-256 del video; ver src/utils/procedencia.py)
-python3 scripts/ver_procedencia.py data/outputs/<clip>_coords_field_patrones.parquet [--verificar]
+# versiones y la cadena hasta el SHA-256 del video; ver backend/src/utils/procedencia.py)
+python3 backend/scripts/ver_procedencia.py data/outputs/<clip>_coords_field_patrones.parquet [--verificar]
 
 # Rehacer el video anotado (H.264, cajas en todos los frames) desde el parquet, sin el detector
-python scripts/regenerar_video_anotado.py data/videos/<clip>.mp4 data/outputs/<clip>_coords.parquet
+python backend/scripts/regenerar_video_anotado.py data/videos/<clip>.mp4 data/outputs/<clip>_coords.parquet
 
 # Partido de dos tiempos: un video por tiempo, cada uno procesado por separado
 # (su parquet, calibración, dirección de ataque y equipos). Si llegó un solo
 # archivo con todo, cortarlo primero (no se detecta el entretiempo solo):
-python scripts/cortar_video.py data/videos/<partido>.mp4 --en 47:30   # → <partido>_t1.mp4 / _t2.mp4
-python scripts/partidos.py alta "<partido>" --t1 <video_t1> --t2 <video_t2> --estadio "<estadio>"
+python backend/scripts/cortar_video.py data/videos/<partido>.mp4 --en 47:30   # → <partido>_t1.mp4 / _t2.mp4
+python backend/scripts/partidos.py alta "<partido>" --t1 <video_t1> --t2 <video_t2> --estadio "<estadio>"
 #    Calibración del 2° tiempo propagada desde la del 1° (avisa si la cámara se movió):
-python src/homography/calibrate.py data/videos/<video_t2>.mp4 --desde-calibracion data/videos/<video_t1>.mp4
+python backend/src/homography/calibrate.py data/videos/<video_t2>.mp4 --desde-calibracion data/videos/<video_t1>.mp4
 ```
 
-Sync manual a la nube (Supabase) — solo con internet, nunca requerido en cancha; ver `8-base-de-datos-hibrida.md` para el setup (proyecto Supabase, `db/schema_cloud.sql` y después `db/rls_cloud.sql`, bucket privado `match-videos`, `.env` a partir de `.env.example`). El sync usa la clave **secreta** (`SUPABASE_SECRET_KEY`, solo en el `.env` de la máquina que sincroniza): con RLS activada, la pública no tiene acceso. `python3 scripts/verificar_rls.py` lo comprueba contra el proyecto real:
+Sync manual a la nube (Supabase) — solo con internet, nunca requerido en cancha; ver `8-base-de-datos-hibrida.md` para el setup (proyecto Supabase, `backend/db/schema_cloud.sql` y después `backend/db/rls_cloud.sql`, bucket privado `match-videos`, `.env` a partir de `.env.example`). El sync usa la clave **secreta** (`SUPABASE_SECRET_KEY`, solo en el `.env` de la máquina que sincroniza): con RLS activada, la pública no tiene acceso. `python3 backend/scripts/verificar_rls.py` lo comprueba contra el proyecto real:
 
 ```bash
-python scripts/sync_to_cloud.py --all
-python scripts/sync_to_cloud.py <match_name>
+python backend/scripts/sync_to_cloud.py --all
+python backend/scripts/sync_to_cloud.py <match_name>
 ```
 
-## Arquitectura del dashboard (`app/`)
+## Arquitectura del dashboard (`frontend/app/`)
 
-`app/main.py` es el único entry point real (Santi) y actúa de orquestador: mantiene `st.session_state`, resuelve qué partido está seleccionado (`match_selector()`, dentro del popover "Partido" del encabezado; busca `*_field.parquet` en `data/outputs/` y agrupa los dos tiempos de un partido registrado en `partido_tiempos`, con un selector de tiempo) y monta en el layout las funciones que exponen los módulos de `app/components/` — cada componente es dueño de su propia lógica y estado, `main.py` no la duplica. Aspecto: el del mockup de `mockup/` (solo oscuro; tokens `--at-*` en `main.py`, estilos atados a `.at-*` y `.st-key-*`, no a `data-testid`). Navegación: selector de vista en el encabezado (`VISTAS`), y solo se dibuja la vista elegida. Cualquier salto de tiempo (`_pending_seek_time`) lleva a la Mesa táctica y mueve el video (`_pedir_salto`); si salió de una tarjeta de Patrones, "Volver a Patrones" regresa a ella:
+`frontend/app/main.py` es el único entry point real (Santi) y actúa de orquestador: mantiene `st.session_state`, resuelve qué partido está seleccionado (`match_selector()`, dentro del popover "Partido" del encabezado; busca `*_field.parquet` en `data/outputs/` y agrupa los dos tiempos de un partido registrado en `partido_tiempos`, con un selector de tiempo) y monta en el layout las funciones que exponen los módulos de `frontend/app/components/` — cada componente es dueño de su propia lógica y estado, `main.py` no la duplica. Aspecto: el del mockup de `frontend/mockup/` (solo oscuro; tokens `--at-*` en `main.py`, estilos atados a `.at-*` y `.st-key-*`, no a `data-testid`). Navegación: selector de vista en el encabezado (`VISTAS`), y solo se dibuja la vista elegida. Cualquier salto de tiempo (`_pending_seek_time`) lleva a la Mesa táctica y mueve el video (`_pedir_salto`); si salió de una tarjeta de Patrones, "Volver a Patrones" regresa a ella:
 
 - `map_view.py` — mapa 2D (Plotly) + panel de métricas tácticas, a partir del DataFrame `frame, time_sec, track_id, class_name, field_x, field_y[, team]`.
-- `video_sync.py` — reproductor de video custom (Custom Component v2) que expone `video.currentTime` a Python; reemplaza a `st.video()` porque ese no permite leer en qué segundo va la reproducción. Acepta `salto={"id", "t"}` para llevar el video a un segundo (cada id se aplica una vez), y escucha los atajos de teclado (espacio, flechas, 1–9 para tagear, L/V para el equipo, D para el juego detenido); los tags por teclado los guarda `main.py` con las funciones de `tagging.py`. Videos de hasta 200 MB: hardlink autogenerado en `app/static/` (gitignorado, no tocar a mano; ahí queda solo el del partido abierto). Más grandes: un servidor local con *range requests* que arranca solo con el dashboard (Streamlit no sirve estáticos de más de 200 MB, y desactiva todos si `app/static/` pasa 1 GB). Con `clips={"id", "desde", "lista"}` reproduce una lista de tramos uno detrás de otro (la usa la vista Clips).
+- `video_sync.py` — reproductor de video custom (Custom Component v2) que expone `video.currentTime` a Python; reemplaza a `st.video()` porque ese no permite leer en qué segundo va la reproducción. Acepta `salto={"id", "t"}` para llevar el video a un segundo (cada id se aplica una vez), y escucha los atajos de teclado (espacio, flechas, 1–9 para tagear, L/V para el equipo, D para el juego detenido); los tags por teclado los guarda `main.py` con las funciones de `tagging.py`. Videos de hasta 200 MB: hardlink autogenerado en `frontend/app/static/` (gitignorado, no tocar a mano; ahí queda solo el del partido abierto). Más grandes: un servidor local con *range requests* que arranca solo con el dashboard (Streamlit no sirve estáticos de más de 200 MB, y desactiva todos si `frontend/app/static/` pasa 1 GB). Con `clips={"id", "desde", "lista"}` reproduce una lista de tramos uno detrás de otro (la usa la vista Clips).
 - `tagging.py` — botonera de tagueo one-click y eventos. Dueño de `data/db/analizador.sqlite` (`init_db()`, tablas `events`/`event_types`, y la tabla vieja `semaforo`, que ya no se escribe pero sigue subiendo el sync). Modo solo lectura según el rol (`render_tagging_panel(solo_lectura=...)`, lo decide `main.py`), y `created_by` en cada evento. Cada tag guarda el segundo de la pulsación y su clip (`inicio_sec`/`fin_sec`: `TAG_SEGUNDOS_ANTES` = 5 antes, `TAG_SEGUNDOS_DESPUES` = 10 después). Botón "⏸ Juego detenido" (un toque al parar, otro al reanudar): tabla `paradas`, que Patrones usa en vez de la estimación de `estado_juego.py` cuando el video tiene paradas tagueadas.
 - `clips_view.py` — vista Clips: una tarjeta por tag y por parada del partido (con el estilo de las de Patrones), filtradas por tipo y equipo; "Ver clip" reproduce solo ese y "Seguir desde acá", ese y los siguientes, sobre el video anotado (no genera archivos).
-- `semaforo_view.py` — vista Semáforo: "Planilla del partido" (por jugador del plantel: minutos y valoración 🔴🟡🟢 del DT, el ayudante y el coordinador; cada usuario solo la columna de su función; por partido, no por video) y "Plantel". Datos en `src/db/semaforo_repo.py`.
-- `player_stats_view.py` — estadísticas individuales, sobre `src/analysis/player_stats.py`.
+- `semaforo_view.py` — vista Semáforo: "Planilla del partido" (por jugador del plantel: minutos y valoración 🔴🟡🟢 del DT, el ayudante y el coordinador; cada usuario solo la columna de su función; por partido, no por video) y "Plantel". Datos en `backend/src/db/semaforo_repo.py`.
+- `player_stats_view.py` — estadísticas individuales, sobre `backend/src/analysis/player_stats.py`.
 - `team_selector.py`, `roster_view.py`, `video_registry.py` — capa de base de datos híbrida (ver abajo). `roster_view.render_plantel`: elegir o crear equipo, plantilla editable (apellido, nombre, dorsal opcional) e importación desde CSV; solo lectura sin `gestionar_plantel`; altas, correcciones y bajas al registro.
-- `sesion.py`, `usuarios_view.py` — login local, menú del usuario, permisos por rol (`puede(...)`) y administración de usuarios (solo admin), sobre `src/db/usuarios_repo.py`.
-- `theme.py` — única fuente de colores/tipografía; debe mantenerse sincronizado a mano con `.streamlit/config.toml` (Streamlit no permite leer ese `.toml` desde Python, así que la paleta vive duplicada en los dos lugares a propósito — ver comentarios en ambos archivos si hay que tocar un color).
+- `sesion.py`, `usuarios_view.py` — login local, menú del usuario, permisos por rol (`puede(...)`) y administración de usuarios (solo admin), sobre `backend/src/db/usuarios_repo.py`.
+- `theme.py` — única fuente de colores/tipografía; debe mantenerse sincronizado a mano con `frontend/app/.streamlit/config.toml` (Streamlit no permite leer ese `.toml` desde Python, así que la paleta vive duplicada en los dos lugares a propósito — ver comentarios en ambos archivos si hay que tocar un color).
 
-## Pipeline de datos (`src/`)
+## Pipeline de datos (`backend/src/`)
 
 Etapas independientes que se corren por CLI, no importadas por el dashboard en tiempo real (ver comandos arriba):
 
-- `src/detection/run_inference.py` — modelo propio en Roboflow (RF-DETR Small, `player`/`goalkeeper`/`referee`/`ball`) vía paquete `inference`, tracking con `supervision.ByteTrack()`. Exporta video anotado + `*_coords.parquet`.
-- `src/homography/calibrate.py` — calibración manual de 4 puntos por cámara; transforma píxeles a metros reales (origen (0,0) en la esquina superior izquierda: `field_x` 0–largo arco a arco, `field_y` 0–ancho lateral a lateral). Las medidas de la cancha salen del estadio (`--estadio`, default 105×68 reglamentaria), se copian al JSON de la calibración y viajan en el parquet como `df.attrs["medidas_cancha"]` — leerlas con `medidas_de_df()` de `src/homography/medidas_cancha.py`. Exporta `*_coords_field.parquet`, el formato que consume todo lo demás.
-- `src/analysis/team_assignment.py` — infiere equipo (`home`/`away`) por color de camiseta (KMeans sobre el torso), con muestras por track y el pasto estimado del propio video; los tracks de arquero (`tracks_arquero()`: mayormente `goalkeeper`, o más de 20% de filas así y en el lugar donde juega el track) van por geometría.
-- `src/analysis/tactical_patterns.py` — fases de bloque (avanza/repliega) y líneas por jugador. Los umbrales que deciden qué cuenta como patrón están en `CRITERIOS_POR_DEFECTO` y se pueden pasar como parámetro (`detectar_patrones(criterios=…)`), para "Probar otros criterios" en la vista Patrones; cambiar los valores por defecto requiere mostrar antes el efecto. No se reportan momentos de tracks con más de 10% de filas `goalkeeper` (`PROPORCION_MAX_ARQUERO_EN_MOMENTO`). Sin detección de posesión confiable (recall bajo de la clase `ball`) — no confundir "fase" con ataque/defensa por posesión.
-- `src/analysis/estado_juego.py` — "posible juego detenido" por velocidad colectiva (mediana entre jugadores del desplazamiento en 1 s, bajo un umbral durante una duración mínima; `PARAMETROS_POR_DEFECTO`). `detectar_patrones` lo usa para marcar cada momento (`posible_juego_detenido`), sin sacar ninguno. CLI → `<clip>_estado_juego.parquet`. Si el video tiene paradas tagueadas, la vista Patrones usa esas en su lugar; `scripts/comparar_juego_detenido.py <clip>` compara las dos (solo lee).
-- `src/analysis/lados.py` — de qué lado juega cada equipo: frena `tactical_patterns` si un video tiene los dos tiempos juntos, y verifica que los equipos cambien de lado entre el 1° y el 2° tiempo.
-- `src/analysis/player_stats.py` — estadísticas por `track_id` a partir del parquet en metros.
+- `backend/src/detection/run_inference.py` — modelo propio en Roboflow (RF-DETR Small, `player`/`goalkeeper`/`referee`/`ball`) vía paquete `inference`, tracking con `supervision.ByteTrack()`. Exporta video anotado + `*_coords.parquet`.
+- `backend/src/homography/calibrate.py` — calibración manual de 4 puntos por cámara; transforma píxeles a metros reales (origen (0,0) en la esquina superior izquierda: `field_x` 0–largo arco a arco, `field_y` 0–ancho lateral a lateral). Las medidas de la cancha salen del estadio (`--estadio`, default 105×68 reglamentaria), se copian al JSON de la calibración y viajan en el parquet como `df.attrs["medidas_cancha"]` — leerlas con `medidas_de_df()` de `backend/src/homography/medidas_cancha.py`. Exporta `*_coords_field.parquet`, el formato que consume todo lo demás.
+- `backend/src/analysis/team_assignment.py` — infiere equipo (`home`/`away`) por color de camiseta (KMeans sobre el torso), con muestras por track y el pasto estimado del propio video; los tracks de arquero (`tracks_arquero()`: mayormente `goalkeeper`, o más de 20% de filas así y en el lugar donde juega el track) van por geometría.
+- `backend/src/analysis/tactical_patterns.py` — fases de bloque (avanza/repliega) y líneas por jugador. Los umbrales que deciden qué cuenta como patrón están en `CRITERIOS_POR_DEFECTO` y se pueden pasar como parámetro (`detectar_patrones(criterios=…)`), para "Probar otros criterios" en la vista Patrones; cambiar los valores por defecto requiere mostrar antes el efecto. No se reportan momentos de tracks con más de 10% de filas `goalkeeper` (`PROPORCION_MAX_ARQUERO_EN_MOMENTO`). Sin detección de posesión confiable (recall bajo de la clase `ball`) — no confundir "fase" con ataque/defensa por posesión.
+- `backend/src/analysis/estado_juego.py` — "posible juego detenido" por velocidad colectiva (mediana entre jugadores del desplazamiento en 1 s, bajo un umbral durante una duración mínima; `PARAMETROS_POR_DEFECTO`). `detectar_patrones` lo usa para marcar cada momento (`posible_juego_detenido`), sin sacar ninguno. CLI → `<clip>_estado_juego.parquet`. Si el video tiene paradas tagueadas, la vista Patrones usa esas en su lugar; `backend/scripts/comparar_juego_detenido.py <clip>` compara las dos (solo lee).
+- `backend/src/analysis/lados.py` — de qué lado juega cada equipo: frena `tactical_patterns` si un video tiene los dos tiempos juntos, y verifica que los equipos cambien de lado entre el 1° y el 2° tiempo.
+- `backend/src/analysis/player_stats.py` — estadísticas por `track_id` a partir del parquet en metros.
 
 El `.parquet` es el contrato entre etapas: se mantiene estable entre versiones del modelo de detección para no romper el resto del pipeline.
 
-## Base de datos híbrida (`src/db/`)
+## Base de datos híbrida (`backend/src/db/`)
 
 SQLite local (`data/db/analizador.sqlite`) es la única base durante el procesamiento/tagueo en cancha — 100% offline, sin excepciones. Supabase (Postgres + Storage) es una segunda capa opcional, alimentada por un sync manual y unidireccional (local → nube, nunca al revés) que se corre aparte cuando hay internet — nunca bloquea ni es requisito del flujo en cancha. Detalle completo, incluyendo el porqué, en `docs/context/8-base-de-datos-hibrida.md`.
 
-Piezas locales (`src/db/`), cada una dueña de su propia tabla en el mismo archivo SQLite:
+Piezas locales (`backend/src/db/`), cada una dueña de su propia tabla en el mismo archivo SQLite:
 
 - `team_repo.py` — equipos/categorías (soporta más de un plantel, ej. Primera/Reserva) y qué equipo jugó cada partido (`match_team`).
-- `estadio_repo.py` — estadios con las medidas de su cancha (`estadios`) y en cuál se jugó cada partido (`match_estadio`). Alta/listado/asignación con `scripts/estadios.py`; lo consume `calibrate.py --estadio`.
-- `partido_repo.py` — agrupa los dos videos (uno por tiempo) de un partido (`partido_tiempos`). Alta con `scripts/partidos.py`, que copia equipo y estadio a los dos tiempos. Solo local por ahora.
+- `estadio_repo.py` — estadios con las medidas de su cancha (`estadios`) y en cuál se jugó cada partido (`match_estadio`). Alta/listado/asignación con `backend/scripts/estadios.py`; lo consume `calibrate.py --estadio`.
+- `partido_repo.py` — agrupa los dos videos (uno por tiempo) de un partido (`partido_tiempos`). Alta con `backend/scripts/partidos.py`, que copia equipo y estadio a los dos tiempos. Solo local por ahora.
 - `usuarios_repo.py` — usuarios del dashboard (contraseña con hash scrypt, nunca en claro), los cuatro roles, la matriz de permisos y la función en el cuerpo técnico (`FUNCIONES`: DT, ayudante, coordinador; define su columna en el semáforo). Solo local: no se sincroniza.
 - `revision_patrones_repo.py` — calificación de cada "momento para revisar" por el cuerpo técnico (útil / correcto tácticamente / no se ve, y comentario), con el criterio con que apareció, y calificación opcional de cada uno de sus tramos. Evidencia para los criterios propios del club.
 - `semaforo_repo.py` — minutos y valoraciones por jugador del plantel y por partido (`clave_partido`: los dos tiempos comparten), tablas que solo agregan filas (vale la última). Solo local por ahora.
 - `registro_repo.py` — registro de accesos y acciones críticas (tabla `registro`): ingresos y fallidos, cambios de usuarios, respaldos. Fuente del bloqueo por intentos fallidos. Nunca guarda contraseñas. Solo local.
-- `respaldo.py` — respaldo verificable (SHA-256 + `integrity_check`) de la base, calibraciones y parquets, y su restauración. CLI: `scripts/respaldo.py`.
+- `respaldo.py` — respaldo verificable (SHA-256 + `integrity_check`) de la base, calibraciones y parquets, y su restauración. CLI: `backend/scripts/respaldo.py`.
 - `roster_repo.py` — plantel de jugadores **por equipo**, cargado una sola vez y reutilizado en todos sus partidos (no por partido). Baja = `DELETE` físico, a propósito (no hay soft delete).
 - `video_repo.py` — ruta local del video crudo de cada partido, y si ya se subió.
 - `local.py` — helpers de solo-lectura sobre `events`/`semaforo` (tablas de `tagging.py`) para el sync.
-- `sync.py` — orquesta el sync: plantel como mirror completo por equipo (upsert + borra en la nube lo que ya no está local), sube el video real a un bucket **privado** de Supabase Storage (`match-videos`), y sincroniza eventos/calificaciones. Todo vía `scripts/sync_to_cloud.py`, nunca desde un botón de Streamlit (subir un video de cientos de MB colgaría la interfaz síncrona de Streamlit).
-- `supabase_client.py` — único punto de conexión. `get_client()` y `get_privileged_client()` (el nombre que usa `sync.py`) son el mismo cliente con la clave secreta (`SUPABASE_SECRET_KEY`, o el nombre viejo `SUPABASE_SERVICE_ROLE_KEY`; solo de env/`.env`, nunca de `secrets.toml`) y rechazan la pública; `get_client_publico()` solo para `scripts/verificar_rls.py`.
+- `sync.py` — orquesta el sync: plantel como mirror completo por equipo (upsert + borra en la nube lo que ya no está local), sube el video real a un bucket **privado** de Supabase Storage (`match-videos`), y sincroniza eventos/calificaciones. Todo vía `backend/scripts/sync_to_cloud.py`, nunca desde un botón de Streamlit (subir un video de cientos de MB colgaría la interfaz síncrona de Streamlit).
+- `supabase_client.py` — único punto de conexión. `get_client()` y `get_privileged_client()` (el nombre que usa `sync.py`) son el mismo cliente con la clave secreta (`SUPABASE_SECRET_KEY`, o el nombre viejo `SUPABASE_SERVICE_ROLE_KEY`; solo de env/`.env`, nunca de `secrets.toml`) y rechazan la pública; `get_client_publico()` solo para `backend/scripts/verificar_rls.py`.
 
-`db/schema_cloud.sql` es el DDL del lado Supabase — se pega a mano en el SQL Editor del proyecto, es idempotente (`create table if not exists`).
+`backend/db/schema_cloud.sql` es el DDL del lado Supabase — se pega a mano en el SQL Editor del proyecto, es idempotente (`create table if not exists`).

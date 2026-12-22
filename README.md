@@ -31,9 +31,9 @@ La fuente de verdad sobre arquitectura y decisiones es `docs/context/` (en parti
 
 | Parte | Qué hace |
 |---|---|
-| **Detección y seguimiento** | Modelo propio RF-DETR Small, entrenado en Roboflow con cuatro clases (jugador, arquero, árbitro y pelota), con seguimiento de ByteTrack (`src/detection/`) |
-| **Calibración** | Homografía por cámara con las medidas reales de cada estadio, control de calidad automático y aviso si la cámara se movió. El 2.º tiempo se calibra a partir del 1.º (`src/homography/`) |
-| **Análisis** | Equipo por color de camiseta, estadísticas por jugador, fases del bloque, "momentos para revisar" y "posible juego detenido" (`src/analysis/`). Los momentos son una señal para revisar en video, no un diagnóstico |
+| **Detección y seguimiento** | Modelo propio RF-DETR Small, entrenado en Roboflow con cuatro clases (jugador, arquero, árbitro y pelota), con seguimiento de ByteTrack (`backend/src/detection/`) |
+| **Calibración** | Homografía por cámara con las medidas reales de cada estadio, control de calidad automático y aviso si la cámara se movió. El 2.º tiempo se calibra a partir del 1.º (`backend/src/homography/`) |
+| **Análisis** | Equipo por color de camiseta, estadísticas por jugador, fases del bloque, "momentos para revisar" y "posible juego detenido" (`backend/src/analysis/`). Los momentos son una señal para revisar en video, no un diagnóstico |
 | **Mesa táctica** | Video y cancha 2D sincronizados, métricas del bloque y tagueo con un clic o con el teclado |
 | **Clips** | Cada tag guarda su clip (5 s antes y 10 s después). La vista Clips los reproduce uno por uno o seguidos, sin generar archivos |
 | **Juego detenido** | Botón (o tecla D) para marcar cuándo se para y se reanuda el juego; Patrones usa esas paradas para no confundir una pausa con un error táctico |
@@ -46,7 +46,7 @@ La fuente de verdad sobre arquitectura y decisiones es `docs/context/` (en parti
 
 ## Requisitos
 
-- **Python 3.12.** Las versiones de `requirements.txt` están probadas juntas con 3.12.
+- **Python 3.12.** Las versiones de `backend/requirements.txt` están probadas juntas con 3.12.
 - **ffmpeg y ffprobe**, para generar el video anotado y cortar videos. En Mac: `brew install ffmpeg`.
 - **Git.**
 - **Disco:** ~3 GB para las dependencias (el detector trae PyTorch). Además, ~0,5 GB por partido procesado (video anotado y parquets).
@@ -65,23 +65,23 @@ cd Asistente_Tactico_FR
 # 2. Entorno y dependencias (fuera de iCloud Drive: ver "Problemas conocidos")
 python3.12 -m venv venv
 source venv/bin/activate
-pip install -r requirements.txt
+pip install -r backend/requirements.txt
 
 # 3. Primer administrador (la contraseña se pide por teclado; mínimo 8 caracteres)
-python3 scripts/usuarios.py crear <usuario> --nombre "Nombre Apellido" --rol admin
+python3 backend/scripts/usuarios.py crear <usuario> --nombre "Nombre Apellido" --rol admin
 
 # 4. Levantar el dashboard
-streamlit run app/main.py
+streamlit run frontend/app/main.py
 #    → abre http://localhost:8501
 ```
 
-La base de datos (`data/db/analizador.sqlite`) se crea sola. No hay scripts de migración: cada módulo de `src/db/` crea su tabla (`CREATE TABLE IF NOT EXISTS`) la primera vez que se usa.
+La base de datos (`data/db/analizador.sqlite`) se crea sola. No hay scripts de migración: cada módulo de `backend/src/db/` crea su tabla (`CREATE TABLE IF NOT EXISTS`) la primera vez que se usa.
 
 ### Probarlo sin un partido real
 
 ```bash
-python3 scripts/make_sample_parquet.py   # crea data/outputs/demo_field.parquet (22 jugadores sintéticos)
-python3 scripts/usuarios.py demo         # un usuario de prueba por rol, con contraseñas al azar
+python3 backend/scripts/make_sample_parquet.py   # crea data/outputs/demo_field.parquet (22 jugadores sintéticos)
+python3 backend/scripts/usuarios.py demo         # un usuario de prueba por rol, con contraseñas al azar
 ```
 
 Al abrir el dashboard aparece el partido `demo_field`, sin video: solo la cancha y las métricas. Los usuarios `*_demo` son para una instalación de prueba o una demostración, **no para la laptop del club**. Se desactivan desde la vista Usuarios.
@@ -105,10 +105,10 @@ Las etapas se corren por consola, una vez por video. Los comandos completos, con
 
 ```bash
 export ROBOFLOW_API_KEY="..."                                           # solo esta etapa la necesita
-python3 src/detection/run_inference.py data/videos/<clip>.mp4           # detección + seguimiento (~80 min por 90 min de video)
-python3 scripts/estadios.py alta "<estadio>" --largo <m> --ancho <m>    # una vez por estadio
-python3 src/homography/calibrate.py data/videos/<clip>.mp4 --estadio "<estadio>"
-python3 src/homography/calibrate.py data/videos/<clip>.mp4 --apply data/outputs/<clip>_coords.parquet
+python3 backend/src/detection/run_inference.py data/videos/<clip>.mp4           # detección + seguimiento (~80 min por 90 min de video)
+python3 backend/scripts/estadios.py alta "<estadio>" --largo <m> --ancho <m>    # una vez por estadio
+python3 backend/src/homography/calibrate.py data/videos/<clip>.mp4 --estadio "<estadio>"
+python3 backend/src/homography/calibrate.py data/videos/<clip>.mp4 --apply data/outputs/<clip>_coords.parquet
 ```
 
 Regla de la calibración: se usa solo con el control en **OK** y después de mirar la imagen de superposición (ver `decisiones.md`).
@@ -116,15 +116,15 @@ Regla de la calibración: se usa solo con el control en **OK** y después de mir
 **Partido de dos tiempos:** un video por tiempo, cada uno con su calibración, su dirección de ataque y sus equipos.
 
 ```bash
-python3 scripts/cortar_video.py data/videos/<partido>.mp4 --en 47:30   # si llegó un solo archivo → _t1 y _t2
-python3 scripts/partidos.py alta "<partido>" --t1 <video_t1> --t2 <video_t2> --estadio "<estadio>"
-python3 src/homography/calibrate.py data/videos/<video_t2>.mp4 --desde-calibracion data/videos/<video_t1>.mp4
+python3 backend/scripts/cortar_video.py data/videos/<partido>.mp4 --en 47:30   # si llegó un solo archivo → _t1 y _t2
+python3 backend/scripts/partidos.py alta "<partido>" --t1 <video_t1> --t2 <video_t2> --estadio "<estadio>"
+python3 backend/src/homography/calibrate.py data/videos/<video_t2>.mp4 --desde-calibracion data/videos/<video_t1>.mp4
 ```
 
 **Procedencia:** cada parquet guarda de dónde viene (script, parámetros, commit, versiones y la cadena hasta el SHA-256 del video). Para verla o verificarla:
 
 ```bash
-python3 scripts/ver_procedencia.py data/outputs/<clip>_coords_field_patrones.parquet --verificar
+python3 backend/scripts/ver_procedencia.py data/outputs/<clip>_coords_field_patrones.parquet --verificar
 ```
 
 ---
@@ -136,12 +136,12 @@ Lo que cambia entre instalaciones va en variables de entorno o en un `.env` (cop
 | Variable | Para qué | ¿Obligatoria? |
 |---|---|---|
 | `ROBOFLOW_API_KEY` | Detección en `run_inference.py` | Solo para procesar videos nuevos |
-| `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Sync a la nube (`scripts/sync_to_cloud.py`). La clave **secreta**: con RLS activada (`db/rls_cloud.sql`) es la única con acceso. Solo en la máquina que sincroniza | No |
-| `SUPABASE_KEY` | La clave pública; solo para `scripts/verificar_rls.py`, que comprueba que no tiene acceso | No |
+| `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Sync a la nube (`backend/scripts/sync_to_cloud.py`). La clave **secreta**: con RLS activada (`backend/db/rls_cloud.sql`) es la única con acceso. Solo en la máquina que sincroniza | No |
+| `SUPABASE_KEY` | La clave pública; solo para `backend/scripts/verificar_rls.py`, que comprueba que no tiene acceso | No |
 | `ANALIZADOR_DIR_RESPALDOS` | Dónde guardar los respaldos (por defecto `data/respaldos/`) | No; recomendado: otro disco |
 | `STREAMLIT_CLIENT_SHOW_ERROR_DETAILS` | `full` para ver el traceback en el navegador mientras se desarrolla | No |
 
-Configuración fija en `.streamlit/config.toml`:
+Configuración fija en `frontend/app/.streamlit/config.toml`:
 - el dashboard escucha solo en `localhost` (para usarlo desde una tablet en la red local: `--server.address 0.0.0.0`);
 - los errores se muestran genéricos en el navegador;
 - tema oscuro.
@@ -168,16 +168,16 @@ Configuración fija en `.streamlit/config.toml`:
 **Registro de accesos:** ingresos (también los fallidos), salidas y cambios de usuarios y respaldos, con quién y cuándo. Lo ve el admin en la vista Usuarios, o por consola:
 
 ```bash
-python3 scripts/usuarios.py registro
+python3 backend/scripts/usuarios.py registro
 ```
 
 **Respaldos:** el dashboard hace uno al ingresar, si el último tiene más de 24 h, y conserva los últimos 14. Incluyen la base, las calibraciones y los parquets, cada archivo con su SHA-256. Los videos no van.
 
 ```bash
-python3 scripts/respaldo.py crear --destino /Volumes/PENDRIVE/respaldos   # copia en otro disco
-python3 scripts/respaldo.py listar
-python3 scripts/respaldo.py verificar data/respaldos/respaldo_<fecha>
-python3 scripts/respaldo.py restaurar data/respaldos/respaldo_<fecha>     # con el dashboard cerrado
+python3 backend/scripts/respaldo.py crear --destino /Volumes/PENDRIVE/respaldos   # copia en otro disco
+python3 backend/scripts/respaldo.py listar
+python3 backend/scripts/respaldo.py verificar data/respaldos/respaldo_<fecha>
+python3 backend/scripts/respaldo.py restaurar data/respaldos/respaldo_<fecha>     # con el dashboard cerrado
 ```
 
 `restaurar` verifica el respaldo y antes guarda otro del estado actual, así que se puede deshacer. Por defecto restaura solo la base; con `--con-archivos`, también las calibraciones y los parquets.
@@ -185,7 +185,7 @@ python3 scripts/respaldo.py restaurar data/respaldos/respaldo_<fecha>     # con 
 **Si alguien se olvidó la contraseña:** el admin le pone una nueva desde la vista Usuarios. Si es el único admin:
 
 ```bash
-python3 scripts/usuarios.py contrasena <usuario>
+python3 backend/scripts/usuarios.py contrasena <usuario>
 ```
 
 ---
@@ -202,42 +202,44 @@ Cada versión mostrada o entregada lleva una etiqueta de git (`git tag -n1` las 
 Para actualizar una instalación:
 
 ```bash
-python3 scripts/respaldo.py crear          # 1. respaldo antes de actualizar
+python3 backend/scripts/respaldo.py crear          # 1. respaldo antes de actualizar
 git pull                                   # 2. código nuevo
-pip install -r requirements.txt            # 3. dependencias (por si cambiaron)
-streamlit run app/main.py                  # 4. probar de punta a punta: ingresar, abrir un partido, taguear
+pip install -r backend/requirements.txt            # 3. dependencias (por si cambiaron)
+streamlit run frontend/app/main.py                  # 4. probar de punta a punta: ingresar, abrir un partido, taguear
 ```
 
 **Para volver atrás:**
-- **Código:** `git checkout <etiqueta>` y `pip install -r requirements.txt`.
-- **Datos:** `python3 scripts/respaldo.py restaurar <respaldo>`.
+- **Código:** `git checkout <etiqueta>` y `pip install -r backend/requirements.txt`.
+- **Datos:** `python3 backend/scripts/respaldo.py restaurar <respaldo>`.
 
 ---
 
 ## Estructura
 
 ```text
-app/
-  main.py                 # Dashboard (entry point): encabezado, vistas, login, orquestación
-  theme.py                # Colores y tipografía (en espejo con .streamlit/config.toml)
-  components/             # Video sincronizado, mapa 2D, tagueo, clips, jugadores, patrones, semáforo, sesión, usuarios…
-  static/                 # Generada al correr (hardlink al video abierto). No tocar; está en .gitignore
-src/
-  detection/              # run_inference.py (RF-DETR + ByteTrack), video_anotado.py
-  homography/             # calibrate.py (calibración, control de calidad, tramos), medidas de cancha
-  analysis/               # equipos, estadísticas, patrones, juego detenido, lados
-  db/                     # Repositorios SQLite (uno por tabla), registro, respaldo, sync a Supabase
-  utils/                  # procedencia.py: de dónde viene cada salida
-scripts/                  # CLIs: usuarios, respaldo, estadios, partidos, cortar video, sync, procedencia, datos de prueba…
-db/schema_cloud.sql       # Esquema de la nube (Supabase), idempotente
-db/rls_cloud.sql          # Seguridad de la nube: RLS y sin acceso para la clave pública
-docs/context/             # Contexto del proyecto, arquitectura y decisiones (fuente de verdad)
-docs/                     # Bitácoras, plan de testing y notas de validación
-tests/                    # Tests automáticos (pytest)
-AGENTS.md                 # Cómo se trabaja en este repositorio
-STATUS.md                 # En qué estamos y qué sigue
-mockup/                   # Mockup visual de referencia
-data/                     # Videos, salidas, base y respaldos (fuera del repo)
+backend/                    # Python: análisis, datos y herramientas de consola
+  src/
+    detection/              # run_inference.py (RF-DETR + ByteTrack), video_anotado.py
+    homography/             # calibrate.py (calibración, control de calidad, tramos), medidas de cancha
+    analysis/               # equipos, estadísticas, patrones, juego detenido, lados
+    db/                     # Repositorios SQLite (uno por tabla), registro, respaldo, sync a Supabase
+    utils/                  # procedencia.py: de dónde viene cada salida
+  scripts/                  # CLIs: usuarios, respaldo, estadios, partidos, cortar video, sync, procedencia, datos de prueba…
+  db/                       # SQL de la nube (Supabase): schema_cloud.sql y rls_cloud.sql
+  requirements.txt          # Dependencias; constraints.txt fija también las indirectas
+frontend/                   # Lo que se ve en el navegador
+  app/                      # Dashboard actual (Streamlit)
+    main.py                 # Entry point: encabezado, vistas, login, orquestación
+    theme.py                # Colores y tipografía (en espejo con .streamlit/config.toml)
+    components/             # Video sincronizado, mapa 2D, tagueo, clips, jugadores, patrones, semáforo, sesión, usuarios…
+    static/                 # Generada al correr (hardlink al video abierto). No tocar; está en .gitignore
+  mockup/                   # Mockup visual de referencia
+data/                       # Videos, salidas, base y respaldos (fuera del repo). La comparten las dos partes
+docs/context/               # Contexto del proyecto, arquitectura y decisiones (fuente de verdad)
+docs/                       # Bitácoras, plan de testing y notas de validación
+tests/                      # Tests automáticos (pytest)
+AGENTS.md                   # Cómo se trabaja en este repositorio
+STATUS.md                   # En qué estamos y qué sigue
 ```
 
 ---
@@ -245,7 +247,7 @@ data/                     # Videos, salidas, base y respaldos (fuera del repo)
 ## Tests
 
 ```bash
-pip install -r requirements-tests.txt     # una vez; no necesita el detector
+pip install -r backend/requirements-tests.txt     # una vez; no necesita el detector
 python3 -m pytest
 ```
 
@@ -260,11 +262,11 @@ Usan una base temporal: no tocan `data/`. En GitHub corren solos en cada push. Q
 - **Seguimiento fragmentado:** un mismo jugador puede quedar en varios tracks (oclusiones, salidas de cuadro). La vista Jugadores los agrupa como "posiblemente el mismo jugador", sin fusionarlos.
 - **Velocidad máxima de jugadores lejos de la cámara:** es orientativa. Con cámara baja, el temblor de la caja en la banda lejana parece un pique.
 - **iCloud Drive:** el repo sincronizado con iCloud corrompió archivos (0 bytes) en el pasado. Conviene clonarlo fuera de iCloud, y no arrastrar archivos con Finder.
-- **Versiones de las dependencias:** `constraints.txt` fija la versión exacta de cada paquete. Si el video no carga o da error 500 en una instalación vieja, volver a correr `pip install -r requirements.txt`.
+- **Versiones de las dependencias:** `backend/constraints.txt` fija la versión exacta de cada paquete. Si el video no carga o da error 500 en una instalación vieja, volver a correr `pip install -r backend/requirements.txt`.
 - **Videos anotados viejos:** los procesados antes del 18/10/2026 (`partido_clip`, `partido_clip2`) están en el códec `mpeg4`, que los navegadores no reproducen. Para regenerarlos en H.264, sin volver a correr el detector:
 
   ```bash
-  python3 scripts/regenerar_video_anotado.py <video> <coords.parquet>
+  python3 backend/scripts/regenerar_video_anotado.py <video> <coords.parquet>
   ```
 
 ---

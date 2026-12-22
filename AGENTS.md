@@ -24,17 +24,20 @@ Análisis táctico **post-partido** para fútbol amateur (Liga de San Francisco,
 - **Limitar el cambio a lo pedido.** No reformatear archivos enteros, no modificar módulos ajenos al pedido ni agregar capas para necesidades futuras.
 - **Todo en español:** código, comentarios, docstrings y mensajes. Los nombres de librerías y términos técnicos establecidos (DataFrame, tracking, parquet) quedan como están.
 - **Avisar al tocar archivos de otra persona.** `map_view.py` y `player_stats_view.py` son de Nico; `tagging.py`, de Luci. Anotarlo en `STATUS.md`.
-- **Dependencias:** no agregar ni actualizar sin motivo. Van con versión exacta en `requirements.txt`; después de cambiarlo, regenerar `constraints.txt`.
+- **Dependencias:** no agregar ni actualizar sin motivo. Van con versión exacta en `backend/requirements.txt`; después de cambiarlo, regenerar `backend/constraints.txt`.
 - **Validar antes de afirmar.** Un hallazgo se verifica contra los datos o el video, no contra la lógica del código.
 - **Documentar la calibración, no solo el número.** "El umbral es 50%" no es un argumento; "subí de 25% a 50% porque con 25% marcaba un tercio del plantel" sí.
 - **Menos funciones sólidas antes que más funciones dudosas.** `no_repliega` y `cobertura_banda` se descartaron por falta de evidencia y quedaron como esqueletos con la explicación adentro.
-- En esta máquina no existe `python`: usar `python3`.
+- Los comandos se corren **desde la raíz del repositorio**, con `python3` (`python` no siempre existe).
 
 ---
 
-## Reglas del análisis y los datos (`src/`; API en `backend/` cuando exista)
+## Backend (`backend/`): análisis, datos y API
 
-- **Responsabilidades:** `src/` tiene la lógica y no conoce ni la pantalla ni HTTP. La API recibe el pedido, valida, llama a `src/` y responde. El SQL vive solo en `src/db/`.
+En `backend/src/` está la lógica; la API se agrega en el paso 2 de la fase 2.
+
+- **Dependencia en un solo sentido:** `frontend/` usa `backend/`, nunca al revés.
+- **Responsabilidades:** `backend/src/` tiene la lógica y no conoce ni la pantalla ni HTTP. La API recibe el pedido, valida, llama a `backend/src/` y responde. El SQL vive solo en `backend/src/db/`.
 - **Contrato entre etapas:** el `.parquet` (abajo). **Contrato con la interfaz:** el OpenAPI que FastAPI genera del código; no se escribe otro a mano. Un cambio de contrato se hace junto con quienes lo consumen, en el mismo commit.
 - **Validar toda entrada** en la API, tomando solo los campos permitidos y acotando tamaños. Nunca una ruta de archivo que venga del navegador.
 - **Permisos en el servidor**, con `usuarios_repo.puede()`. Ocultar un botón no reemplaza ese control.
@@ -43,9 +46,9 @@ Análisis táctico **post-partido** para fútbol amateur (Liga de San Francisco,
 - **Todo funciona sin internet.** Lo que la necesita (Supabase, Roboflow) es opcional, y si falta da un error claro sin impedir el arranque.
 - **Umbrales y métricas:** no se cambian sin medir y mostrar antes el efecto sobre los partidos reales.
 
-## Reglas de la interfaz (`app/` hoy; `frontend/` cuando exista)
+## Frontend (`frontend/`): lo que se ve en el navegador
 
-- **`app/` (Streamlit)** sigue siendo la versión en uso hasta terminar la migración. Ahí se corrigen errores; las pantallas nuevas van en `frontend/`.
+- **`frontend/app/` (Streamlit)** sigue siendo la versión en uso hasta terminar la migración. Ahí se corrigen errores; las pantallas nuevas van en la interfaz React, en `frontend/`.
 - **Llamadas a la API** solo desde `frontend/src/api/`, nunca directo desde una pantalla.
 - **Sin recursos externos:** fuentes, íconos y librerías van incluidos en la compilación.
 - **Estilos** en hojas de estilo, con los colores definidos en un solo lugar. Sin estilos en línea, salvo para posiciones que se calculan (jugadores en la cancha, tiempo en la barra).
@@ -64,7 +67,7 @@ Análisis táctico **post-partido** para fútbol amateur (Liga de San Francisco,
 
 ## Antes de entregar
 
-1. **`python3 -m pytest`** (dependencias en `requirements-tests.txt`). Un error corregido deja un test que fallaba antes del arreglo.
+1. **`python3 -m pytest`** (dependencias en `backend/requirements-tests.txt`). Un error corregido deja un test que fallaba antes del arreglo.
 2. **Análisis:** probar contra los parquets reales de `data/outputs/`, no solo con datos sintéticos. Varios errores importantes aparecieron recién ahí. Si no están en la máquina, decirlo.
 3. **Detección o seguimiento:** comparar con la línea base de `sportivo_min` (`decisiones.md`).
 4. **Interfaz:** abrirla en el navegador. AppTest no ejecuta JavaScript, así que no prueba el video ni los atajos. Revisar 1440 px de ancho y tablet.
@@ -81,7 +84,7 @@ Análisis táctico **post-partido** para fútbol amateur (Liga de San Francisco,
 ## Git
 
 - Este repo se reescribió dos veces con `git filter-repo` por archivos pesados. **Antes de `git add`, revisar `git status`**, y agregar por nombre.
-- Nunca se suben `venv/`, `models/`, `app/static/`, `.mp4`, `.parquet` ni `.pt`. Los videos y parquets de `data/` se regeneran con el pipeline.
+- Nunca se suben `venv/`, `models/`, `frontend/app/static/`, `.mp4`, `.parquet` ni `.pt`. Los videos y parquets de `data/` se regeneran con el pipeline.
 - Commits chicos, en español, que digan qué cambia y por qué. Subir a GitHub o integrar en `main`, solo con acuerdo.
 
 ---
@@ -105,7 +108,7 @@ El `.parquet` que consume todo el análisis tiene estas columnas:
 Cancha de referencia: **105m × 68m**, origen (0,0) en esquina superior izquierda.
 
 **No cambiar este formato sin revisar todos los consumidores** — `calibrate.py`,
-los tres módulos de `src/analysis/`, y los componentes del dashboard dependen de él.
+los tres módulos de `backend/src/analysis/`, y los componentes del dashboard dependen de él.
 
 ---
 
