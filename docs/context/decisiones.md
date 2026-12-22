@@ -1161,6 +1161,39 @@ El de 25 cuadros/s con horario redondo parece un archivo exportado (los iPhone g
 - Para la fase 2, reentrenar con frames de los videos propios (Sportivo) cuesta del orden de 1 crédito por entrenamiento, dentro del plan Free. El cuello de botella no es el costo sino etiquetar imágenes de nuestras cámaras: el modelo nunca vio una cancha de la liga.
 - Antes de reentrenar, conviene medir la línea base por clase (sobre todo `ball`) con una evaluación del modelo actual, para poder comparar.
 
+## Fase 2, paso 1: instalación reproducible, mapa orientado y tests (22/12/2026)
+
+**Contexto:** diagnóstico de `v1.0` para la fase 2 (`9-fase-2.md`). Se hizo en la rama `fase-2`; la entrega (`main`, `Santi`, `v1.0`) no se tocó.
+
+**1. En una instalación nueva, el video no cargaba.**
+- **Qué pasaba:** `requirements.txt` fijaba los paquetes principales, pero no los que ellos instalan. Hoy `streamlit==1.60.0` arrastra un `starlette` más nuevo, con el que pedir un video estático da error 500. Ya pasaba con lo publicado al 23/11/2026. No se ve en una máquina instalada antes.
+
+| starlette | uvicorn | video entero / tramo |
+|---|---|---|
+| 1.11.2 | 0.58.0 y 0.54.0 | 500 / 500 |
+| 1.10.0 | 0.58.0 y 0.54.0 | 500 / 500 |
+| **0.52.1** | 0.58.0 y **0.54.0** | **200 / 206** |
+
+- **Decisión:** `starlette==0.52.1`, y un archivo nuevo, `constraints.txt`, con la versión exacta de todas las dependencias. `requirements.txt` lo incluye, así que el comando de instalación no cambia.
+- **De paso, los OpenCV:** el detector instalaba `opencv-python-headless` 5.1 sobre la misma carpeta `cv2` que `opencv-python` 4.12. Ahora los tres paquetes de OpenCV van en 4.12.0.88.
+- **Límite:** no se probaron las versiones de `starlette` entre 0.52.1 y 1.10.0.
+
+**2. La cancha 2D estaba espejada respecto del video.**
+- **Qué pasaba:** `field_y = 0` es la banda lejana, que en el video está arriba, y Plotly dibuja el cero abajo. Un jugador de la banda lejana aparecía abajo en el mapa.
+- **Arreglo:** el eje vertical se invierte en los tres mapas: Mesa táctica (`map_view.py`), ficha del jugador y mapa de posiciones (`player_stats_view.py`).
+- **Qué no cambia:** los parquets, las métricas del bloque, las estadísticas y los patrones. Era solo el dibujo.
+- **Consecuencia:** las capturas del informe y de la presentación muestran el mapa como estaba antes.
+- **Avisar a Nico:** son archivos suyos.
+
+**3. Tests automáticos.** Hasta acá se verificaba a mano, con scripts que no quedaban en el repo.
+- **Qué cubren** (`tests/`, 23): métricas del bloque y de jugadores, aplicación de la calibración, permisos por rol, ingreso y bloqueo, tagueo y paradas, orientación de los mapas, las cinco vistas del dashboard con los cuatro roles, y la entrega de un tramo de video.
+- **No escriben en los datos reales:** usan una base temporal, y los del dashboard corren sobre una copia del proyecto.
+- **Se comprobó que fallan cuando tienen que fallar:** los tres del mapa antes del arreglo, el de vistas con una vista rota a propósito, y el del video con `starlette` 1.10.0.
+- **En GitHub** (`.github/workflows/tests.yml`) corren en cada push y en cada pull request, sin instalar el detector.
+- **No cubren:** la detección, el seguimiento, la asignación de equipos, los patrones, el sync con Supabase ni lo que pasa dentro del navegador (reproducción, atajos). La línea base de `sportivo_min` sigue siendo la referencia para detección y seguimiento.
+
+**Encontrado y no corregido:** `time_sec` se guarda con 2 decimales. En un video de 30 cuadros por segundo eso sesga la velocidad máxima: simulando un jugador a 1,5 m/s, dio 1,66 con `--skip 1`, 1,42 con `--skip 2` y 1,49 con `--skip 3`. Corregirlo cambia métricas ya informadas, así que se decide aparte, mostrando antes el efecto.
+
 ## Mejora futura: propagar la calibración en video con paneo (no implementada)
 
 **Contexto:** en `partido_clip2` (transmisión con paneo), una matriz única valida solo el 12 % del clip. El caso de uso real del club es cámara fija (Sportivo), donde una matriz alcanza, así que esto queda registrado y no se implementa por ahora.

@@ -20,6 +20,7 @@ Todo debe funcionar **100% offline**, porque los estadios regionales no garantiz
 
 ## Estado actual
 
+- **Fase 2 en curso** (rama `fase-2`): separar la interfaz del análisis. Plan en `docs/context/9-fase-2.md`, avance en `STATUS.md`. La entrega es la etiqueta `v1.0`.
 - V1 demostrado en vivo al club **Sportivo Belgrano** (ver `docs/validacion_v1_sportivo_belgrano.md`) — feedback y backlog priorizado ya recogidos.
 - Pipeline de detección/tracking validado de punta a punta sobre clip real (ver `docs/context/decisiones.md` y `docs/bitacora_2026-08-17.md`).
 - Mapa 2D (Plotly) + panel de métricas tácticas verificado (ver `docs/map_view_ejecucion_2026-08-24.md`).

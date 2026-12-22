@@ -233,9 +233,23 @@ db/schema_cloud.sql       # Esquema de la nube (Supabase), idempotente
 db/rls_cloud.sql          # Seguridad de la nube: RLS y sin acceso para la clave pública
 docs/context/             # Contexto del proyecto, arquitectura y decisiones (fuente de verdad)
 docs/                     # Bitácoras, plan de testing y notas de validación
+tests/                    # Tests automáticos (pytest)
+AGENTS.md                 # Cómo se trabaja en este repositorio
+STATUS.md                 # En qué estamos y qué sigue
 mockup/                   # Mockup visual de referencia
 data/                     # Videos, salidas, base y respaldos (fuera del repo)
 ```
+
+---
+
+## Tests
+
+```bash
+pip install -r requirements-tests.txt     # una vez; no necesita el detector
+python3 -m pytest
+```
+
+Usan una base temporal: no tocan `data/`. En GitHub corren solos en cada push. Qué cubren y qué no: `docs/context/decisiones.md`, "Fase 2, paso 1".
 
 ---
 
@@ -246,7 +260,7 @@ data/                     # Videos, salidas, base y respaldos (fuera del repo)
 - **Seguimiento fragmentado:** un mismo jugador puede quedar en varios tracks (oclusiones, salidas de cuadro). La vista Jugadores los agrupa como "posiblemente el mismo jugador", sin fusionarlos.
 - **Velocidad máxima de jugadores lejos de la cámara:** es orientativa. Con cámara baja, el temblor de la caja en la banda lejana parece un pique.
 - **iCloud Drive:** el repo sincronizado con iCloud corrompió archivos (0 bytes) en el pasado. Conviene clonarlo fuera de iCloud, y no arrastrar archivos con Finder.
-- **Dos OpenCV:** el detector instala además `opencv-python-headless`. En el equipo de desarrollo se importa la 4.12 (`opencv-python`); si algo de video se comporta raro, revisar `python3 -c "import cv2; print(cv2.__version__)"`.
+- **Versiones de las dependencias:** `constraints.txt` fija la versión exacta de cada paquete. Si el video no carga o da error 500 en una instalación vieja, volver a correr `pip install -r requirements.txt`.
 - **Videos anotados viejos:** los procesados antes del 18/10/2026 (`partido_clip`, `partido_clip2`) están en el códec `mpeg4`, que los navegadores no reproducen. Para regenerarlos en H.264, sin volver a correr el detector:
 
   ```bash

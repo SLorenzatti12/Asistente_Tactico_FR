@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Contexto persistente del proyecto para Claude Code. Los archivos importados abajo se cargan automáticamente en cada sesión — mantenerlos actualizados a medida que cambian decisiones o arquitectura.
 
+@AGENTS.md
+@STATUS.md
 @docs/context/overview.md
 @docs/context/arquitectura.md
 @docs/context/decisiones.md
@@ -20,6 +22,7 @@ Contexto persistente del proyecto para Claude Code. Los archivos importados abaj
 @docs/context/6-planificacion.md
 @docs/context/7-stack-tecnologico.md
 @docs/context/8-base-de-datos-hibrida.md
+@docs/context/9-fase-2.md
 
 `README.md` es la portada del proyecto (Veta Analytics): qué hace, instalación, uso y mantenimiento, al día con el stack actual. Para arquitectura y decisiones, la fuente de verdad sigue siendo `docs/context/` (`arquitectura.md` y `decisiones.md`).
 
@@ -48,7 +51,14 @@ python3 scripts/usuarios.py registro      # últimos accesos y cambios
 
 **Después de cambiar algo en `src/`, reiniciar el dashboard.** Streamlit recarga solo los módulos de `app/` cuando cambian; los de `src/` quedan en memoria con la versión vieja, y la mezcla puede romper (28/10/2026: la vista de Patrones nueva pedía un criterio que el `tactical_patterns` en memoria no tenía → `KeyError`). AppTest no lo detecta porque arranca de cero.
 
-No hay suite de tests, linter ni build configurados en el repo (sin `pytest`, sin `.flake8`/`pyproject.toml`, sin Makefile). Para verificar un cambio de UI sin depender del navegador, se puede usar `streamlit.testing.v1.AppTest` para correr `app/main.py` real y clickear widgets por `key` desde un script — ver cualquier sesión reciente que haya tocado `app/` para el patrón.
+Tests con pytest (`tests/`; en GitHub corren en cada push). No hay linter ni build configurados. Qué cubren: `decisiones.md`, "Fase 2, paso 1".
+
+```bash
+pip install -r requirements-tests.txt    # una vez
+python3 -m pytest
+```
+
+Después de cambiar `requirements.txt`, regenerar `constraints.txt` (el comando está en su encabezado). Para verificar un cambio de UI sin depender del navegador, se puede usar `streamlit.testing.v1.AppTest` para correr `app/main.py` real y clickear widgets por `key` desde un script — ver cualquier sesión reciente que haya tocado `app/` para el patrón.
 
 Para probar el dashboard sin un video/pipeline real, generar datos sintéticos:
 

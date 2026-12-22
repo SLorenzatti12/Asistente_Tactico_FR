@@ -1,55 +1,88 @@
-# Veta Analytics — Contexto del proyecto
+# AGENTS.md — Veta Analytics
 
-Sistema de análisis táctico **post-partido** para fútbol amateur (Liga de San Francisco,
-Córdoba, Argentina). Proyecto final universitario (UTN FRSF), entrega noviembre 2026.
+Cómo se trabaja en este repositorio. Ante una duda, vale lo que ya hace el proyecto; si hace falta una excepción, se documenta.
 
-Toma video de un partido filmado con cámara fija, detecta y trackea jugadores, convierte
-posiciones a metros reales sobre la cancha, y muestra métricas tácticas en un dashboard.
+Análisis táctico **post-partido** para fútbol amateur (Liga de San Francisco, Córdoba): toma el video de una cámara fija, sigue a los jugadores, lleva las posiciones a metros y las muestra en un dashboard. Corre en la laptop del club, sin internet.
 
----
-
-## Idioma
-
-**Todo el código, comentarios, docstrings y mensajes de consola van en español.**
-Los nombres de librerías y términos técnicos establecidos (DataFrame, tracking, parquet)
-se dejan como están.
+| Para saber… | Leer |
+|---|---|
+| en qué estamos y qué sigue | `STATUS.md` |
+| instalar, usar, estructura de carpetas | `README.md` |
+| por qué algo es como es | `docs/context/decisiones.md` |
+| hacia dónde va la fase 2 | `docs/context/9-fase-2.md` |
 
 ---
 
-## Pipeline
+## Al empezar
 
-```
-video .mp4
-  → src/detection/run_inference.py     detección + tracking  → *_coords.parquet
-  → src/analysis/team_assignment.py    equipo por color      → agrega columna `team`
-  → src/homography/calibrate.py        píxeles → metros      → *_coords_field.parquet
-  → app/main.py                        dashboard Streamlit
-```
+- Leer este archivo y `STATUS.md`, y **verificar contra el código**: el resumen puede estar desactualizado.
+- Revisar en qué rama se está. La fase 2 va en `fase-2`. **`main`, `Santi` y la etiqueta `v1.0` son la entrega: no se tocan** sin acuerdo del equipo.
+- Antes de editar, leer el módulo y quién lo usa. Buscar si ya existe una función equivalente, y reutilizarla o ampliarla.
 
-Módulos de análisis que consumen el parquet final:
-- `src/analysis/player_stats.py` — stats por track (distancia, velocidad, rangos, zonas)
-- `src/analysis/tactical_patterns.py` — fases de juego, líneas, patrones tácticos
+## Al cambiar
+
+- **Limitar el cambio a lo pedido.** No reformatear archivos enteros, no modificar módulos ajenos al pedido ni agregar capas para necesidades futuras.
+- **Todo en español:** código, comentarios, docstrings y mensajes. Los nombres de librerías y términos técnicos establecidos (DataFrame, tracking, parquet) quedan como están.
+- **Avisar al tocar archivos de otra persona.** `map_view.py` y `player_stats_view.py` son de Nico; `tagging.py`, de Luci. Anotarlo en `STATUS.md`.
+- **Dependencias:** no agregar ni actualizar sin motivo. Van con versión exacta en `requirements.txt`; después de cambiarlo, regenerar `constraints.txt`.
+- **Validar antes de afirmar.** Un hallazgo se verifica contra los datos o el video, no contra la lógica del código.
+- **Documentar la calibración, no solo el número.** "El umbral es 50%" no es un argumento; "subí de 25% a 50% porque con 25% marcaba un tercio del plantel" sí.
+- **Menos funciones sólidas antes que más funciones dudosas.** `no_repliega` y `cobertura_banda` se descartaron por falta de evidencia y quedaron como esqueletos con la explicación adentro.
+- En esta máquina no existe `python`: usar `python3`.
 
 ---
 
-## Estructura
+## Reglas del análisis y los datos (`src/`; API en `backend/` cuando exista)
 
-```
-src/detection/run_inference.py      Roboflow RF-DETR + ByteTrack (supervision)
-src/homography/calibrate.py         calibración manual de 4 puntos + transformación
-src/analysis/player_stats.py        estadísticas individuales por track
-src/analysis/team_assignment.py     clustering de color de camiseta (KMeans)
-src/analysis/tactical_patterns.py   fases, líneas y patrones tácticos
-app/main.py                         estructura, tabs, selector de partido
-app/theme.py                        paleta y estilos centralizados
-app/components/map_view.py          mapa 2D Plotly + métricas de bloque
-app/components/player_stats_view.py vista de stats por jugador
-app/components/tagging.py           tagueo one-click + semáforo + SQLite
-app/components/video_sync.py        componente CCv2 que sincroniza video y mapa
-scripts/download_video.py           descarga de YouTube (yt-dlp)
-scripts/train_kaggle.py             entrenamiento en Kaggle (no corre local)
-docs/                               bitácoras, plan de testing, validación con clubes
-```
+- **Responsabilidades:** `src/` tiene la lógica y no conoce ni la pantalla ni HTTP. La API recibe el pedido, valida, llama a `src/` y responde. El SQL vive solo en `src/db/`.
+- **Contrato entre etapas:** el `.parquet` (abajo). **Contrato con la interfaz:** el OpenAPI que FastAPI genera del código; no se escribe otro a mano. Un cambio de contrato se hace junto con quienes lo consumen, en el mismo commit.
+- **Validar toda entrada** en la API, tomando solo los campos permitidos y acotando tamaños. Nunca una ruta de archivo que venga del navegador.
+- **Permisos en el servidor**, con `usuarios_repo.puede()`. Ocultar un botón no reemplaza ese control.
+- **Errores:** mensaje genérico y claro para el usuario; el detalle, en la terminal.
+- **Base de datos:** las migraciones agregan columnas o tablas y no rompen una base existente. Lo que se registra como historial no se edita.
+- **Todo funciona sin internet.** Lo que la necesita (Supabase, Roboflow) es opcional, y si falta da un error claro sin impedir el arranque.
+- **Umbrales y métricas:** no se cambian sin medir y mostrar antes el efecto sobre los partidos reales.
+
+## Reglas de la interfaz (`app/` hoy; `frontend/` cuando exista)
+
+- **`app/` (Streamlit)** sigue siendo la versión en uso hasta terminar la migración. Ahí se corrigen errores; las pantallas nuevas van en `frontend/`.
+- **Llamadas a la API** solo desde `frontend/src/api/`, nunca directo desde una pantalla.
+- **Sin recursos externos:** fuentes, íconos y librerías van incluidos en la compilación.
+- **Estilos** en hojas de estilo, con los colores definidos en un solo lugar. Sin estilos en línea, salvo para posiciones que se calculan (jugadores en la cancha, tiempo en la barra).
+- **Un color, un significado.** Los de local y visitante no se usan para otra cosa, y ningún dato se distingue solo por el color.
+- **Estados:** toda carga muestra que está cargando, vacía o con error, y se puede reintentar. Mientras se guarda, el botón queda deshabilitado, para no duplicar un tag.
+- **Al migrar una pantalla** se conservan filtros, permisos, atajos y saltos al video.
+- **Textos** para el cuerpo técnico: sin nombres de archivos, comandos ni parámetros.
+
+## Datos personales y secretos
+
+- **El repositorio es público.** Nunca van nombres de jugadores, videos, credenciales ni bases en el código, los tests, `STATUS.md` o los commits. En los ejemplos, datos inventados.
+- Los datos de jugadores no se mandan a servicios externos ni se escriben en la consola. La única salida es el sync manual a Supabase.
+- Los secretos van en `.env`, fuera de Git. Al agregar una variable, sumarla a `.env.example`.
+
+---
+
+## Antes de entregar
+
+1. **`python3 -m pytest`** (dependencias en `requirements-tests.txt`). Un error corregido deja un test que fallaba antes del arreglo.
+2. **Análisis:** probar contra los parquets reales de `data/outputs/`, no solo con datos sintéticos. Varios errores importantes aparecieron recién ahí. Si no están en la máquina, decirlo.
+3. **Detección o seguimiento:** comparar con la línea base de `sportivo_min` (`decisiones.md`).
+4. **Interfaz:** abrirla en el navegador. AppTest no ejecuta JavaScript, así que no prueba el video ni los atajos. Revisar 1440 px de ancho y tablet.
+5. **Documentar:** la decisión en `decisiones.md` (qué, por qué, lo medido y los límites), lo que cambia para quien usa el sistema en `README.md`, y actualizar `STATUS.md`.
+6. **Informar** qué cambió, qué se verificó y qué quedó sin probar. Una excepción a estas reglas se explica.
+
+## `STATUS.md`
+
+- Contiene objetivo, avances, trabajo en curso, pendientes y bloqueos, verificaciones y próximo paso, con fecha.
+- Distingue **local**, **commiteado**, **subido a GitHub**, **integrado en `main`** y **probado con un partido real**. Dice qué pruebas pasaron, fallaron o no se corrieron.
+- Se **reemplaza** lo viejo, no se acumula. Las decisiones van en `decisiones.md` y acá solo se enlazan. Sin conversaciones, código ni logs.
+- Hasta 100 líneas. Si hay trabajo de otra persona anotado, se conserva.
+
+## Git
+
+- Este repo se reescribió dos veces con `git filter-repo` por archivos pesados. **Antes de `git add`, revisar `git status`**, y agregar por nombre.
+- Nunca se suben `venv/`, `models/`, `app/static/`, `.mp4`, `.parquet` ni `.pt`. Los videos y parquets de `data/` se regeneran con el pipeline.
+- Commits chicos, en español, que digan qué cambia y por qué. Subir a GitHub o integrar en `main`, solo con acuerdo.
 
 ---
 
@@ -73,39 +106,6 @@ Cancha de referencia: **105m × 68m**, origen (0,0) en esquina superior izquierd
 
 **No cambiar este formato sin revisar todos los consumidores** — `calibrate.py`,
 los tres módulos de `src/analysis/`, y los componentes del dashboard dependen de él.
-
----
-
-## Cómo correr
-
-```bash
-export ROBOFLOW_API_KEY="..."        # requerido por run_inference.py
-
-python3 scripts/download_video.py "<url>" --start 00:00:00 --duration 00:00:45
-python3 src/detection/run_inference.py data/videos/partido.mp4
-python3 src/analysis/team_assignment.py data/videos/partido.mp4 data/outputs/partido_coords.parquet
-python3 src/homography/calibrate.py data/videos/partido.mp4           # ventana interactiva
-python3 src/homography/calibrate.py data/videos/partido.mp4 --apply data/outputs/partido_coords.parquet
-python3 src/analysis/player_stats.py data/outputs/partido_coords_field.parquet
-python3 src/analysis/tactical_patterns.py data/outputs/partido_coords_field.parquet
-
-streamlit run app/main.py
-```
-
-`python` no existe en este entorno — usar siempre `python3`.
-
----
-
-## Verificación
-
-Para cambios en el dashboard, verificar con `streamlit.testing.v1.AppTest` que las
-pestañas siguen corriendo sin excepciones. **AppTest no ejecuta JavaScript**, así que
-todo lo que dependa del componente de video (`video_sync.py`) hay que verificarlo a ojo
-en el navegador.
-
-Para módulos de análisis: probar siempre contra los parquets reales en `data/outputs/`,
-no solo con datos sintéticos. Varios bugs importantes de este proyecto solo aparecieron
-al correr sobre datos de verdad.
 
 ---
 
@@ -147,46 +147,3 @@ reportan como señales para revisar en video, **nunca como diagnósticos**.
 **Los umbrales están calibrados contra datos reales**, con el número que los justifica
 documentado en el comentario de cada constante. No cambiarlos sin medir el efecto sobre
 los parquets de `data/outputs/`.
-
----
-
-## Convenciones al trabajar acá
-
-**Validar antes de afirmar.** Este proyecto tiene historia de conclusiones que parecían
-correctas y no lo eran (la dirección de ataque "invertida" que no lo estaba, el
-clustering contaminado por el color del pasto). Antes de reportar un hallazgo, verificarlo
-contra los datos o el video, no contra la lógica del código.
-
-**Preferir menos features sólidas que más features dudosas.** Ya se descartaron dos
-patrones tácticos (`no_repliega`, `cobertura_banda`) porque los clips disponibles no
-alcanzan para sostenerlos. Quedaron como esqueletos con `NotImplementedError` y la
-explicación adentro.
-
-**Documentar la calibración, no solo el número.** "El umbral es 50%" no es un argumento;
-"subí de 25% a 50% porque con 25% marcaba un tercio del plantel" sí lo es.
-
-**No tocar módulos ajenos sin avisar.** El proyecto es de tres personas con ramas
-separadas (Santi, Nico, Luci). `map_view.py` y `player_stats_view.py` son de Nico;
-`tagging.py` es de Luci.
-
----
-
-## Git — precauciones específicas
-
-Este repo tuvo que reescribirse con `git filter-repo` dos veces por archivos pesados
-commiteados sin querer. **Antes de cualquier `git add .`, revisar `git status`.**
-
-Nunca deben subirse: `venv/`, `models/roboflow_cache/`, `app/static/`, archivos `.mp4`,
-`.parquet` ni `.pt`. Ya están en `.gitignore`, pero conviene confirmarlo.
-
-Los videos y parquets de `data/` **no están en el repo** — se regeneran corriendo el
-pipeline.
-
----
-
-## Estado
-
-Sprint 3 (dashboard) en curso. Funciona de punta a punta sobre clips reales.
-Un club de la ciudad validó el sistema y se ofreció a aportar videos propios y a dejar
-filmar en su cancha — eso desbloquea material más largo, que es lo que varios módulos
-necesitan para dar resultados sólidos.
