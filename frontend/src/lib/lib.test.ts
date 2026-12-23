@@ -4,7 +4,7 @@ import { test } from "node:test";
 import type { Jugador, Posiciones } from "../api/cliente.ts";
 import { medirBloque, type Punto } from "./bloque.ts";
 import { filtrar, ordenar, totales } from "./jugadores.ts";
-import { cuadroEn, marcasEn, vetaDe } from "./posiciones.ts";
+import { cuadroEn, marcasEn, numerosQueEntran, vetaDe } from "./posiciones.ts";
 
 interface Caso { caso: string; posiciones: Punto[]; esperado: Record<string, number> | null }
 const casos: Caso[] = JSON.parse(readFileSync(new URL("../../../tests/bloque.json", import.meta.url), "utf8"));
@@ -22,6 +22,7 @@ for (const { caso, posiciones, esperado } of casos) {
 const p: Posiciones = {
   medidas: {}, duracion: 0.2, arqueros: [9], grupos: [{ clase: "player", equipo: "home" }], tiempos: [0, 0.2], desde: [0, 3, 5],
   track: [1, 2, 9, 1, 9], grupo: [0, 0, 0, 0, 0], x: [1000, 3000, 100, 2000, 100], y: [500, 500, 3400, 500, 3400],
+  en_video: { x: [100, 300, 10, 200, 10], pies: [50, 50, 90, 60, 90], alto: [20, 20, 30, 24, 30] },
 };
 
 test("el cuadro más cercano", () => {
@@ -30,6 +31,17 @@ test("el cuadro más cercano", () => {
 
 test("entre dos cuadros, cada jugador se mueve en línea recta", () => {
   assert.deepEqual(marcasEn(p, 0.1).map((m) => [m.track, Math.round(m.x)]), [[1, 15], [2, 30], [9, 1]]);
+  assert.deepEqual(marcasEn(p, 0.1)[0]!.enVideo, { x: 150, pies: 55, alto: 22 });   // y la marca del video, igual
+  assert.equal(marcasEn({ ...p, en_video: null }, 0.1)[0]!.enVideo, null);
+});
+
+test("sobre el video se escriben solo los números que no pisan a otro", () => {
+  const e = (track: number, x: number, y = 0) => ({ track, x, y, ancho: 20, alto: 10 });
+  const entran = (...a: Parameters<typeof numerosQueEntran>) => [...numerosQueEntran(...a)].sort();
+  assert.deepEqual(entran([e(1, 0), e(2, 100)], [], new Set()), [1, 2]);
+  assert.deepEqual(entran([e(1, 0), e(2, 10, 5)], [], new Set()), [2]);          // gana el que está más cerca de la cámara…
+  assert.deepEqual(entran([e(1, 0), e(2, 10, 5)], [], new Set([1])), [1]);       // …salvo que el otro ya estuviera: así no titilan
+  assert.deepEqual(entran([e(1, 0)], [e(1, 0), e(7, 5)], new Set()), []);        // ni sobre otro jugador; sobre el propio, sí
 });
 
 test("la veta no cuenta al arquero y deja vacío lo que no puede medir", () => {

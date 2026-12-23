@@ -163,6 +163,7 @@ def run(video_path: Path, frame_skip: int = 2, api_key: str = None) -> Path:
     out_coords_path = OUTPUTS / f"{stem}_coords.parquet"
 
     writer = EscritorVideo(out_video_path, fps, width, height)
+    limpio = EscritorVideo(OUTPUTS / f"{stem}_limpio.mp4", fps, width, height)   # el que usa la interfaz nueva
     print(f"       Video anotado: {writer.codec}\n")
 
     records = []
@@ -180,6 +181,7 @@ def run(video_path: Path, frame_skip: int = 2, api_key: str = None) -> Path:
 
             frame_idx += 1
             pbar.update(1)
+            limpio.escribir(frame)   # antes de dibujar_cajas, que pinta sobre el mismo frame
 
             if frame_idx % frame_skip != 0:
                 writer.escribir(dibujar_cajas(frame, ultimas_cajas))
@@ -240,6 +242,7 @@ def run(video_path: Path, frame_skip: int = 2, api_key: str = None) -> Path:
 
     cap.release()
     writer.cerrar()
+    limpio.cerrar()
 
     print("\n[4/4] Exportando coordenadas...")
     df = pd.DataFrame(records)

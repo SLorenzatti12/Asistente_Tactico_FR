@@ -3,6 +3,7 @@ import { rutaPartido, useDatos, type Equipo, type Evento, type Parada, type Posi
 import { Aviso, Cargando, Escudo, Opciones, Vacio } from "../componentes/basicos";
 import { JUEGO_DETENIDO } from "../componentes/Tagueo";
 import { useReloj } from "../componentes/useReloj";
+import { VideoPartido } from "../componentes/VideoPartido";
 import { EQUIPOS, mmss } from "../lib/formato";
 import { Transporte } from "./Mesa";
 
@@ -58,7 +59,7 @@ export function Clips({ partido, posiciones, tieneVideo }: { partido: string; po
   return (
     <main className="hoja clips">
       <div className="clips-visor" ref={caja}>
-        {tieneVideo ? <video ref={setVideo} src={`/api${base}/video`} playsInline preload="auto" aria-label="Video del partido" onClick={() => reloj.alternar()} />
+        {tieneVideo ? <VideoPartido base={base} posiciones={posiciones} reloj={reloj} video={setVideo} />
           : <Vacio>Este partido no tiene video: los clips se pueden ver en la lista, pero no reproducir.</Vacio>}
         {tieneVideo && <div className="mesa-transporte">
           <Transporte reloj={reloj} duracion={posiciones.duracion} />

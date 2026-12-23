@@ -1410,6 +1410,47 @@ Por eso se mide solo con **8 o más** (`MIN_VISTOS`), y el área no se informa. 
 - **En la red local va sin https.**
 - **Los respaldos quedan en el mismo disco** hasta que alguien los copie.
 
+## Marcas en el video y Mesa táctica en una pantalla (23/12/2026)
+
+**Pedido (Santi, después de usar la interfaz nueva en Safari):** que la Mesa táctica entre sin deslizar la página, sacar el fondo negro que aparecía abajo, y marcas que no tapen a los jugadores cuando se juntan.
+
+**Marcas:** las cajas rojas estaban grabadas en el archivo de video. Ahora el archivo va sin cajas y el navegador dibuja encima: un aro en los pies (redondo el local, rectangular el visitante, gris sin equipo) y el número.
+- **Un número se escribe solo si no pisa a otro número ni a otro jugador.** En un amontonamiento quedan los aros y algunos números; la cancha los muestra todos.
+- **Al venir desde Patrones o Jugadores,** ese jugador lleva su número en cian, siempre visible. Hace falta porque su número podría no entrar.
+- **El botón "Marcas"** las saca. Árbitros y pelota ya no se marcan.
+- Es la opción "h" descartada en octubre por el esfuerzo ("Partidos completos de 90 minutos"): con la interfaz en React resultó chica.
+
+**Por qué una copia limpia y no el video original.** El tiempo de las posiciones es cuadro / cuadros por segundo, y los iPhone graban a ritmo variable. Diferencia medida entre los dos relojes:
+
+| Video | Diferencia máxima |
+|---|---|
+| `sportivo_t2` | **2,9 s** (al final) |
+| `partido_clip` | 0,04 s |
+| `sportivo_crop3` | 0,03 s |
+| los otros tres | menos de 0,01 s |
+
+- `run_inference.py` escribe `*_limpio.mp4` junto al anotado, con los mismos cuadros y tiempos. Para los partidos ya procesados, `regenerar_video_anotado.py` sin el parquet: 125 y 177 s los dos tiempos de Sportivo – Crecer.
+- Pesa la mitad que el anotado: 56 y 64 MB contra 103 y 118. `publicar.py` sube ese.
+- Sin copia limpia se ve el anotado, como antes. Streamlit sigue usando el anotado.
+- `GET …/posiciones` suma `en_video`: dónde está cada fila en la imagen. Con `null`, no se dibuja nada.
+
+**El fondo negro:** los textos para lectores de pantalla (`.oculto`) son absolutos y se escapaban de la lista de eventos, que desliza. Con 99 eventos, la página medía 4.012 px y el contenido terminaba en 948. **Toda caja que desliza lleva `position: relative`.** Los tests no lo veían porque usaban pocos eventos.
+
+**Disposición:** en pantallas de más de 1100 px de ancho, los altos salen de una cuenta en `estilos.css` con la proporción del video y de la cancha.
+- La veta baja de 146 a 106 px, y la tabla del bloque se acuesta cuando tiene 560 px o más de ancho.
+- "Solo video" ocupa todo el ancho y "Solo cancha" no corta la veta.
+
+**Verificado con Sportivo – Crecer y con `partido_clip2` (16:9):**
+- los tres modos, a 1680 × 824, 1440 × 900, 1440 × 730 y 1280 × 720: la página mide lo mismo que la ventana;
+- los aros caen en los pies, también en el minuto 26:40 del 2.º tiempo;
+- 60 cuadros por segundo con el video andando (el peor, 21 ms);
+- axe, 0 problemas en las seis vistas y en el celular;
+- el test del fondo negro falla sin el arreglo.
+
+**Límites:**
+- En tablet y celular la página sigue deslizando: el contenido va en una columna.
+- El aro sigue al seguimiento: si una persona cambia de número o de equipo, la marca también se equivoca. Antes el equipo no se veía sobre el video, así que esos errores ahora se notan más.
+
 ## Error propio al separar las carpetas: el control de lado entre tiempos no corría (22/12/2026)
 
 - **Qué pasaba:** al mover `src/` a `backend/src/`, `lados.py` quedó buscando el otro tiempo en `backend/data/outputs`, que no existe. `control_entre_tiempos` devolvía "sin dato" y no avisaba: si las etiquetas de los equipos hubieran estado cruzadas entre tiempos, los patrones del 2.º se habrían calculado igual.

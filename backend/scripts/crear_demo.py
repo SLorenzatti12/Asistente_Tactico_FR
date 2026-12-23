@@ -24,7 +24,7 @@ from src import partidos  # noqa: E402
 from src.analysis import momentos  # noqa: E402
 from src.analysis.tactical_patterns import criterios_completos  # noqa: E402
 from src.db import eventos_repo, partido_repo, revision_patrones_repo, roster_repo, semaforo_repo, team_repo, usuarios_repo  # noqa: E402
-from src.detection.video_anotado import EscritorVideo, dibujar_cajas  # noqa: E402
+from src.detection.video_anotado import EscritorVideo  # noqa: E402
 from src.homography.medidas_cancha import MEDIDAS_REGLAMENTARIAS as MEDIDAS  # noqa: E402
 
 PARTIDO, EQUIPO, AUTOR = "Partido simulado", "Primera (simulada)", "demostracion"
@@ -99,6 +99,8 @@ def simular(tiempo: int) -> tuple[dict, pd.DataFrame]:
             "frame": cuadros, "time_sec": t.round(2), "track_id": -1 if clase == "ball" else np.where(t < corte, orden, orden + 40),
             "class_name": clase, "team": equipo, "field_x": x[cuadros], "field_y": y[cuadros]})[vistos])
     df = pd.concat(tablas).sort_values(["frame", "track_id"], ignore_index=True)
+    df["cx"], df["feet_y"] = _pixel(df["field_x"], df["field_y"]).T
+    df["y1"] = df["feet_y"] - 1.05 * ALTURA * _metro(df["field_x"], df["field_y"])
     df.attrs = {"medidas_cancha": dict(MEDIDAS), "equipos_info": {
         "ids_arquero": [int(i) for i in df.loc[df["class_name"] == "goalkeeper", "track_id"].unique()]}}
     return gente, df
@@ -108,11 +110,17 @@ def simular(tiempo: int) -> tuple[dict, pd.DataFrame]:
 W, H = 1600, 500
 _A_PIXELES = cv2.getPerspectiveTransform(np.float32([(0, 0), (LARGO, 0), (LARGO, ANCHO), (0, ANCHO)]),
                                          np.float32([(330, 118), (1270, 118), (1575, 470), (25, 470)]))
+ALTURA = 1.85   # m
 CAMISETA = {"home": (235, 238, 240), "away": (150, 70, 25), None: (40, 40, 40)}   # BGR
 
 
 def _pixel(x, y) -> np.ndarray:
     return cv2.perspectiveTransform(np.float32([np.column_stack([np.atleast_1d(x), np.atleast_1d(y)])]), _A_PIXELES)[0]
+
+
+def _metro(x, y) -> np.ndarray:
+    """Cuántos píxeles mide un metro en ese lugar."""
+    return _pixel(x + 0.5, y)[:, 0] - _pixel(x - 0.5, y)[:, 0]
 
 
 def _fondo() -> np.ndarray:
@@ -134,24 +142,20 @@ def _fondo() -> np.ndarray:
     return img
 
 
-def filmar(gente: dict, df: pd.DataFrame, ruta: Path) -> None:
+def filmar(gente: dict, ruta: Path) -> None:
     fondo = _fondo()
     pies = {quien: _pixel(x, y) for quien, (x, y) in gente.items()}
-    metro = {quien: _pixel(x + 0.5, y)[:, 0] - _pixel(x - 0.5, y)[:, 0] for quien, (x, y) in gente.items()}   # px
-    numeros = {(f, c, e if isinstance(e, str) else None): g for (f, c, e), g in
-               df.groupby(["frame", "class_name", "team"], dropna=False)[["track_id", "field_x"]]}
+    metro = {quien: _metro(x, y) for quien, (x, y) in gente.items()}
     video = EscritorVideo(ruta, FPS, W, H)
-    cajas: list = []
     for i in range(SEGUNDOS * FPS):
         img = fondo.copy()
-        nuevas = []
         for quien in sorted(gente, key=lambda q: pies[q][i][1]):   # de atrás para adelante
             clase, equipo, _ = quien
             (px, py), m = pies[quien][i], metro[quien][i]
             if clase == "ball":
                 cv2.circle(img, (int(px), int(py - 0.2 * m)), max(2, int(0.2 * m)), (255, 255, 255), -1, cv2.LINE_AA)
                 continue
-            alto, medio = 1.85 * m, 0.3 * m
+            alto, medio = ALTURA * m, 0.3 * m
             color = CAMISETA[equipo] if clase != "goalkeeper" else (60, 190, 120) if equipo == "home" else (60, 60, 200)
             paso = 0.25 * m * np.sin(i * 0.5 + px)
             cv2.ellipse(img, (int(px), int(py)), (int(0.5 * m), int(0.18 * m)), 0, 0, 360, (38, 78, 44), -1, cv2.LINE_AA)
@@ -159,14 +163,7 @@ def filmar(gente: dict, df: pd.DataFrame, ruta: Path) -> None:
                 cv2.line(img, (int(px), int(py - 0.45 * alto)), (int(px + pie), int(py)), (35, 35, 35), max(2, int(0.2 * m)), cv2.LINE_AA)
             cv2.rectangle(img, (int(px - medio), int(py - 0.85 * alto)), (int(px + medio), int(py - 0.42 * alto)), color, -1)
             cv2.circle(img, (int(px), int(py - 0.92 * alto)), max(2, int(0.17 * m)), (120, 150, 190), -1, cv2.LINE_AA)
-            if i % SALTO == 0:
-                g = numeros.get((i, clase, equipo))
-                fila = g.iloc[(g["field_x"] - gente[quien][0][i]).abs().argmin()] if g is not None else None
-                if fila is not None and abs(fila["field_x"] - gente[quien][0][i]) < 1e-6:
-                    nuevas.append((px - 0.55 * m, py - 1.05 * alto, px + 0.55 * m, py + 2, fila["track_id"], clase))
-        if i % SALTO == 0:
-            cajas = nuevas
-        video.escribir(dibujar_cajas(img, cajas))
+        video.escribir(img)
     video.cerrar()
 
 
@@ -213,7 +210,7 @@ def main() -> None:
         nombre = f"{partidos.PREFIJO_DEMO}t{tiempo}"
         gente, df = simular(tiempo)
         print(f"{nombre}: filmando…", flush=True)
-        filmar(gente, df, partidos.video_anotado(nombre))
+        filmar(gente, partidos.video_limpio(nombre))
         df.to_parquet(partidos.OUTPUTS / f"{nombre}_coords_field.parquet")
         datos[nombre] = (tiempo, gente, df)
     usuarios_repo.init_usuarios_table()

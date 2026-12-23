@@ -812,6 +812,18 @@ export interface components {
             /** Segundos */
             segundos: number;
         };
+        /**
+         * EnVideo
+         * @description Dónde está cada fila en la imagen, en píxeles del video.
+         */
+        EnVideo: {
+            /** X */
+            x: number[];
+            /** Pies */
+            pies: number[];
+            /** Alto */
+            alto: number[];
+        };
         /** EquipoClub */
         EquipoClub: {
             /** Id */
@@ -1183,6 +1195,8 @@ export interface components {
              * @description Centímetros; 0 es la banda lejana, que se dibuja arriba
              */
             y: number[];
+            /** @description None: el video ya trae las cajas grabadas, o el parquet no tiene píxeles */
+            en_video: components["schemas"]["EnVideo"] | null;
         };
         /** Registro */
         Registro: {

@@ -39,12 +39,13 @@ El detalle, archivo por archivo, está en `README.md` ("Estructura").
 video (.mp4)
    → backend/src/detection/run_inference.py  (RF-DETR Small + ByteTrack)
    → *_coords.parquet                         (player/goalkeeper/referee/ball + track_id)
+   → *_limpio.mp4 y *_tracked.mp4             (el video sin cajas, para la interfaz nueva, y con cajas, para Streamlit)
    → backend/src/homography/calibrate.py     (homografía manual, 4 puntos)
    → *_coords_field.parquet                   (coordenadas en metros reales)
    → backend/api/main.py → frontend/src/      (interfaz nueva)
    → frontend/app/main.py                     (dashboard Streamlit)
 ```
 
-Con un servidor (opcional, `docs/despliegue.md`), el pipeline corre igual en la laptop y `backend/scripts/publicar.py` sube el parquet y el video anotado. Allá corren la API y la interfaz, con su propia base.
+Con un servidor (opcional, `docs/despliegue.md`), el pipeline corre igual en la laptop y `backend/scripts/publicar.py` sube el parquet y el video. Allá corren la API y la interfaz, con su propia base.
 
 Formato de intercambio entre etapas: `.parquet` con columnas `frame`, `time_sec`, `track_id`, `class_name`, coordenadas. Se mantiene estable entre versiones del modelo de detección para no romper etapas downstream.

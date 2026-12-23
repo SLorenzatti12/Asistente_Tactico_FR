@@ -20,7 +20,7 @@ function useBorrador(clave: string) {
 const porciento = (x: number) => `${numero(100 * x)} %`;
 
 /** Un borrador armado con reglas fijas: cada dato sale de una medición o de algo que cargó una persona, y dice dónde verlo. */
-export function Informe({ partido, usuario, irA }: { partido: Partido; usuario: string; irA: (t: number, enTiempo: string) => void }) {
+export function Informe({ partido, usuario, irA }: { partido: Partido; usuario: string; irA: (t: number, tracks: number[], enTiempo: string) => void }) {
   const datos = useDatos<InformeTiempo[]>(`${rutaPartido(partido.tiempos[0]!.match_name)}/informe`);
   const [{ conclusiones, fuera }, cambiar] = useBorrador(`informe ${usuario} ${partido.nombre}`);
   if (datos.error) return <main className="hoja"><Aviso texto={datos.error} reintentar={datos.recargar} /></main>;
@@ -42,7 +42,7 @@ export function Informe({ partido, usuario, irA }: { partido: Partido; usuario: 
   );
   const donde = (t: InformeTiempo) => (t.tiempo ? `${TIEMPOS[t.tiempo]}, ` : "");
   const ver = (t: InformeTiempo, s: number) => (
-    <button key={s} type="button" aria-label={`Ver ${mmss(s)}${t.tiempo ? ` del ${TIEMPOS[t.tiempo]}` : ""} en el video`} onClick={() => irA(s, t.match_name)}>Ver {mmss(s)}</button>
+    <button key={s} type="button" aria-label={`Ver ${mmss(s)}${t.tiempo ? ` del ${TIEMPOS[t.tiempo]}` : ""} en el video`} onClick={() => irA(s, [], t.match_name)}>Ver {mmss(s)}</button>
   );
   const renglon = (t: InformeTiempo, clave: string, equipo: Equipo | null, segundos: number[], texto: ReactNode) => {
     const id = `${t.match_name} ${clave}`, cuando = `${donde(t)}${segundos.map(mmss).join(" y ")}`;

@@ -84,8 +84,8 @@ function Sistema({ usuario, onUsuario }: { usuario: Usuario; onUsuario: (u: Usua
 
   // Ver un momento lleva a la Mesa táctica de su tiempo, que ofrece volver a donde se estaba.
   const [salto, setSalto] = useState<SaltoDesde | null>(null);
-  const irDesde = (desde: Vista) => (t: number, enTiempo = nombre!) => {
-    setSalto({ id: performance.now(), t, partido: enTiempo, desde: { vista: desde, partido: nombre! } });
+  const irDesde = (desde: Vista) => (t: number, tracks: number[] = [], enTiempo = nombre!) => {
+    setSalto({ id: performance.now(), t, tracks, partido: enTiempo, desde: { vista: desde, partido: nombre! } });
     ir("mesa", enTiempo);
   };
   const elegir = (n: string) => { setSalto(null); ir(vista, n); };
@@ -135,7 +135,7 @@ function Sistema({ usuario, onUsuario }: { usuario: Usuario; onUsuario: (u: Usua
 
 /** Una vista visitada queda montada y escondida: al volver están sus filtros y el video donde se dejó. */
 function PartidoAbierto({ nombre, vista, posiciones, tieneVideo, usuario, salto, irDesde }: {
-  nombre: string; vista: Vista; posiciones: Posiciones; tieneVideo: boolean; usuario: Usuario; salto: SaltoDesde | null; irDesde: (desde: Vista) => (t: number) => void;
+  nombre: string; vista: Vista; posiciones: Posiciones; tieneVideo: boolean; usuario: Usuario; salto: SaltoDesde | null; irDesde: (desde: Vista) => (t: number, tracks: number[]) => void;
 }) {
   const [visitadas, setVisitadas] = useState<VistaDelTiempo[]>([]);
   if (vista !== "informe" && !visitadas.includes(vista)) setVisitadas([...visitadas, vista]);

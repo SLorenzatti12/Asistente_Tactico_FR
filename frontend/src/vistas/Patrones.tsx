@@ -21,7 +21,7 @@ const PERILLAS: Perilla[] = [
   { c: "ventana_pelota_parada_seg", nombre: "Segundos que no cuentan después de una pelota parada", ayuda: "Usa los tags «Pelota parada», desde 5 segundos antes de tocar el botón. En 0, cuenta todo.", min: 0, max: 60, paso: 5, unidad: "s" },
 ];
 
-export function Patrones({ partido, duracion, puedeRevisar, irA }: { partido: string; duracion: number; puedeRevisar: boolean; irA: (t: number) => void }) {
+export function Patrones({ partido, duracion, puedeRevisar, irA }: { partido: string; duracion: number; puedeRevisar: boolean; irA: (t: number, tracks: number[]) => void }) {
   const base = `${rutaPartido(partido)}/momentos`;
   const datos = useDatos<Momentos>(base), opiniones = useDatos<Opiniones>("/opiniones");
   const [equipo, setEquipo] = useState<Equipo | "todos">("todos"), [sinDetenido, setSinDetenido] = useState(false);
@@ -76,7 +76,7 @@ const Encabezado = () => (
   </header>
 );
 
-interface Comun { duracion: number; puedeRevisar: boolean; irA: (t: number) => void; base: string; onGuardado: () => Promise<unknown>; fuente: string; criterios?: Criterios }
+interface Comun { duracion: number; puedeRevisar: boolean; irA: (t: number, tracks: number[]) => void; base: string; onGuardado: () => Promise<unknown>; fuente: string; criterios?: Criterios }
 
 function FichaMomento({ m, duracion, puedeRevisar, irA, base, onGuardado, fuente, criterios }: { m: Momento } & Comun) {
   const [veredicto, setVeredicto] = useState(m.revision?.veredicto ?? null), [comentario, setComentario] = useState(m.revision?.comentario ?? "");
@@ -117,7 +117,7 @@ function FichaMomento({ m, duracion, puedeRevisar, irA, base, onGuardado, fuente
         <ul>
           {m.tramos.map((t, i) => (
             <li key={t.inicio}>
-              <button type="button" onClick={() => irA(t.inicio)} aria-label={`Ver ${mmss(t.inicio)} en la Mesa táctica`}>Ver <span className="num">{mmss(t.inicio)}</span></button>
+              <button type="button" onClick={() => irA(t.inicio, [m.numero, ...m.mismo_jugador])} aria-label={`Ver ${mmss(t.inicio)} en la Mesa táctica`}>Ver <span className="num">{mmss(t.inicio)}</span></button>
               <small className="num">{Math.max(1, Math.round(t.fin - t.inicio))} s</small>
               {m.tramos.length > 1 && (puedeRevisar
                 ? <Calificar nombre={`Opinión sobre el tramo de ${mmss(t.inicio)}`} opciones={CORTOS} valor={tramos[i] ?? null} onCambio={(v) => {

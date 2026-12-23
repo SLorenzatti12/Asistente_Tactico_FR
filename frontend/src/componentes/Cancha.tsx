@@ -12,12 +12,14 @@ const FRANJAS = 10;
 export type Medidas = Record<
   "largo" | "ancho" | "area_grande_largo" | "area_grande_ancho" | "area_chica_largo" | "area_chica_ancho" | "radio_circulo" | "distancia_penal", number>;
 
-type Colores = Record<"home" | "away" | "otro" | "pasto" | "pasto2" | "tiza" | "fondo", string>;
+type Colores = Record<"home" | "away" | "otro" | "pasto" | "pasto2" | "tiza" | "fondo" | "acento", string>;
 
 export function coloresDe(el: Element): Colores {
   const e = getComputedStyle(el), c = (n: string) => e.getPropertyValue(n).trim();
-  return { home: c("--local"), away: c("--visitante"), otro: c("--apagado"), pasto: c("--pasto"), pasto2: c("--pasto-2"), tiza: c("--tiza"), fondo: c("--pizarra-0") };
+  return { home: c("--local"), away: c("--visitante"), otro: c("--apagado"), pasto: c("--pasto"), pasto2: c("--pasto-2"), tiza: c("--tiza"), fondo: c("--pizarra-0"), acento: c("--acento") };
 }
+
+export const proporcionCancha = (m: Medidas) => (m.largo + 2 * MARGEN) / (m.ancho + 2 * MARGEN);
 
 /** Césped y marcas, en metros (el contexto ya viene escalado). */
 export function dibujarCancha(g: CanvasRenderingContext2D, m: Medidas, c: Colores): void {
@@ -121,23 +123,24 @@ const FILAS = [
   ["Amplitud", "de banda a banda", "amplitud", 1, "m"],
   ["Profundidad", "de arco a arco; es el espesor de la veta", "profundidad", 1, "m"],
   ["Área ocupada", "la zona pintada en la cancha", "area", 0, "m²"],
-  ["Compacidad", "distancia media al centro del equipo; menos es más junto", "dispersion", 1, "m"],
+  ["Compacidad", "distancia al centro; menos es más junto", "dispersion", 1, "m"],
 ] as const;
 
+/** Los `role` están porque a lo ancho se acuesta con una grilla (estilos.css), y ahí deja de anunciarse como tabla. */
 export function TablaBloque({ bloques }: { bloques: Record<Equipo, ReturnType<typeof medirBloque>> }) {
   const celda = (e: Equipo, k: (typeof FILAS)[number][2], d: 0 | 1, u: string) => {
     const b = bloques[e];
-    return <td className="num">{b ? <>{numero(b[k], d)} <small>{u}</small></> : "–"}</td>;
+    return <td role="cell" className="num">{b ? <>{numero(b[k], d)} <small>{u}</small></> : "–"}</td>;
   };
   return (
-    <table className="bloque">
+    <table role="table" className="bloque">
       <caption>El bloque en este momento</caption>
-      <thead><tr><th scope="col"><span className="oculto">Medida</span></th><th scope="col" className="de-local">Local</th><th scope="col" className="de-visitante">Visitante</th></tr></thead>
-      <tbody>
+      <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col"><span className="oculto">Medida</span></th><th role="columnheader" scope="col" className="de-local">Local</th><th role="columnheader" scope="col" className="de-visitante">Visitante</th></tr></thead>
+      <tbody role="rowgroup">
         {FILAS.map(([titulo, ayuda, k, d, u]) => (
-          <tr key={k}><th scope="row">{titulo}<small>{ayuda}</small></th>{celda("home", k, d, u)}{celda("away", k, d, u)}</tr>
+          <tr role="row" key={k}><th role="rowheader" scope="row">{titulo}<small>{ayuda}</small></th>{celda("home", k, d, u)}{celda("away", k, d, u)}</tr>
         ))}
-        <tr><th scope="row">Jugadores medidos</th><td className="num">{bloques.home?.n ?? "–"}</td><td className="num">{bloques.away?.n ?? "–"}</td></tr>
+        <tr role="row"><th role="rowheader" scope="row">Jugadores<small>medidos en este momento</small></th><td role="cell" className="num">{bloques.home?.n ?? "–"}</td><td role="cell" className="num">{bloques.away?.n ?? "–"}</td></tr>
       </tbody>
     </table>
   );

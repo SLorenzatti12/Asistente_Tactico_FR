@@ -1,7 +1,8 @@
 import type { Equipo, Posiciones } from "../api/cliente";
 import { profundidad, type Punto } from "./bloque.ts";
 
-export interface Marca { track: number; clase: string; equipo: Equipo | null; x: number; y: number }
+export interface EnVideo { x: number; pies: number; alto: number }   // píxeles del video
+export interface Marca { track: number; clase: string; equipo: Equipo | null; x: number; y: number; enVideo: EnVideo | null }
 
 /** Índice del cuadro más cercano a `t` (`tiempos` viene ordenado). */
 export function cuadroEn(tiempos: number[], t: number): number {
@@ -14,10 +15,11 @@ export function cuadroEn(tiempos: number[], t: number): number {
 }
 
 export function marcasDe(p: Posiciones, cuadro: number): Marca[] {
-  const marcas: Marca[] = [];
+  const marcas: Marca[] = [], v = p.en_video;
   for (let i = p.desde[cuadro] ?? 0; i < (p.desde[cuadro + 1] ?? 0); i++) {
     const g = p.grupos[p.grupo[i]!]!;
-    marcas.push({ track: p.track[i]!, clase: g.clase, equipo: g.equipo, x: p.x[i]! / 100, y: p.y[i]! / 100 });
+    marcas.push({ track: p.track[i]!, clase: g.clase, equipo: g.equipo, x: p.x[i]! / 100, y: p.y[i]! / 100,
+      enVideo: v && { x: v.x[i]!, pies: v.pies[i]!, alto: v.alto[i]! } });
   }
   return marcas;
 }
@@ -32,11 +34,26 @@ export function marcasEn(p: Posiciones, t: number): Marca[] {
   const t0 = p.tiempos[i]!, t1 = p.tiempos[i + 1];
   if (t1 === undefined || t <= t0 || t1 - t0 > HUECO_MAX) return marcasDe(p, cuadroEn(p.tiempos, t));
   const k = (t - t0) / (t1 - t0);
+  const entre = (a: number, b: number) => a + (b - a) * k;
   const luego = new Map(marcasDe(p, i + 1).map((m) => [m.track, m]));
   return marcasDe(p, i).map((m) => {
     const n = luego.get(m.track);
-    return n && m.track >= 0 ? { ...m, x: m.x + (n.x - m.x) * k, y: m.y + (n.y - m.y) * k } : m;
+    if (!n || m.track < 0) return m;
+    const a = m.enVideo, b = n.enVideo;
+    return { ...m, x: entre(m.x, n.x), y: entre(m.y, n.y), enVideo: a && b && { x: entre(a.x, b.x), pies: entre(a.pies, b.pies), alto: entre(a.alto, b.alto) } };
   });
+}
+
+export interface Etiqueta { track: number; x: number; y: number; ancho: number; alto: number }   // x, y: el centro
+
+/** Qué números se escriben sobre el video: los que no pisan a otro número ni a otro jugador.
+    Los que ya estaban escritos (`antes`) van primero, para que no aparezcan y desaparezcan a cada cuadro. */
+export function numerosQueEntran(etiquetas: Etiqueta[], cuerpos: Etiqueta[], antes: ReadonlySet<number>): Set<number> {
+  const pisa = (a: Etiqueta, b: Etiqueta) => a.track !== b.track && Math.abs(a.x - b.x) * 2 < a.ancho + b.ancho && Math.abs(a.y - b.y) * 2 < a.alto + b.alto;
+  const puestas: Etiqueta[] = [];
+  for (const e of [...etiquetas].sort((a, b) => Number(antes.has(b.track)) - Number(antes.has(a.track)) || b.y - a.y))
+    if (!puestas.some((o) => pisa(e, o)) && !cuerpos.some((o) => pisa(e, o))) puestas.push(e);
+  return new Set(puestas.map((e) => e.track));
 }
 
 /** Los jugadores de campo de un equipo: sin árbitros ni arqueros, que estiran el bloque hasta el arco. */

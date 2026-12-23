@@ -99,6 +99,8 @@ python3 backend/scripts/ver_procedencia.py data/outputs/<clip>_coords_field_patr
 
 # Rehacer el video anotado (H.264, cajas en todos los frames) desde el parquet, sin el detector
 python backend/scripts/regenerar_video_anotado.py data/videos/<clip>.mp4 data/outputs/<clip>_coords.parquet
+# Sin el parquet, la copia sin cajas (*_limpio.mp4), que es la que muestra la interfaz nueva
+python backend/scripts/regenerar_video_anotado.py data/videos/<clip>.mp4
 
 # Partido de dos tiempos: un video por tiempo, cada uno procesado por separado
 # (su parquet, calibración, dirección de ataque y equipos). Si llegó un solo
@@ -123,7 +125,7 @@ Motivos, diseño y límites en `decisiones.md` ("API del backend…" e "Interfaz
 - `backend/api/`: `main.py` (partidos, posiciones, video, tags, paradas, botones; sirve `frontend/dist`), `sesion.py` (cookie, `con_permiso`, `NombrePartido`), `analisis.py` (jugadores, momentos y sus calificaciones, informe), `club.py` (equipos, plantel, semáforo, usuarios, registro). Sin SQL ni cálculo: llaman a `backend/src/`.
 - Lógica compartida con Streamlit: `backend/src/partidos.py`, `analysis/jugadores.py`, `analysis/momentos.py`, `analysis/bloque.py` (geometría del bloque), `db/plantel.py`.
 - `analysis/informe.py`: lo que se informa de un tiempo y con qué mínimo de jugadores a la vista. Los textos los arma `vistas/Informe.tsx`, con reglas fijas y sin IA. El informe es del partido entero: no va dentro de `PartidoAbierto`.
-- `frontend/src/`: `App.tsx` (sesión, encabezado, partido abierto, saltos entre vistas), `vistas/` (una por pantalla), `componentes/` (`Cancha` en un lienzo, `Veta` = barra de tiempo, `Tagueo`, `basicos`), `lib/` (cálculo sin React, con tests; `reloj.ts` lleva el tiempo del video), `api/cliente.ts` (único lugar que llama a la API), `estilos.css` (colores solo en `:root`; el cian es de la interfaz, nunca de un equipo).
+- `frontend/src/`: `App.tsx` (sesión, encabezado, partido abierto, saltos entre vistas), `vistas/` (una por pantalla), `componentes/` (`Cancha` en un lienzo, `VideoPartido` = el video con las marcas dibujadas encima, `Veta` = barra de tiempo, `Tagueo`, `basicos`), `lib/` (cálculo sin React, con tests; `reloj.ts` lleva el tiempo del video), `api/cliente.ts` (único lugar que llama a la API), `estilos.css` (colores solo en `:root`; el cian es de la interfaz, nunca de un equipo).
 - **Despliegue** (`docs/despliegue.md`; motivos en `decisiones.md`, "Despliegue en un servidor"): `Dockerfile`, `compose.yaml`, `Caddyfile`, `backend/requirements-servidor.txt` (solo lo de la API). `backend/scripts/publicar.py` sube un partido por ssh; `backend/scripts/crear_demo.py` arma el partido simulado. `VETA_DEMO=1` habilita la entrada sin contraseña, y se cierra sola si hay partidos sin el prefijo `demo_`. `sh tests/despliegue.sh` prueba todo junto.
 - La CSP prohíbe `eval` y recursos externos; en Playwright, `wait_for_function` no anda (usar `_hasta` de `tests/test_interfaz.py`).
 
@@ -145,7 +147,7 @@ Motivos, diseño y límites en `decisiones.md` ("API del backend…" e "Interfaz
 
 Etapas independientes que se corren por CLI, no importadas por el dashboard en tiempo real (ver comandos arriba):
 
-- `backend/src/detection/run_inference.py` — modelo propio en Roboflow (RF-DETR Small, `player`/`goalkeeper`/`referee`/`ball`) vía paquete `inference`, tracking con `supervision.ByteTrack()`. Exporta video anotado + `*_coords.parquet`.
+- `backend/src/detection/run_inference.py` — modelo propio en Roboflow (RF-DETR Small, `player`/`goalkeeper`/`referee`/`ball`) vía paquete `inference`, tracking con `supervision.ByteTrack()`. Exporta video anotado, video limpio (`*_limpio.mp4`, sin cajas) y `*_coords.parquet`.
 - `backend/src/homography/calibrate.py` — calibración manual de 4 puntos por cámara; transforma píxeles a metros reales (origen (0,0) en la esquina superior izquierda: `field_x` 0–largo arco a arco, `field_y` 0–ancho lateral a lateral). Las medidas de la cancha salen del estadio (`--estadio`, default 105×68 reglamentaria), se copian al JSON de la calibración y viajan en el parquet como `df.attrs["medidas_cancha"]` — leerlas con `medidas_de_df()` de `backend/src/homography/medidas_cancha.py`. Exporta `*_coords_field.parquet`, el formato que consume todo lo demás.
 - `backend/src/analysis/team_assignment.py` — infiere equipo (`home`/`away`) por color de camiseta (KMeans sobre el torso), con muestras por track y el pasto estimado del propio video; los tracks de arquero (`tracks_arquero()`: mayormente `goalkeeper`, o más de 20% de filas así y en el lugar donde juega el track) van por geometría.
 - `backend/src/analysis/tactical_patterns.py` — fases de bloque (avanza/repliega) y líneas por jugador. Los umbrales que deciden qué cuenta como patrón están en `CRITERIOS_POR_DEFECTO` y se pueden pasar como parámetro (`detectar_patrones(criterios=…)`), para "Probar otros criterios" en la vista Patrones; cambiar los valores por defecto requiere mostrar antes el efecto. No se reportan momentos de tracks con más de 10% de filas `goalkeeper` (`PROPORCION_MAX_ARQUERO_EN_MOMENTO`). Sin detección de posesión confiable (recall bajo de la clase `ball`) — no confundir "fase" con ataque/defensa por posesión.

@@ -16,7 +16,12 @@ Uso:
     python3 backend/scripts/regenerar_video_anotado.py data/videos/sportivo_crop3.mp4 \\
         data/outputs/sportivo_crop3_coords.parquet
 
-El video anterior, si existe, se respalda como *_tracked_anterior.mp4.
+Sin el parquet genera la copia sin cajas (*_limpio.mp4), sobre la que la
+interfaz nueva dibuja las marcas. No sirve el video original: los de iPhone
+graban a ritmo variable, y sus tiempos se corren de los del parquet
+(2,9 s al final de sportivo_t2).
+
+El video anterior, si existe, se respalda como *_anterior.mp4.
 """
 
 import argparse
@@ -42,13 +47,15 @@ def inferir_skip(frames: np.ndarray) -> int:
     return int(pd.Series(saltos).mode().iat[0]) if len(saltos) else 1
 
 
-def regenerar(video: Path, coords: Path, salida: Path) -> Path:
-    df = pd.read_parquet(coords)
-    skip = inferir_skip(df["frame"].to_numpy())
-    cajas_por_frame = {
-        int(f): list(zip(g.x1, g.y1, g.x2, g.y2, g.track_id, g.class_name))
-        for f, g in df.groupby("frame")
-    }
+def regenerar(video: Path, coords: Path | None, salida: Path) -> Path:
+    skip, cajas_por_frame = 1, {}
+    if coords:
+        df = pd.read_parquet(coords)
+        skip = inferir_skip(df["frame"].to_numpy())
+        cajas_por_frame = {
+            int(f): list(zip(g.x1, g.y1, g.x2, g.y2, g.track_id, g.class_name))
+            for f, g in df.groupby("frame")
+        }
 
     cap = cv2.VideoCapture(str(video))
     if not cap.isOpened():
@@ -63,7 +70,7 @@ def regenerar(video: Path, coords: Path, salida: Path) -> Path:
         print(f"Video anterior respaldado como {respaldo.name}")
 
     escritor = EscritorVideo(salida, fps, ancho, alto)
-    print(f"{video.name}: {ancho}x{alto} @ {fps:.2f} fps · procesado con --skip {skip} · {escritor.codec}")
+    print(f"{video.name}: {ancho}x{alto} @ {fps:.2f} fps · {f'procesado con --skip {skip}' if coords else 'sin cajas'} · {escritor.codec}")
     ultimas = []
     idx = 0
     t0 = time.time()
@@ -87,8 +94,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Regenera el video anotado desde el parquet, sin el detector",
                                  formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
     ap.add_argument("video", help="Video original (el mismo que se procesó con run_inference.py)")
-    ap.add_argument("coords", help="*_coords.parquet de ese video")
-    ap.add_argument("--salida", default=None, help="Default: data/outputs/<video>_tracked.mp4")
+    ap.add_argument("coords", nargs="?", type=Path, help="*_coords.parquet de ese video. Sin esto, la copia sin cajas")
+    ap.add_argument("--salida", default=None, help="Default: data/outputs/<video>_tracked.mp4 (o _limpio.mp4)")
     a = ap.parse_args()
     video = Path(a.video)
-    regenerar(video, Path(a.coords), Path(a.salida) if a.salida else OUTPUTS / f"{video.stem}_tracked.mp4")
+    regenerar(video, a.coords, Path(a.salida) if a.salida else OUTPUTS / f"{video.stem}_{'tracked' if a.coords else 'limpio'}.mp4")

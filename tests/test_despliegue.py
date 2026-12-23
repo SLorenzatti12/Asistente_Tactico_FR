@@ -48,11 +48,12 @@ def test_publicar(publicar):
     for i in (1, 2):
         (publicar.laptop / f"p_t{i}_coords_field.parquet").write_bytes(b"posiciones %d" % i)
         partido_repo.set_tiempo(f"p_t{i}", "Uno vs 'Otro' $1", i)
-    (publicar.laptop / "p_t1_tracked.mp4").write_bytes(b"video")
+    (publicar.laptop / "p_t1_tracked.mp4").write_bytes(b"con cajas")
+    (publicar.laptop / "p_t1_limpio.mp4").write_bytes(b"video")
     assert publicar("Uno vs 'Otro' $1") is None
     llegaron = publicar.servidor / "data" / "outputs"
     assert {f.name: f.read_bytes() for f in llegaron.iterdir()} == {
-        "p_t1_coords_field.parquet": b"posiciones 1", "p_t2_coords_field.parquet": b"posiciones 2", "p_t1_tracked.mp4": b"video"}
+        "p_t1_coords_field.parquet": b"posiciones 1", "p_t2_coords_field.parquet": b"posiciones 2", "p_t1_limpio.mp4": b"video"}
     alta = sqlite3.connect(publicar.servidor / "data" / "db" / "analizador.sqlite").execute(
         "SELECT match_name, partido, tiempo FROM partido_tiempos ORDER BY tiempo").fetchall()
     assert alta == [("p_t1", "Uno vs 'Otro' $1", 1), ("p_t2", "Uno vs 'Otro' $1", 2)]
@@ -78,3 +79,4 @@ def test_el_partido_simulado_tiene_momentos_para_mostrar(tiempo):
     encontrados, _, avisos = momentos.calcular(df, criterios_completos(), paradas=tuple(demo.PARADAS[tiempo]))
     assert len(encontrados) >= 1 and not avisos
     assert df["field_x"].between(0, 105).all() and df["field_y"].between(0, 68).all()
+    assert df["cx"].between(0, demo.W).all() and df["feet_y"].between(0, demo.H).all() and (df["y1"] < df["feet_y"]).all()

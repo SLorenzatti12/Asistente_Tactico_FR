@@ -10,7 +10,7 @@ const ZONAS = { arquero: "Arquero", defensa: "Defensa", mediocampo: "Mediocampo"
 const COLUMNAS: [Columna, string][] = [["id", "Número"], ["zona", "Zona"], ["tiempo", "En cancha"], ["distancia", "Metros"], ["vel_prom", "km/h prom."], ["vel_max", "km/h máx."]];
 const POR_DEFECTO = { min_cuadros: 10, vel_max: 12, suavizado: 5 };
 
-export function Jugadores({ partido, posiciones, irA }: { partido: string; posiciones: Posiciones; irA: (t: number) => void }) {
+export function Jugadores({ partido, posiciones, irA }: { partido: string; posiciones: Posiciones; irA: (t: number, tracks: number[]) => void }) {
   const [agrupar, setAgrupar] = useState(true), [ajustes, setAjustes] = useState(POR_DEFECTO);
   const [duracion, setDuracion] = useState<number>(30), [equipo, setEquipo] = useState<Equipo | "todos">("todos");
   const [zona, setZona] = useState<Jugador["zona"] | "todas">("todas"), [buscar, setBuscar] = useState("");
@@ -82,7 +82,7 @@ export function Jugadores({ partido, posiciones, irA }: { partido: string; posic
             <h2><Escudo equipo={j.equipo} />Número {j.id}</h2>
             <p>{j.equipo ? EQUIPOS[j.equipo] : "Sin equipo"}, {ZONAS[j.zona].toLowerCase()}. Estuvo {mmss(j.tiempo)} en cancha desde {mmss(j.inicio)}, recorrió {numero(j.distancia)} m y se movió en {numero(j.rango_x)} × {numero(j.rango_y)} m.</p>
             {j.numeros.length > 1 && <p className="nota">Posiblemente la misma persona, sin confirmar: {j.numeros.join(", ")}.</p>}
-            <button type="button" className="principal" onClick={() => irA(j.ver)}>Ver en la Mesa táctica <span className="num">{mmss(j.ver)}</span></button>
+            <button type="button" className="principal" onClick={() => irA(j.ver, j.numeros)}>Ver en la Mesa táctica <span className="num">{mmss(j.ver)}</span></button>
           </section>}
         </div>
       )}

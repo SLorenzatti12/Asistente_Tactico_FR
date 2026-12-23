@@ -2968,6 +2968,39 @@
     ],
     "title": "Detenido"
    },
+   "EnVideo": {
+    "properties": {
+     "x": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "X"
+     },
+     "pies": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Pies"
+     },
+     "alto": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Alto"
+     }
+    },
+    "type": "object",
+    "required": [
+     "x",
+     "pies",
+     "alto"
+    ],
+    "title": "EnVideo",
+    "description": "Dónde está cada fila en la imagen, en píxeles del video."
+   },
    "EquipoClub": {
     "properties": {
      "id": {
@@ -4061,6 +4094,17 @@
       "type": "array",
       "title": "Y",
       "description": "Centímetros; 0 es la banda lejana, que se dibuja arriba"
+     },
+     "en_video": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EnVideo"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "None: el video ya trae las cajas grabadas, o el parquet no tiene píxeles"
      }
     },
     "type": "object",
@@ -4074,7 +4118,8 @@
      "track",
      "grupo",
      "x",
-     "y"
+     "y",
+     "en_video"
     ],
     "title": "Posiciones",
     "description": "Por columnas, para que un partido entero entre en un solo pedido. El\ncuadro `i` está en el segundo `tiempos[i]`, y sus filas van de `desde[i]` a\n`desde[i + 1]` en `track`, `grupo`, `x` e `y`."

@@ -37,6 +37,7 @@ h2, caption { font-size: 1.15rem; }
 h2 .num, h2 small { font: 400 0.9rem "DM Sans Variable", sans-serif; color: var(--apagado); margin-left: 6px; }
 small { font-size: 0.84rem; color: var(--apagado); }
 .num { font-variant-numeric: tabular-nums; }
+/* Absoluto: la caja que desliza y lo contiene tiene que ser `position: relative`, o estira la página entera. */
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 
@@ -62,7 +63,7 @@ label { display: grid; gap: 4px; }
 kbd { font: 500 0.8rem var(--titulos); min-width: 1.7em; padding: 1px 5px; text-align: center; border-radius: 4px; background: var(--pizarra-0); color: var(--apagado); display: inline-block; }
 .opciones { display: inline-flex; gap: 2px; padding: 3px; border-radius: 9px; background: var(--pizarra-2); }
 .opciones button { min-height: 30px; padding: 3px 11px; border-radius: 6px; background: none; color: var(--apagado); white-space: nowrap; }
-.opciones button:hover:not(:disabled) { background: none; color: var(--tiza); }
+.opciones button:not([aria-pressed="true"]):hover:not(:disabled) { background: none; color: var(--tiza); }
 .opciones button[aria-pressed="true"] { background: var(--pizarra-4); color: var(--tiza); }
 .opciones button:focus-visible { outline-offset: -2px; }
 .aviso { padding: 12px 14px; border-radius: 8px; border-left: 3px solid var(--rojo); background: var(--pizarra-2); display: grid; gap: 8px; justify-items: start; }
@@ -122,12 +123,18 @@ dialog::backdrop { background: rgb(0 0 0 / 0.7); }
   background: var(--pizarra-1); border-radius: 12px; padding: 18px 20px;
 }
 
+/* ── El video con las marcas ───────────────────────── */
+.video { position: relative; }
+.video video { display: block; width: 100%; max-height: 56vh; border-radius: 12px; background: var(--pizarra-1); cursor: pointer; object-fit: contain; }
+.video canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.video button { position: absolute; top: 10px; right: 10px; min-height: 30px; padding: 3px 11px; font-size: 0.9rem; background: rgb(20 23 26 / 0.86); }
+.video button[aria-pressed="false"] { color: var(--apagado); text-decoration: line-through; }
+
 /* ── Mesa táctica ──────────────────────────────────── */
 .mesa { display: grid; grid-template-columns: minmax(0, 1fr) var(--panel); gap: 10px; padding: 10px; }
 .mesa-visor { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.mesa video, .clips video { display: block; width: 100%; max-height: 56vh; border-radius: 12px; background: #000; cursor: pointer; object-fit: contain; }
 .mesa-transporte { display: flex; align-items: center; gap: 6px 14px; padding: 12px 16px; flex-wrap: wrap; background: var(--pizarra-1); border-radius: 12px; }
-.mesa-transporte:has(+ .veta) { padding-bottom: 6px; border-radius: 12px 12px 0 0; }
+.mesa-transporte:has(+ .veta) { padding: 8px 16px 4px; border-radius: 12px 12px 0 0; }
 .mesa-transporte + .veta { margin-top: -10px; border-radius: 0 0 12px 12px; }
 .transporte { display: flex; align-items: center; gap: 8px; }
 .reproducir { width: 42px; padding: 0; display: grid; place-items: center; align-self: center; }
@@ -138,33 +145,54 @@ dialog::backdrop { background: rgb(0 0 0 / 0.7); }
 .mensaje.error { color: var(--rojo); }
 .mesa-cancha { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(250px, 1fr); gap: 10px; }
 .cancha { display: block; width: 100%; border-radius: 12px; }
+.mesa-bloque { container-type: inline-size; min-width: 0; display: grid; }
 .mesa-lado { padding: 16px; display: flex; flex-direction: column; gap: 18px; height: calc(100dvh - var(--alto-enc) - 20px); position: sticky; top: 10px; }
 
-/* Todo en una pantalla: la cancha toma el alto que dejan el encabezado, el video (1920 × 460) y la veta. */
-.panoramico.ver-todo .mesa-cancha { grid-template-columns: minmax(420px, calc((100dvh - 302px - (100vw - var(--panel) - 30px) * 0.24) * 1.36)) minmax(250px, 1fr); }
+/* En la computadora entra todo sin deslizar la página: el video y la cancha toman el alto que dejan los demás.
+   --video y --cancha son sus proporciones (las pone Mesa.tsx); --barra, el alto del reproductor con la veta. */
+@media (min-width: 1101px) {
+  .mesa { --visor: calc(100vw - var(--panel) - 30px); --alto: calc(100dvh - var(--alto-enc) - 20px); --barra: 154px; --tabla: 206px; }
+  .mesa .video video { max-height: none; }
 
-/* Video común (16:9): cancha al lado, los dos del mismo alto (1,78 y 1,36 de proporción), y las métricas al final. */
-.mesa.comun.ver-todo .mesa-visor { grid-template-columns: minmax(0, 1.31fr) minmax(0, 1fr); }
-.mesa.comun.ver-todo .mesa-visor > * { grid-column: 1 / -1; }
-.mesa.comun.ver-todo .mesa-visor > video { grid-column: 1; grid-row: 1; }
-.mesa.comun.ver-todo .mesa-cancha { display: contents; }
-.mesa.comun.ver-todo .cancha { grid-column: 2; grid-row: 1; }
-.mesa.comun.ver-todo .bloque { grid-column: 1 / -1; width: auto; }
+  .panoramico.ver-todo .mesa-cancha {
+    --h: calc(var(--alto) - var(--visor) / var(--video) - var(--barra) - 20px);
+    grid-template-columns: clamp(220px, calc(var(--h) * var(--cancha)), calc(var(--visor) - 260px)) minmax(0, 1fr);
+  }
+  /* Video común (16:9): la cancha va al lado, los dos del mismo alto, y las métricas debajo de la veta. */
+  .comun.ver-todo .mesa-visor {
+    --h: min(calc((var(--visor) - 10px) / (var(--video) + var(--cancha))), calc(var(--alto) - var(--barra) - var(--tabla) - 20px));
+    grid-template-columns: minmax(0, 1fr) calc(var(--h) * var(--cancha));
+  }
+  .comun.ver-todo .mesa-visor > * { grid-column: 1 / -1; }
+  .comun.ver-todo .mesa-visor > .video { grid-column: 1; grid-row: 1; }
+  .comun.ver-todo .video video { height: var(--h); }
+  .comun.ver-todo .mesa-cancha { display: contents; }
+  .comun.ver-todo .cancha { grid-column: 2; grid-row: 1; }
+  .comun.ver-todo .mesa-bloque { grid-column: 1 / -1; }
+
+  .ver-video { --h: min(calc(var(--visor) / var(--video)), calc(var(--alto) - var(--barra) - var(--tabla) - 20px)); }
+  .ver-video .video video { height: var(--h); }
+  .ver-video .mesa-cancha { min-height: calc(var(--alto) - var(--h) - var(--barra) - 20px); }
+  .ver-video .bloque td { font-size: 2rem; }
+  .ver-cancha .mesa-cancha { grid-template-columns: min(calc(var(--visor) * 0.66), calc((var(--alto) - var(--barra) - 10px) * var(--cancha))) minmax(0, 1fr); }
+  .ver-cancha .bloque :is(td, tbody th) { vertical-align: middle; }
+  .ver-cancha .bloque td { font-size: 1.8rem; }
+}
 /* En "Solo cancha" el video sigue corriendo (lleva el tiempo), pero no se ve. */
 .ver-cancha .mesa-visor { position: relative; }
-.mesa.ver-cancha video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.ver-cancha .video { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+.ver-cancha .video > :not(video) { display: none; }
 .ver-cancha .mesa-cancha { order: -1; }
 .ver-video .cancha { display: none; }
-.ver-video .mesa-cancha { grid-template-columns: minmax(0, 560px); }
-.mesa.ver-video video { max-height: 68vh; }
+.ver-video .mesa-cancha { grid-template-columns: minmax(0, 1fr); }
 
 table { border-collapse: collapse; width: 100%; }
 caption { text-align: left; }
 th { text-align: left; font-weight: 500; }
 th small { display: block; font-weight: 400; line-height: 1.25; }
-.bloque { border-collapse: separate; border-spacing: 0; padding: 0 18px 12px; background: var(--pizarra-1); border-radius: 0 0 12px 12px; }
-.bloque caption { padding: 14px 18px 0; background: var(--pizarra-1); border-radius: 12px 12px 0 0; }
-.bloque td, .bloque th { padding: 7px 0; border-top: 1px solid var(--linea); vertical-align: top; }
+.bloque { border-collapse: separate; border-spacing: 0; padding: 0 18px 10px; background: var(--pizarra-1); border-radius: 0 0 12px 12px; }
+.bloque caption { padding: 12px 18px 0; background: var(--pizarra-1); border-radius: 12px 12px 0 0; }
+.bloque td, .bloque th { padding: 5px 0; border-top: 1px solid var(--linea); vertical-align: top; }
 .bloque thead th { border: 0; padding-bottom: 4px; }
 .bloque td, .bloque thead th:not(:first-child) { text-align: right; padding-left: 14px; white-space: nowrap; }
 .bloque td { font: 600 1.35rem/1.2 var(--titulos); }
@@ -172,25 +200,37 @@ th small { display: block; font-weight: 400; line-height: 1.25; }
 .de-local { color: var(--local); } .de-visitante { color: var(--visitante); }
 .bloque .de-local::before, .bloque .de-visitante::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; background: currentColor; border-radius: 50%; }
 .bloque .de-visitante::before { border-radius: 2px; }
+/* Con lugar a lo ancho se acuesta: una columna por medida y un renglón por equipo. */
+@container (min-width: 560px) {
+  .bloque { display: grid; grid-template: auto auto 1fr 1fr / auto repeat(5, minmax(0, 1fr)); padding: 12px 18px 10px; border-radius: 12px; }
+  .bloque caption { display: block; grid-column: 1 / -1; padding: 0 0 6px; }
+  .bloque :is(thead, tbody) { display: contents; }
+  .bloque tr { display: grid; grid-row: 2 / 5; grid-template-rows: subgrid; }
+  .bloque :is(td, th), .bloque thead th:not(:first-child) { display: flex; flex-direction: column; justify-content: center; padding: 5px 0 5px 16px; text-align: left; white-space: normal; }
+  .bloque tbody th { justify-content: start; border: 0; padding-top: 0; }
+  .bloque thead th { padding-left: 0; }
+  .bloque thead th:not(:first-child) { display: block; align-content: center; padding-left: 0; border-top: 1px solid var(--linea); }
+  .bloque td { display: block; align-content: center; font-size: 1.6rem; }
+}
 
 /* ── La veta ───────────────────────────────────────── */
-.veta { --p: 0%; padding: 0 16px 6px; background: var(--pizarra-1); border-radius: 12px; }
-.veta-capas { position: relative; height: 92px; }
+.veta { --p: 0%; padding: 0 16px 4px; background: var(--pizarra-1); border-radius: 12px; }
+.veta-capas { position: relative; height: 60px; }
 /* En barras, como la onda de un audio: el relleno liso competía con el video. */
 .veta-capas svg { position: absolute; inset: 0; width: 100%; height: 100%; mask-image: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 4px); }
 .capa-local { fill: var(--local); } .capa-visitante { fill: var(--visitante); }
 .por-venir { opacity: 0.32; }
 .jugado { clip-path: inset(0 calc(100% - var(--p)) 0 0); }
 .veta-parada { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, rgb(20 23 26 / 0.88) 0 4px, rgb(20 23 26 / 0.5) 4px 7px); pointer-events: none; }
-.veta-aguja { position: absolute; left: var(--p); top: -14px; bottom: -14px; width: 2px; margin-left: -1px; background: var(--acento); box-shadow: 0 0 0 1px var(--pizarra-1); pointer-events: none; z-index: 2; }
+.veta-aguja { position: absolute; left: var(--p); top: -12px; bottom: -12px; width: 2px; margin-left: -1px; background: var(--acento); box-shadow: 0 0 0 1px var(--pizarra-1); pointer-events: none; z-index: 2; }
 .veta-capas input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: crosshair; }
 .veta-capas:has(input:focus-visible) { outline: 2px solid var(--acento); outline-offset: 2px; }
-.veta-tags { position: relative; height: 14px; }
-.veta-tags button { position: absolute; top: 0; width: 11px; height: 14px; min-height: 0; margin-left: -5.5px; padding: 0; border: 0; border-radius: 0; background: none !important; }
+.veta-tags { position: relative; height: 12px; }
+.veta-tags button { position: absolute; top: 0; width: 11px; height: 12px; min-height: 0; margin-left: -5.5px; padding: 0; border: 0; border-radius: 0; background: none !important; }
 .veta-tags button::before { content: ""; position: absolute; left: 4px; width: 3px; top: 3px; bottom: 0; background: var(--local); }
 .veta-tags.away button::before { background: var(--visitante); top: 0; bottom: 3px; }
 .veta-tags button:hover::before { left: 2px; width: 7px; }
-.veta-eje { position: relative; height: 20px; font-size: 0.8rem; color: var(--apagado); }
+.veta-eje { position: relative; height: 18px; font-size: 0.8rem; color: var(--apagado); }
 .veta-eje span { position: absolute; transform: translateX(-50%); }
 .veta-eje span:first-child { transform: none; }
 .veta-lectura { position: absolute; bottom: calc(100% + 16px); z-index: 3; pointer-events: none; padding: 6px 11px; border-radius: 8px; background: var(--tiza); color: var(--pizarra-0); white-space: nowrap; font-size: 0.88rem; }
@@ -207,7 +247,7 @@ th small { display: block; font-weight: 400; line-height: 1.25; }
 .botones button:active:not(:disabled) { background: var(--acento); color: var(--pizarra-0); }
 .detenido[aria-pressed="true"] { background: repeating-linear-gradient(135deg, var(--pizarra-2) 0 6px, var(--pizarra-4) 6px 12px); }
 .historial { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 120px; }
-.historial ul { overflow-y: auto; flex: 1; margin-right: -10px; padding-right: 10px; }
+.historial ul { position: relative; overflow-y: auto; flex: 1; margin-right: -10px; padding-right: 10px; }
 .historial li { display: flex; align-items: center; border-top: 1px solid var(--linea); }
 .historial .ir { flex: 1; min-width: 0; display: grid; grid-template-columns: 3.2em 14px 1fr; gap: 6px; align-items: center; border: 0; background: none; text-align: left; padding: 7px 0; border-radius: 6px; }
 .historial .ir:hover { background: var(--pizarra-3); }
@@ -237,7 +277,7 @@ meter.local::-webkit-meter-optimum-value { background: var(--local); } meter.vis
 meter.local::-moz-meter-bar { background: var(--local); } meter.visitante::-moz-meter-bar { background: var(--visitante); }
 .lista-clips li { display: grid; grid-template-columns: 3.4em 14px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border-top: 1px solid var(--linea); }
 .lista-clips li[aria-current] { background: var(--pizarra-3); border-radius: 8px; }
-[aria-current] small, tr:hover small, .ir:hover small { color: inherit; }
+[aria-current] small, .tabla tr:hover small, .ir:hover small { color: inherit; }
 .lista-clips li small { display: block; }
 
 /* ── Patrones, Jugadores, Semáforo, Usuarios ───────── */
@@ -267,8 +307,8 @@ summary::marker { color: var(--apagado); }
 .tabla thead th { border-top: 0; color: var(--apagado); font-size: 0.9rem; vertical-align: bottom; }
 .tabla th small { display: inline; }
 .tabla .apagada > * { color: var(--apagado); }
-.tabla-ancha { overflow-x: auto; }
-.tabla-alta { overflow: auto; max-height: min(620px, 70vh); }
+.tabla-ancha { position: relative; overflow-x: auto; }
+.tabla-alta { position: relative; overflow: auto; max-height: min(620px, 70vh); }
 .tabla-alta thead th { position: sticky; top: 0; background: var(--pizarra-1); z-index: 1; }
 
 .momentos { display: grid; gap: 10px; }
@@ -348,7 +388,7 @@ input.minutos { width: 74px; }
 /* ── Tablet y menos ────────────────────────────────── */
 @media (max-width: 1100px) {
   :root { --panel: 280px; }
-  .mesa-cancha, .panoramico.ver-todo .mesa-cancha { grid-template-columns: minmax(0, 1fr); }
+  .mesa-cancha { grid-template-columns: minmax(0, 1fr); }
   .clips-cuerpo { grid-template-columns: minmax(0, 1fr); }
   .jugadores-cuerpo, .momento { grid-template-columns: minmax(0, 1fr); }
   .jugador { position: static; order: -1; }
@@ -361,9 +401,6 @@ input.minutos { width: 74px; }
   .mesa { grid-template-columns: minmax(0, 1fr); }
   .mesa-lado { height: auto; position: static; }
   .historial ul { max-height: 340px; }
-  .mesa.comun.ver-todo .mesa-visor { grid-template-columns: minmax(0, 1fr); }
-  .mesa.comun.ver-todo .mesa-visor > .mesa-cancha { display: grid; grid-column: 1; }
-  .mesa.comun.ver-todo .cancha, .mesa.comun.ver-todo .bloque { grid-column: 1; grid-row: auto; width: 100%; }
 }
 /* Celular: para mirar, no para taguear. */
 @media (max-width: 560px) {

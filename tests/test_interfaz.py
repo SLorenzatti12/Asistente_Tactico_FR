@@ -38,11 +38,13 @@ def direccion(base, tmp_path, monkeypatch):
     monkeypatch.setattr(sesion, "_sesiones", {})
     analisis._calculados.cache_clear()
     df = _partido(SEGUNDOS)
+    df["cx"], df["feet_y"] = df["field_x"] * 4.7, 20 + df["field_y"]
+    df["y1"] = df["feet_y"] - 12
     df.to_parquet(tmp_path / "p_t1_coords_field.parquet")
     espejo = df.assign(field_x=102 - df["field_x"])
     espejo.attrs = df.attrs
     espejo.to_parquet(tmp_path / "p_t2_coords_field.parquet")
-    _video(tmp_path / "p_t1_tracked.mp4")
+    _video(tmp_path / "p_t1_limpio.mp4")
     partido_repo.init_partidos_table()
     partido_repo.set_tiempo("p_t1", "Uno vs Otro", 1)
     partido_repo.set_tiempo("p_t2", "Uno vs Otro", 2)
@@ -108,7 +110,7 @@ def _segundo(pagina) -> float:
 
 
 def _pixeles(pagina) -> str:
-    return pagina.evaluate("document.querySelector('.mesa canvas').toDataURL()")
+    return pagina.evaluate("document.querySelector('.mesa .cancha').toDataURL()")
 
 
 def test_mesa_tactica(abrir):
@@ -158,6 +160,30 @@ def test_mesa_tactica(abrir):
     p.locator(".lista-botones").get_by_text("Saque largo").wait_for()
     p.get_by_role("button", name="Subir Saque largo").click()
     _esperar(lambda: eventos_repo.get_event_types_for_team("away")[-1]["name"] != "Saque largo", "sube un lugar")
+
+
+def test_las_marcas_del_video_se_pueden_sacar(abrir):
+    p = abrir("viewer")
+    p.locator(".mesa .video canvas").wait_for()
+    vacio = """(() => { const c = document.querySelector('.mesa .video canvas');
+        return c.toDataURL() === Object.assign(document.createElement('canvas'), { width: c.width, height: c.height }).toDataURL(); })()"""
+    _hasta(p, f"!{vacio}")
+    p.get_by_role("button", name="Marcas").click()
+    _hasta(p, vacio)
+
+
+def test_la_mesa_entra_en_una_pantalla(abrir):
+    """Con muchos tags la página se estiraba varias pantallas para abajo, vacía."""
+    for t in range(60):
+        eventos_repo.save_event("p_t1", "Presión", t, "home", "admin")
+    p = abrir("admin")
+    p.locator(".historial li").nth(59).wait_for(state="attached")
+    for ancho, alto in ((1680, 824), (1440, 900), (1280, 720)):
+        p.set_viewport_size({"width": ancho, "height": alto})
+        for modo in ("Solo video", "Solo cancha", "Video y cancha"):
+            p.get_by_role("button", name=modo, exact=True).click()
+            assert p.evaluate("document.documentElement.scrollHeight") <= alto, (ancho, modo)
+            assert p.evaluate("document.querySelector('.mesa .bloque').getBoundingClientRect().bottom") <= alto, (ancho, modo)
 
 
 def test_dos_teclas_seguidas_guardan_los_dos_tags(abrir):
@@ -322,6 +348,9 @@ def test_nada_se_sale_de_la_pantalla(abrir, ancho, alto):
         _ir(p, vista)
         p.wait_for_load_state("networkidle")
         assert p.evaluate("document.documentElement.scrollWidth") <= ancho, vista
+        # Abajo de la vista no queda página vacía.
+        assert p.evaluate("""document.documentElement.scrollHeight - Math.max(innerHeight,
+            ...[...document.querySelectorAll('main')].map((m) => m.getBoundingClientRect().bottom + scrollY))""") <= 1, vista
         # Recortado al borde no suma al ancho de la página: los controles tienen que verse enteros.
         assert p.evaluate("Math.max(...[...document.querySelectorAll('.opciones, .partido, .barra, h1')].map((e) => e.getBoundingClientRect().right))") <= ancho, vista
 
@@ -339,7 +368,7 @@ def test_el_invitado_entra_sin_contrasena(direccion, abrir, tmp_path, monkeypatc
     p.reload()
     p.get_by_role("button", name="Ver la demostración").click()
     p.locator(".usuario").get_by_text("Invitado").wait_for()
-    p.locator(".mesa canvas").wait_for()
+    p.locator(".mesa .cancha").wait_for()
 
 
 @pytest.mark.parametrize("con_partidos", [True, False])

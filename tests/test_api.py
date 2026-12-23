@@ -22,7 +22,8 @@ def cliente(base, tmp_path, monkeypatch):
         "frame": [0, 0, 0, 3, 3], "time_sec": [0.0, 0.0, 0.0, 0.12, 0.12], "track_id": [1, 2, -1, 1, 9],
         "class_name": ["player", "player", "ball", "player", "goalkeeper"],
         "field_x": [50.0, 20.123, 30.0, 50.5, float("nan")], "field_y": [10.0, 60.0, 30.0, 10.0, 34.0],
-        "team": ["home", "away", None, "home", "away"]})
+        "team": ["home", "away", None, "home", "away"],
+        "cx": [700.4, 300.0, 500.0, 706.0, 1500.0], "y1": [100.0, 200.0, 150.0, 101.0, 120.0], "feet_y": [140.0, 260.0, 156.0, 141.0, 160.0]})
     df.attrs = {"medidas_cancha": {"largo": 102.0, "ancho": 75.0}, "equipos_info": {"ids_arquero": [9]}}
     for nombre in ("p_t1", "p_t2"):
         df.to_parquet(tmp_path / f"{nombre}_coords_field.parquet")
@@ -119,6 +120,16 @@ def test_posiciones(cliente):
     assert [p["grupos"][g] for g in p["grupo"]] == [
         {"clase": "player", "equipo": "home"}, {"clase": "player", "equipo": "away"},
         {"clase": "ball", "equipo": None}, {"clase": "player", "equipo": "home"}]
+    assert p["en_video"] is None   # el video marcado ya trae las cajas: dibujar encima las duplicaría
+
+
+def test_el_video_limpio_tiene_prioridad_y_lleva_marcas(cliente):
+    partidos.video_limpio("p_t1").write_bytes(b"sin cajas")
+    _ingresar(cliente, "viewer")
+    assert cliente.get("/api/partidos/p_t1/video").content == b"sin cajas"
+    p = cliente.get("/api/partidos/p_t1/posiciones").json()
+    api.Posiciones.model_validate(p)
+    assert p["en_video"] == {"x": [700, 300, 500, 706], "pies": [140, 260, 156, 141], "alto": [40, 60, 6, 40]}
 
 
 def test_video_por_tramos(cliente):

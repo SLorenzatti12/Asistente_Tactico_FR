@@ -78,6 +78,13 @@ class Grupo(BaseModel):
     equipo: Literal["home", "away"] | None
 
 
+class EnVideo(BaseModel):
+    """Dónde está cada fila en la imagen, en píxeles del video."""
+    x: list[int]
+    pies: list[int]
+    alto: list[int]
+
+
 class Posiciones(BaseModel):
     """Por columnas, para que un partido entero entre en un solo pedido. El
     cuadro `i` está en el segundo `tiempos[i]`, y sus filas van de `desde[i]` a
@@ -92,16 +99,17 @@ class Posiciones(BaseModel):
     grupo: list[int] = Field(description="Índice en `grupos`")
     x: list[int] = Field(description="Centímetros, de arco a arco")
     y: list[int] = Field(description="Centímetros; 0 es la banda lejana, que se dibuja arriba")
+    en_video: EnVideo | None = Field(description="None: el video ya trae las cajas grabadas, o el parquet no tiene píxeles")
 
 
 @app.get("/api/partidos", response_model=list[Partido])
 def listar_partidos(_usuario: UsuarioActual):
     return [{"nombre": p["nombre"],
-             "tiempos": [{**t, "tiene_video": partidos.video_anotado(t["match_name"]).is_file()} for t in p["tiempos"]]}
+             "tiempos": [{**t, "tiene_video": partidos.video_para_ver(t["match_name"]).is_file()} for t in p["tiempos"]]}
             for p in partidos.listar()]
 
 
-def _posiciones(df: pd.DataFrame) -> dict:
+def _posiciones(df: pd.DataFrame, con_marcas: bool) -> dict:
     medidas, attrs = medidas_de_df(df), df.attrs
     duracion = float(df["time_sec"].max()) if len(df) else 0.0
     df = df.dropna(subset=["field_x", "field_y"]).sort_values("frame", kind="stable")
@@ -120,21 +128,24 @@ def _posiciones(df: pd.DataFrame) -> dict:
         "grupo": grupo.tolist(),
         "x": (df["field_x"] * 100).round().astype(int).tolist(),
         "y": (df["field_y"] * 100).round().astype(int).tolist(),
+        "en_video": {k: v.round().astype(int).tolist() for k, v in
+                     (("x", df["cx"]), ("pies", df["feet_y"]), ("alto", df["feet_y"] - df["y1"]))}
+                    if con_marcas and {"cx", "feet_y", "y1"} <= set(df) else None,
     }
 
 
 @app.get("/api/partidos/{match_name}/posiciones", response_model=Posiciones)
 def posiciones(match_name: NombrePartido):
     # Response directa: validar un millón de filas con pydantic tarda más que leerlas.
-    datos = _posiciones(pd.read_parquet(partidos.procesados()[match_name]))
+    datos = _posiciones(pd.read_parquet(partidos.procesados()[match_name]), partidos.video_limpio(match_name).is_file())
     return Response(json.dumps(datos, separators=(",", ":")), media_type="application/json")
 
 
 @app.get("/api/partidos/{match_name}/video", response_class=FileResponse)
 def video(match_name: NombrePartido):
-    ruta = partidos.video_anotado(match_name)
+    ruta = partidos.video_para_ver(match_name)
     if not ruta.is_file():
-        raise HTTPException(404, "Este partido no tiene video anotado.")
+        raise HTTPException(404, "Este partido no tiene video.")
     # FileResponse responde los pedidos por tramo (206), que es lo que permite adelantar.
     return FileResponse(ruta, media_type="video/mp4", headers={"Cache-Control": "no-cache"})
 

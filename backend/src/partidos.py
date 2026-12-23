@@ -24,6 +24,17 @@ def video_anotado(match_name: str) -> Path:
     return OUTPUTS / f"{match_name}_tracked.mp4"
 
 
+def video_limpio(match_name: str) -> Path:
+    """Sin cajas: la interfaz dibuja las marcas encima."""
+    return OUTPUTS / f"{match_name}_limpio.mp4"
+
+
+def video_para_ver(match_name: str) -> Path:
+    """El limpio o, si el partido se procesó antes de que existiera, el anotado."""
+    limpio = video_limpio(match_name)
+    return limpio if limpio.is_file() else video_anotado(match_name)
+
+
 def listar() -> list[dict]:
     """[{"nombre", "tiempos": [{"match_name", "tiempo"}]}]: primero los
     partidos registrados y después los videos sueltos (un solo elemento, con

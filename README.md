@@ -47,9 +47,9 @@ La fuente de verdad sobre arquitectura y decisiones es `docs/context/` (en parti
 ## Requisitos
 
 - **Python 3.12.** Las versiones de `backend/requirements.txt` están probadas juntas con 3.12.
-- **ffmpeg y ffprobe**, para generar el video anotado y cortar videos. En Mac: `brew install ffmpeg`.
+- **ffmpeg y ffprobe**, para generar los videos y cortarlos. En Mac: `brew install ffmpeg`.
 - **Git.**
-- **Disco:** ~3 GB para las dependencias (el detector trae PyTorch). Además, ~0,5 GB por partido procesado (video anotado y parquets).
+- **Disco:** ~3 GB para las dependencias (el detector trae PyTorch). Además, ~0,5 GB por partido procesado (video con y sin cajas, y parquets).
 - **Desarrollado y probado en macOS** con Apple Silicon: la inferencia usa CoreML (CPU + GPU). En otra plataforma, el dashboard funciona igual; la inferencia va a ser más lenta si no hay aceleración.
 - **Solo para procesar videos nuevos:** una API key de Roboflow (`ROBOFLOW_API_KEY`). Para usar el dashboard sobre partidos ya procesados no hace falta.
 
@@ -183,7 +183,7 @@ Configuración fija en `frontend/app/.streamlit/config.toml`:
 | Usuarios, registro de accesos, eventos tagueados, paradas, semáforo, plantel, equipos, estadios | `data/db/analizador.sqlite` |
 | Posiciones de los jugadores | `data/outputs/*.parquet` |
 | Calibraciones | `data/outputs/*.json`, `data/calibracion/` |
-| Videos | `data/videos/`, `data/outputs/*_tracked.mp4` |
+| Videos | `data/videos/`, `data/outputs/*_tracked.mp4` (con cajas) y `*_limpio.mp4` (sin cajas) |
 
 **Contraseñas:**
 - se guardan solo como hash scrypt con sal, nunca en claro;
@@ -298,6 +298,11 @@ Usan una base temporal: no tocan `data/`. Sin compilar la interfaz, los del nave
 - **Velocidad máxima de jugadores lejos de la cámara:** es orientativa. Con cámara baja, el temblor de la caja en la banda lejana parece un pique.
 - **iCloud Drive:** el repo sincronizado con iCloud corrompió archivos (0 bytes) en el pasado. Conviene clonarlo fuera de iCloud, y no arrastrar archivos con Finder.
 - **Versiones de las dependencias:** `backend/constraints.txt` fija la versión exacta de cada paquete. Si el video no carga o da error 500 en una instalación vieja, volver a correr `pip install -r backend/requirements.txt`.
+- **En la interfaz nueva el video se ve con las cajas rojas viejas:** al partido, procesado antes del 23/12/2026, le falta la copia sin cajas. Se genera desde el video original, sin volver a correr el detector (~2 min por tiempo):
+
+  ```bash
+  python3 backend/scripts/regenerar_video_anotado.py data/videos/<video>.mp4
+  ```
 - **Videos anotados viejos:** los procesados antes del 18/10/2026 (`partido_clip`, `partido_clip2`) están en el códec `mpeg4`, que los navegadores no reproducen. Para regenerarlos en H.264, sin volver a correr el detector:
 
   ```bash

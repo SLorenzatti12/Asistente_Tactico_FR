@@ -3,7 +3,7 @@ Publicar en el servidor un partido procesado en esta laptop
 ============================================================
     python3 backend/scripts/publicar.py "<partido>" --servidor usuario@direccion
 
-Sube por ssh las posiciones y el video anotado de cada tiempo, y da de alta el
+Sube por ssh las posiciones y el video de cada tiempo, y da de alta el
 partido allá (docs/despliegue.md). `<partido>` es el nombre registrado con
 partidos.py, o el de un video suelto. Los tags, el plantel y el semáforo no se
 suben: una vez publicado, el partido se trabaja en el servidor. Volver a
@@ -37,12 +37,12 @@ def main() -> None:
         sys.exit(f"[ERROR] No hay ningún video procesado de «{args.partido}» (ver python3 backend/scripts/partidos.py listar)")
     archivos = []
     for t in tiempos:
-        video = partidos.video_anotado(t["match_name"])
+        video = partidos.video_para_ver(t["match_name"])
         archivos.append(procesados[t["match_name"]])
         if video.is_file():
             archivos.append(video)
         else:
-            print(f"[AVISO] {t['match_name']} no tiene video anotado: se publica sin video.")
+            print(f"[AVISO] {t['match_name']} no tiene video: se publica sin él.")
 
     # Se descomprime aparte y se mueve al final: si la conexión se corta, el partido que ya estaba no se rompe.
     pasos = ["set -e", "d=$(mktemp -d data/outputs/.subida.XXXXXX)", """trap 'rm -r "$d"' EXIT""", 'tar -x -C "$d"',

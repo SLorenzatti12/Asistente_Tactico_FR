@@ -1,16 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { mensajeDe, pedir, rutaPartido, useDatos, type Equipo, type Evento, type Parada, type Posiciones, type TipoEvento } from "../api/cliente";
 import { Aviso, Opciones } from "../componentes/basicos";
-import { Cancha, TablaBloque } from "../componentes/Cancha";
+import { Cancha, proporcionCancha, TablaBloque, type Medidas } from "../componentes/Cancha";
 import { Botonera, EditarBotones, Historial, JUEGO_DETENIDO } from "../componentes/Tagueo";
 import { useReloj, useTiempo } from "../componentes/useReloj";
 import { Veta } from "../componentes/Veta";
+import { VideoPartido } from "../componentes/VideoPartido";
 import { medirBloque } from "../lib/bloque";
 import { EQUIPOS, mmss } from "../lib/formato";
 import { cuadroEn, jugadoresDe, marcasDe } from "../lib/posiciones";
 import type { Reloj } from "../lib/reloj";
 
-export interface Salto { id: number; t: number }
+export interface Salto { id: number; t: number; tracks: number[] }   // tracks: a quién se viene a ver
 type Modo = "todo" | "cancha" | "video";
 const MODOS = [["todo", "Video y cancha"], ["video", "Solo video"], ["cancha", "Solo cancha"]] as const;
 const PANORAMICO = 2.6;   // ancho / alto: con esta cámara, el video va a todo el ancho y la cancha debajo
@@ -21,7 +22,7 @@ export function Mesa({ partido, posiciones, tieneVideo, salto, puedeTaguear, vol
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   const reloj = useReloj(video, posiciones.duracion);
   const [modo, setModo] = useState<Modo>("todo");
-  const [forma, setForma] = useState<"panoramico" | "comun">("panoramico");
+  const [proporcion, setProporcion] = useState(4);   // del video, hasta que se conoce la real
   const [falloVideo, setFalloVideo] = useState(false);
   const [equipo, setEquipo] = useState<Equipo>("home");
   const [mensaje, setMensaje] = useState<{ texto: string; error: boolean } | null>(null);
@@ -82,13 +83,11 @@ export function Mesa({ partido, posiciones, tieneVideo, salto, puedeTaguear, vol
 
   const errorEventos = eventos.error ?? paradas.error ?? tipos.error;
   return (
-    <main className={`mesa ver-${tieneVideo ? modo : "cancha"} ${forma}`}>
+    <main className={`mesa ver-${tieneVideo ? modo : "cancha"} ${proporcion > PANORAMICO ? "panoramico" : "comun"}`}
+          style={{ "--video": proporcion, "--cancha": proporcionCancha(posiciones.medidas as Medidas) } as CSSProperties}>
       <div className="mesa-visor">
-        {tieneVideo && (
-          <video ref={setVideo} src={`/api${base}/video`} playsInline preload="auto" aria-label="Video del partido" onClick={() => reloj.alternar()}
-                 onLoadedMetadata={(e) => setForma(e.currentTarget.videoWidth / e.currentTarget.videoHeight > PANORAMICO ? "panoramico" : "comun")}
-                 onError={() => setFalloVideo(true)} />
-        )}
+        {tieneVideo && <VideoPartido base={base} posiciones={posiciones} reloj={reloj} destacados={salto?.tracks} video={setVideo}
+                                     onProporcion={setProporcion} onError={() => setFalloVideo(true)} />}
         <div className="mesa-transporte">
           <Transporte reloj={reloj} duracion={posiciones.duracion} />
           <p className={`mensaje ${mensaje?.error ? "error" : ""}`} role="status">{mensaje?.texto}</p>
@@ -99,7 +98,7 @@ export function Mesa({ partido, posiciones, tieneVideo, salto, puedeTaguear, vol
         <Veta posiciones={posiciones} reloj={reloj} eventos={eventos.datos ?? []} paradas={paradas.datos ?? []} onIr={(t) => reloj.ir(t)} />
         <div className="mesa-cancha">
           <Cancha posiciones={posiciones} reloj={reloj} />
-          <BloqueEnVivo posiciones={posiciones} reloj={reloj} />
+          <div className="mesa-bloque"><BloqueEnVivo posiciones={posiciones} reloj={reloj} /></div>
         </div>
       </div>
       <aside className="mesa-lado">
