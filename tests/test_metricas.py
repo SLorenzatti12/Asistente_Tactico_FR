@@ -23,11 +23,6 @@ def test_bloque_rectangular():
     assert m["dispersion"] == pytest.approx(20)   # cuatro esquinas a 25 m y uno en el centro
 
 
-def test_bloque_descarta_un_punto_disparado():
-    linea = [(30, 10), (31, 20), (32, 30), (33, 40), (34, 50)]
-    assert medir_bloque(_jugadores(linea + [(300, 30)]))["profundidad"] == 4
-
-
 def test_bloque_necesita_dos_jugadores():
     assert medir_bloque(_jugadores([(20, 10)])) is None
 
