@@ -1550,12 +1550,55 @@ Por eso se mide solo con **8 o más** (`MIN_VISTOS`), y el área no se informa. 
 - Tests: de punta a punta por la API con el partido simulado (posiciones a menos de 0,3 m, más del 95 % de los equipos bien), una cámara que se mueve en medio del video, lo que sale mal, y el recorrido en el navegador.
 
 **Límites:**
-- **El detector real no se corrió desde la pantalla.** En las pruebas se usaron las detecciones guardadas: el entorno de desarrollo no lo tiene instalado. Es lo primero que hay que probar.
+- ~~El detector real no se corrió desde la pantalla~~ Hecho el mismo día, con un minuto: ver la sección siguiente. **Falta un tiempo entero.**
 - **Si la movieron dos veces dentro de la misma parte,** lo que sobra se corrige por consola (`--propagar-tramo`) o queda afuera.
 - **Volver a marcar la cancha borra las correcciones** de las partes en que se movió la cámara: hay que confirmarlas de nuevo. Por eso los partidos procesados por consola no aparecen en la pantalla.
 - **No se midió cuánto mejora la detección el recorte.** Se recomienda porque así se procesaron los partidos que ya hay.
 - Un archivo con los dos tiempos se corta antes, con `cortar_video.py`.
 - **Una sola API por carpeta de datos.** La cola está en la memoria del proceso: con dos levantadas sobre los mismos archivos, la segunda ve el video como detenido, y "Continuar" lo procesaría dos veces.
+
+## El detector real en la fase 2 (23/12/2026)
+
+**Instalación:** en `venv/`, con `backend/requirements.txt` y `constraints.txt` (2 GB en disco). Es la primera desde que se separaron las carpetas.
+
+**Línea base de `sportivo_min --skip 1`: idéntica a la del 16/10/2026** en todas las cantidades: 131 IDs, 30.593 detecciones (28.712 / 1.781 / 77 / 23) y tracks 21 / 26 / 77. Ni separar las carpetas ni escribir además el video sin cajas cambiaron la detección.
+
+**De punta a punta desde "Cargar un partido",** con el minuto 10:00–11:00 del video original del iPhone (1920 × 1080, sin recortar) y clics comunes para marcar la cancha. Comparado con lo ya procesado de ese mismo minuto:
+
+| | Resultado |
+|---|---|
+| Jugadores por cuadro | 17,2 en los dos |
+| Emparejados a menos de 3 m | 98 % |
+| Diferencia de posición, mediana / percentil 90 | 0,10 / 0,55 m |
+| Mismo equipo | 88 % |
+
+- Tardó 2 minutos, contando la espera hasta marcar la cancha.
+- **El 12 % con otro equipo son sobre todo tres jugadores, y en los tres el resultado nuevo es el correcto** (visten de Crecer; revisado en imágenes). En los datos vigentes, el #1176 figura como local aunque viste de Crecer casi todo el tiempo, y el #1267 y el #1231 pasan de una persona a otra a mitad de camino. Es el pendiente de "partir un track cuando cambia el color de la camiseta": sigue sin medirse en el partido entero.
+
+**Dos errores que aparecieron, corregidos con un test que fallaba antes:**
+- **El tiempo que falta.** Al empezar decía "17 minutos" para un video que tarda uno: contaba como avance lo que tarda en cargar el modelo. Ahora usa la cuenta del propio detector.
+- **Posiciones a medio leer.** Si la pantalla consultaba el avance justo cuando un paso reescribía el parquet, la consulta fallaba. `escribir_parquet_con_meta` ahora escribe aparte y reemplaza el archivo de una vez, así que vale para todas las etapas. De paso, un corte en ese momento ya no deja un parquet roto.
+
+**Límites:** un minuto, no un tiempo entero (~23 min de detector). La clave de Roboflow se leyó del entorno, no del `.env`.
+
+## Encontrado y no corregido: el filtro del bloque saca a jugadores reales (23/12/2026)
+
+**Qué pasa:** el bloque se mide después de sacar "posiciones imposibles" (`limpiar`, en `analysis/bloque.py` y `lib/bloque.ts`, umbral 3,5 sobre el desvío mediano). Se pensó para puntos que la homografía mandaba fuera de la cancha, pero esos ya los descarta `calibrate.py --apply`. Con 7 u 8 jugadores, el filtro termina sacando a los que están abiertos.
+
+**Medido en Sportivo – Crecer,** en los cuadros con 5 o más de un equipo a la vista:
+
+| | 1.er tiempo | 2.º tiempo |
+|---|---|---|
+| Saca a alguien en | 25 % | 21 % |
+| De lo que saca, está fuera de la cancha | 1 % | 0 % |
+| De lo que saca, son tracks de 5 s o más | 95 % | 94 % |
+
+**A qué afecta:**
+- **Al instante (Mesa táctica y Streamlit), bastante.** Con siete visitantes a la vista y 38 m de ancho, la tabla dijo 4 jugadores y 5 m. Como una diferencia de centímetros alcanza para que alguien entre o salga, la tabla y el área pintada a veces muestran bloques distintos.
+- **Al informe, poco:** sin el filtro, el largo y el ancho habituales suben entre 0,2 y 2,3 m, y los momentos más largos son los mismos (medido sin descontar las paradas tagueadas).
+- A los patrones no: no lo usan.
+
+**No se cambia sin decidirlo:** viene de `v1.0` y toca métricas ya informadas (y código que hizo Nico). **Recomendación:** sacarlo.
 
 ## Error propio al separar las carpetas: el control de lado entre tiempos no corría (22/12/2026)
 
