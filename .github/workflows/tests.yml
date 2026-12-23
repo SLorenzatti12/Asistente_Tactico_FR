@@ -20,6 +20,7 @@ jobs:
           cache-dependency-path: |
             backend/constraints.txt
             backend/requirements-tests.txt
+            backend/requirements-servidor.txt
       - run: pip install -r backend/requirements-tests.txt
       - uses: actions/setup-node@v4
         with:
@@ -31,3 +32,11 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       # Después de compilar la interfaz: sin eso, sus tests se saltean.
       - run: python -m pytest
+
+  # El sistema como en un servidor: imagen, https, datos que quedan al reiniciar.
+  despliegue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh tests/despliegue.sh

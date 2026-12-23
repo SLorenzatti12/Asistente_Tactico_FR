@@ -45,4 +45,6 @@ video (.mp4)
    → frontend/app/main.py                     (dashboard Streamlit)
 ```
 
+Con un servidor (opcional, `docs/despliegue.md`), el pipeline corre igual en la laptop y `backend/scripts/publicar.py` sube el parquet y el video anotado. Allá corren la API y la interfaz, con su propia base.
+
 Formato de intercambio entre etapas: `.parquet` con columnas `frame`, `time_sec`, `track_id`, `class_name`, coordenadas. Se mantiene estable entre versiones del modelo de detección para no romper etapas downstream.

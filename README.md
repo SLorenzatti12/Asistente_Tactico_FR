@@ -90,7 +90,19 @@ Se probó con un partido real, pero todavía no la usó un DT: para trabajar en 
 
 **Informe del partido** (solo en esta interfaz): un borrador con lo que midió el sistema y lo que cargó el cuerpo técnico, armado con reglas fijas, sin IA ni internet. Se revisa, se destilda lo que no sirve, se escriben las conclusiones y se imprime o se guarda en PDF. Lo escrito queda en ese navegador, no en la base ni en el respaldo.
 
+### En un servidor, para entrar desde cualquier lugar
+
+Con Docker se levanta el sistema completo con un comando: la API, la interfaz ya compilada y https. Sirve para mostrar el proyecto con un partido simulado, para el club por internet o para su red wifi. La guía está en [`docs/despliegue.md`](docs/despliegue.md).
+
 ### Probarlo sin un partido real
+
+Con la interfaz nueva, un partido simulado de dos tiempos, con video, tags, plantel y momentos (necesita ffmpeg):
+
+```bash
+python3 backend/scripts/crear_demo.py
+```
+
+Para Streamlit, uno más simple:
 
 ```bash
 python3 backend/scripts/make_sample_parquet.py   # crea data/outputs/demo_field.parquet (22 jugadores sintéticos)
@@ -152,6 +164,7 @@ Lo que cambia entre instalaciones va en variables de entorno o en un `.env` (cop
 | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Sync a la nube (`backend/scripts/sync_to_cloud.py`). La clave **secreta**: con RLS activada (`backend/db/rls_cloud.sql`) es la única con acceso. Solo en la máquina que sincroniza | No |
 | `SUPABASE_KEY` | La clave pública; solo para `backend/scripts/verificar_rls.py`, que comprueba que no tiene acceso | No |
 | `ANALIZADOR_DIR_RESPALDOS` | Dónde guardar los respaldos (por defecto `data/respaldos/`) | No; recomendado: otro disco |
+| `VETA_DOMINIO`, `VETA_PUERTO`, `VETA_DEMO` | Solo en un servidor: ver `docs/despliegue.md` | No |
 | `STREAMLIT_CLIENT_SHOW_ERROR_DETAILS` | `full` para ver el traceback en el navegador mientras se desarrolla | No |
 
 Configuración fija en `frontend/app/.streamlit/config.toml`:
@@ -175,7 +188,7 @@ Configuración fija en `frontend/app/.streamlit/config.toml`:
 **Contraseñas:**
 - se guardan solo como hash scrypt con sal, nunca en claro;
 - mínimo 8 caracteres;
-- 5 intentos fallidos seguidos bloquean ese usuario 15 minutos;
+- 5 intentos fallidos seguidos bloquean ese usuario 15 minutos (en un servidor, solo desde donde se hicieron, con un tope de 50 en total);
 - la sesión se cierra sola a los 30 minutos sin uso.
 
 **Registro de accesos:** ingresos (también los fallidos), salidas y cambios de usuarios y respaldos, con quién y cuándo. Lo ve el admin en la vista Usuarios, o por consola:
@@ -242,6 +255,7 @@ backend/                    # Python: análisis, datos, API y herramientas de co
   scripts/                  # CLIs: usuarios, respaldo, estadios, partidos, cortar video, sync, procedencia, datos de prueba…
   db/                       # SQL de la nube (Supabase): schema_cloud.sql y rls_cloud.sql
   requirements.txt          # Dependencias; constraints.txt fija también las indirectas
+  requirements-servidor.txt # Solo las de la API, para el servidor
 frontend/                   # Lo que se ve en el navegador
   src/                      # Interfaz nueva (React): vistas/, componentes/, api/, lib/, estilos.css
   app/                      # Dashboard de la entrega (Streamlit)
@@ -254,6 +268,7 @@ data/                       # Videos, salidas, base y respaldos (fuera del repo)
 docs/context/               # Contexto del proyecto, arquitectura y decisiones (fuente de verdad)
 docs/                       # Bitácoras, plan de testing y notas de validación
 tests/                      # Tests automáticos (pytest)
+Dockerfile, compose.yaml, Caddyfile   # El sistema en un servidor (docs/despliegue.md)
 AGENTS.md                   # Cómo se trabaja en este repositorio
 STATUS.md                   # En qué estamos y qué sigue
 ```
@@ -270,6 +285,8 @@ python3 -m pytest
 ```
 
 Usan una base temporal: no tocan `data/`. Sin compilar la interfaz, los del navegador se saltean. En GitHub corren todos en cada push. Qué cubren y qué no: `docs/context/decisiones.md`, "Fase 2, paso 1" e "Interfaz nueva en React".
+
+`sh tests/despliegue.sh` levanta el sistema como en un servidor y lo comprueba. Necesita Docker y libres los puertos 80 y 443; también corre en GitHub.
 
 ---
 

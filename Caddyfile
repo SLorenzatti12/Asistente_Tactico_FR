@@ -1,0 +1,9 @@
+# Recibe a los visitantes: consigue y renueva solo el certificado de https, y le pasa los pedidos a la API.
+{$VETA_DOMINIO} {
+	encode
+	header Strict-Transport-Security max-age=31536000
+	request_body {
+		max_size 1MB
+	}
+	reverse_proxy api:8000
+}

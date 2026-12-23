@@ -24,6 +24,7 @@ Fase 2: separar la interfaz del análisis (API en FastAPI + interfaz en React) s
 | 4. Migrar Clips, Patrones, Jugadores, Semáforo y Usuarios | hecho |
 | Informe del partido, sin IA (vista Informe) | hecho; falta que lo use un DT |
 | Identidad de marca (colores, tipografías y logo) | hecho; falta la opinión de un DT |
+| Despliegue en un servidor (`docs/despliegue.md`) | preparado y probado con Docker en la MacBook; **no hay ningún servidor todavía** |
 | 5. Probar con usuarios | **en curso**: recorridos automáticos y accesibilidad automática hechos. Falta probar con personas |
 
 **Los análisis de la fase 2 dan lo mismo que `v1.0` con los partidos reales.** La interfaz nueva todavía no la usó un DT: para trabajar en el club, seguir usando Streamlit.
@@ -34,9 +35,11 @@ Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`
 
 | Qué | Resultado |
 |---|---|
-| Tests de Python, incluidos los del navegador (Chromium) | pasó, 96 de 96 |
+| Tests de Python, incluidos los del navegador (Chromium) | pasó, 106 de 106 |
 | Tests de la interfaz sin navegador (`npm test`) | pasó, 11 de 11 |
-| Accesibilidad automática (axe, WCAG 2.2 AA), ocho pantallas | 0 problemas |
+| Sistema completo con Docker (`tests/despliegue.sh`), publicar Sportivo – Crecer y pasar los datos de la laptop | pasó, en contenedores locales |
+| Ancho de celular (390 px), seis vistas con el partido simulado | nada se corta; sin probar en un teléfono |
+| Accesibilidad automática (axe, WCAG 2.2 AA), ocho pantallas | 0 problemas; no se repitió con los cambios para el celular |
 | Pantallas a 1440, 1024 y 820 px, con Sportivo – Crecer (Chromium; 1440 también en WebKit) | revisadas; la disposición 16:9, forzada |
 | Streamlit después de compartir la lógica: sus vistas con los cuatro roles | pasó |
 | Instalación desde cero con el detector | pasó antes de separar las carpetas; no se repitió |
@@ -51,6 +54,7 @@ GitHub Actions corre todos los tests en cada push: el estado se ve en la pestañ
 ## Pendientes y bloqueos
 
 **Para decidir (Santi):**
+- Servidor y dominio, y si la primera instalación es para mostrar el proyecto (partido simulado) o para el club. Para subir partidos reales hace falta la autorización del club.
 - El repositorio es público y `docs/context/1.1-analisis-de-entrevistas.md` tiene nombres y citas de los entrevistados: anonimizarlo o pasar el repositorio a privado.
 - `time_sec` con 2 decimales sesga la velocidad máxima en videos de 30 cuadros por segundo. Corregirlo cambia métricas ya informadas.
 
@@ -61,10 +65,9 @@ GitHub Actions corre todos los tests en cada push: el estado se ve en la pestañ
 - **A los dos:** si procesaron un 2.º tiempo con `fase-2` antes del arreglo de `lados.py`, rehacer sus patrones.
 
 **Falta hacer:**
-- Entregar la interfaz ya compilada, para que el club no instale Node.
-- Usar la interfaz nueva desde una tablet en la red local.
+- Probar la instalación en un servidor real, y desde una tablet y un teléfono.
 - De antes de la fase 2: aplicar la seguridad de Supabase en el proyecto real (Nico; pasos en `8-base-de-datos-hibrida.md`), `docs/pendiente_luci.md` y `docs/pendiente_nico_medidas_cancha.md`.
 
 ## Próximo paso
 
-Que un DT use la interfaz nueva con Sportivo – Crecer y tareas concretas, y arme un informe.
+Elegir servidor y dominio y seguir `docs/despliegue.md`. En paralelo, que un DT use la interfaz nueva con Sportivo – Crecer y tareas concretas, y arme un informe.

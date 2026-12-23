@@ -1,0 +1,32 @@
+# docker compose up -d --build → el sistema completo en https://VETA_DOMINIO. Guía: docs/despliegue.md
+name: veta
+services:
+  api:
+    build: .
+    restart: unless-stopped
+    environment:
+      TZ: America/Argentina/Cordoba   # las fechas del registro y de los respaldos
+      FORWARDED_ALLOW_IPS: "*"        # a este puerto solo llega Caddy: se le cree la dirección del visitante y el https
+      VETA_DEMO: ${VETA_DEMO:-}
+    volumes:
+      - datos:/app/data
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${VETA_PUERTO:-80}:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      VETA_DOMINIO: ${VETA_DOMINIO:?falta VETA_DOMINIO en .env (ver docs/despliegue.md)}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificados:/data
+
+volumes:
+  datos:          # base, partidos y respaldos: `docker compose down -v` los borra
+  certificados:

@@ -1292,8 +1292,8 @@ El de 25 cuadros/s con horario redondo parece un archivo exportado (los iPhone g
 **Falta:** el pipeline completo con un video nuevo, recorrer Safari entero, Firefox, una tablet física, y mirar a un DT usarla.
 
 **Límites:**
-- **Para compilar hace falta Node.** La idea es que el club reciba la interfaz ya compilada: falta armar ese paquete.
-- **Escucha solo en la laptop.** Usarla desde una tablet en la red local no está resuelto en la API (en Streamlit, sí).
+- **Para compilar hace falta Node,** salvo con Docker, que la compila adentro (23/12/2026, ver "Despliegue en un servidor").
+- **Escucha solo en la laptop.** Para usarla desde otro dispositivo, la instalación con Docker.
 
 ## Informe del partido, sin IA (22/12/2026)
 
@@ -1370,6 +1370,45 @@ Por eso se mide solo con **8 o más** (`MIN_VISTOS`), y el área no se informa. 
 - Las cajas rojas del video están grabadas en el archivo: no siguen esta paleta.
 - Streamlit conserva su aspecto.
 - Falta la opinión de un DT, sobre todo de si el blanco y el naranja se distinguen bien en la cancha.
+
+## Despliegue en un servidor (23/12/2026)
+
+**Pedido (Santi):** dejar el sistema listo para desplegarlo como producto completo, que se pueda consultar desde cualquier lugar y sirva para mostrar el proyecto. Los pasos están en `docs/despliegue.md`. **Todavía no hay ningún servidor:** lo de abajo se probó en la MacBook y en GitHub.
+
+**Decisiones:**
+- **Docker, en cualquier servidor Linux,** en vez de un servicio atado a un proveedor. Son dos contenedores: la API, que también sirve la interfaz compilada, y Caddy, que recibe a los visitantes y consigue el certificado de https. Sigue siendo SQLite y un solo proceso.
+- **Se descartaron los servicios que no guardan archivos entre reinicios** (Vercel y similares): la base y los videos viven en disco.
+- **El video se procesa en la laptop.** La detección usa la placa gráfica; al servidor va el resultado, con `publicar.py`, por ssh.
+- **Una vez publicado, el partido se trabaja en el servidor.** No hay sincronización de vuelta: dos bases que se editan a la vez terminan distintas.
+- **El sync a Supabase deja de hacer falta para ver el sistema desde otro lado.** No se sacó: sigue sirviendo a quien use solo la laptop.
+- **La laptop sigue funcionando igual que antes,** sin internet y sin Docker.
+- **`.dockerignore` permite en vez de prohibir:** entran solo `backend/` y `frontend/`. Un archivo nuevo en `data/` no puede terminar dentro de la imagen.
+
+**Seguridad que hacía falta para salir a internet:**
+- **La cookie de sesión** solo viaja cifrada cuando se entra por https.
+- **El bloqueo por 5 intentos ahora cuenta por usuario y dirección de red.** Contando solo por usuario, un desconocido podía dejar afuera al DT con 5 intentos. Hay un tope de 50 en total cada 15 minutos, para quien pruebe desde muchas direcciones. En Streamlit no cambia: no tiene dirección, y cuenta como antes.
+- **El registro guarda la dirección** desde la que se intentó ingresar (`registro.origen`). No se muestra en la vista Usuarios.
+- **Las sesiones vencidas se limpian** cuando alguien ingresa.
+- La API corre sin privilegios de administrador, y Caddy rechaza envíos de más de 1 MB.
+
+**Para mostrarlo: partido simulado y entrada de invitado.**
+- **`crear_demo.py`** inventa un partido de dos tiempos de 4 minutos, con video, tags, plantel (los apellidos son árboles) y planilla. Se simulan las posiciones; las estadísticas, los momentos y el informe los calcula el sistema. Un volante juega lejos de su línea y un central no sale: el análisis los encuentra solo. El video dice "PARTIDO SIMULADO".
+- **No es evidencia de que el análisis funcione.** Las posiciones son perfectas, sin los errores de un video real. Al mostrarlo hay que decirlo.
+- **Con `VETA_DEMO=1`** el ingreso ofrece "Ver la demostración", sin contraseña y en solo lectura. Si hay cualquier partido que no sea el simulado, esa entrada se cierra sola: en esos videos hay personas reales.
+
+**En el celular** la interfaz se ve completa a 390 px: antes se cortaban el botón "2.º tiempo" y la vista Jugadores. Es para mirar; taguear sigue pensado para la computadora.
+
+**Verificado:**
+- `tests/despliegue.sh`, que además corre en GitHub en cada push: http lleva a https, nada responde sin sesión, la cookie va cifrada, la dirección del visitante no se puede inventar, el video se puede adelantar, y los datos quedan al reiniciar.
+- **Con los partidos reales,** en contenedores locales ya borrados: respaldo de la laptop restaurado en el servidor (73 tags del 1.er tiempo y los usuarios) y Sportivo – Crecer publicado (241 MB).
+- Una subida que se corta no rompe el partido que ya estaba.
+- La red local, por la dirección de la máquina y desde ella misma.
+
+**Límites:**
+- **Sin probar en un servidor real:** el certificado de un dominio de verdad, la velocidad de la subida y cuánto tarda el análisis en una máquina chica.
+- **En Mac, Docker no deja usar el puerto 80 desde otro dispositivo:** `VETA_PUERTO=8080`.
+- **En la red local va sin https.**
+- **Los respaldos quedan en el mismo disco** hasta que alguien los copie.
 
 ## Error propio al separar las carpetas: el control de lado entre tiempos no corría (22/12/2026)
 

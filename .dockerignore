@@ -1,0 +1,11 @@
+# Al revés que .gitignore: no entra nada salvo lo que se nombra. Así ni data/ (partidos,
+# base, respaldos) ni .env pueden terminar dentro de la imagen.
+*
+!backend
+!frontend
+frontend/app
+frontend/mockup
+frontend/dist
+frontend/node_modules
+**/__pycache__
+**/.env*

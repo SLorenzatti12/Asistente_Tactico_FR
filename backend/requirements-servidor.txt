@@ -1,0 +1,10 @@
+# Lo que usa la API (backend/api/): es lo que se instala en el servidor (Dockerfile).
+# Sin el detector ni Streamlit: los partidos se procesan en la laptop.
+-c constraints.txt
+numpy
+pandas
+pyarrow
+scikit-learn
+opencv-python-headless
+fastapi
+uvicorn

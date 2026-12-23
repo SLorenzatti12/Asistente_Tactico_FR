@@ -124,6 +124,7 @@ Motivos, diseño y límites en `decisiones.md` ("API del backend…" e "Interfaz
 - Lógica compartida con Streamlit: `backend/src/partidos.py`, `analysis/jugadores.py`, `analysis/momentos.py`, `analysis/bloque.py` (geometría del bloque), `db/plantel.py`.
 - `analysis/informe.py`: lo que se informa de un tiempo y con qué mínimo de jugadores a la vista. Los textos los arma `vistas/Informe.tsx`, con reglas fijas y sin IA. El informe es del partido entero: no va dentro de `PartidoAbierto`.
 - `frontend/src/`: `App.tsx` (sesión, encabezado, partido abierto, saltos entre vistas), `vistas/` (una por pantalla), `componentes/` (`Cancha` en un lienzo, `Veta` = barra de tiempo, `Tagueo`, `basicos`), `lib/` (cálculo sin React, con tests; `reloj.ts` lleva el tiempo del video), `api/cliente.ts` (único lugar que llama a la API), `estilos.css` (colores solo en `:root`; el cian es de la interfaz, nunca de un equipo).
+- **Despliegue** (`docs/despliegue.md`; motivos en `decisiones.md`, "Despliegue en un servidor"): `Dockerfile`, `compose.yaml`, `Caddyfile`, `backend/requirements-servidor.txt` (solo lo de la API). `backend/scripts/publicar.py` sube un partido por ssh; `backend/scripts/crear_demo.py` arma el partido simulado. `VETA_DEMO=1` habilita la entrada sin contraseña, y se cierra sola si hay partidos sin el prefijo `demo_`. `sh tests/despliegue.sh` prueba todo junto.
 - La CSP prohíbe `eval` y recursos externos; en Playwright, `wait_for_function` no anda (usar `_hasta` de `tests/test_interfaz.py`).
 
 ## Arquitectura del dashboard (`frontend/app/`)

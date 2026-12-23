@@ -3,13 +3,7 @@
 #   pip install -r backend/requirements-tests.txt && python3 -m pytest
 # Los de la interfaz necesitan además `npm ci && npm run build` en frontend/ y
 # `python3 -m playwright install chromium`; sin la compilación, se saltean.
--c constraints.txt
-numpy
-pandas
-pyarrow
-scikit-learn
-opencv-python-headless
-fastapi
+-r requirements-servidor.txt
 httpx
 streamlit
 streamlit-sortables

@@ -49,7 +49,7 @@ Streamlit sigue funcionando sobre los mismos datos hasta el último paso, así q
 
 El avance está en `STATUS.md`. Lo hecho en los pasos 3 y 4, en `decisiones.md` ("Interfaz nueva en React: las cinco vistas").
 
-**Cuándo se retira Streamlit:** cuando la interfaz nueva se haya usado con un partido real, un DT la haya probado y el club la reciba compilada, sin instalar Node. Hasta entonces se mantienen las dos.
+**Cuándo se retira Streamlit:** cuando la interfaz nueva se haya usado con un partido real, un DT la haya probado y el club la reciba compilada, sin instalar Node (desde el 23/12/2026, con Docker: `docs/despliegue.md`). Hasta entonces se mantienen las dos.
 
 ## Método de trabajo
 
