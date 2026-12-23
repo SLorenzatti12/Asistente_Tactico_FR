@@ -24,7 +24,7 @@ Fase 2: separar la interfaz del análisis (API en FastAPI + interfaz en React) s
 | 4. Migrar Clips, Patrones, Jugadores, Semáforo y Usuarios | hecho |
 | Informe del partido, sin IA (vista Informe) | hecho; falta que lo use un DT |
 | Identidad de marca (colores, tipografías y logo) | hecho; falta la opinión de un DT |
-| Despliegue en un servidor (`docs/despliegue.md`) | preparado y probado con Docker en la MacBook; **no hay ningún servidor todavía** |
+| Despliegue en un servidor (`docs/despliegue.md`) | preparado y probado con Docker en la MacBook; **en pausa** (Santi, 23/12/2026), sin ningún servidor |
 | 5. Probar con usuarios | **en curso**: recorridos automáticos y accesibilidad automática hechos. Falta probar con personas |
 
 **Los análisis de la fase 2 dan lo mismo que `v1.0` con los partidos reales.** La interfaz nueva todavía no la usó un DT: para trabajar en el club, seguir usando Streamlit.
@@ -54,7 +54,7 @@ GitHub Actions corre todos los tests en cada push: el estado se ve en la pestañ
 ## Pendientes y bloqueos
 
 **Para decidir (Santi):**
-- Servidor y dominio, y si la primera instalación es para mostrar el proyecto (partido simulado) o para el club. Para subir partidos reales hace falta la autorización del club.
+- Cuando se retome el despliegue: servidor y dominio, y si la primera instalación es para mostrar el proyecto (partido simulado) o para el club. Para subir partidos reales hace falta la autorización del club.
 - El repositorio es público y `docs/context/1.1-analisis-de-entrevistas.md` tiene nombres y citas de los entrevistados: anonimizarlo o pasar el repositorio a privado.
 - `time_sec` con 2 decimales sesga la velocidad máxima en videos de 30 cuadros por segundo. Corregirlo cambia métricas ya informadas.
 
@@ -70,4 +70,4 @@ GitHub Actions corre todos los tests en cada push: el estado se ve en la pestañ
 
 ## Próximo paso
 
-Elegir servidor y dominio y seguir `docs/despliegue.md`. En paralelo, que un DT use la interfaz nueva con Sportivo – Crecer y tareas concretas, y arme un informe.
+Que un DT use la interfaz nueva con Sportivo – Crecer y tareas concretas, y arme un informe.
