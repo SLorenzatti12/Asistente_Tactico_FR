@@ -527,7 +527,7 @@ progress::-moz-progress-bar { background: var(--acento); }
 }
 @media (prefers-reduced-motion: no-preference) {
   button { transition: background-color 0.12s; }
-  .barra { animation: crecer 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }   /* desde la mitad de la cancha */
+  .barras .barra { animation: crecer 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }   /* desde la mitad de la cancha */
   @keyframes crecer { from { transform: scaleY(0); } }
 }
 

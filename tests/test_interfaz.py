@@ -490,6 +490,8 @@ def test_nada_se_sale_de_la_pantalla(abrir, ancho, alto):
         # Abajo de la vista no queda página vacía.
         assert p.evaluate("""document.documentElement.scrollHeight - Math.max(innerHeight,
             ...[...document.querySelectorAll('main')].map((m) => m.getBoundingClientRect().bottom + scrollY))""") <= 1, vista
+        # Las animaciones son de los gráficos: ningún control se deforma al abrir una vista.
+        assert p.evaluate("[...document.querySelectorAll('div')].filter((e) => getComputedStyle(e).animationName !== 'none').length") == 0, vista
         # Recortado al borde no suma al ancho de la página: los controles tienen que verse enteros.
         assert p.evaluate("Math.max(...[...document.querySelectorAll('.opciones, .partido, .barra, h1')].map((e) => e.getBoundingClientRect().right))") <= ancho, vista
 
