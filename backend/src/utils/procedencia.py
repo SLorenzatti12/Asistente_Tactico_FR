@@ -110,13 +110,16 @@ def meta_de_entrada(path) -> dict:
 
 def escribir_parquet_con_meta(df: pd.DataFrame, path, meta: dict) -> None:
     """Como `df.to_parquet(path, index=False)`, más la metadata de procedencia
-    en el esquema (clave b"analizador")."""
+    en el esquema (clave b"analizador"). Reemplaza el archivo de una vez: la
+    API lo consulta mientras se procesa, y a medio escribir no se puede leer."""
     table = pa.Table.from_pandas(df, preserve_index=False)
     md = dict(table.schema.metadata or {})
     if df.attrs:   # lo mismo que hace pandas en to_parquet, para que read_parquet devuelva los attrs
         md[b"PANDAS_ATTRS"] = json.dumps(df.attrs).encode()
     md[CLAVE] = json.dumps(meta, ensure_ascii=False, default=str).encode()
-    pq.write_table(table.replace_schema_metadata(md), path)
+    parcial = Path(f"{path}.parcial")
+    pq.write_table(table.replace_schema_metadata(md), parcial)
+    parcial.replace(path)
 
 
 def leer_meta(path) -> dict | None:

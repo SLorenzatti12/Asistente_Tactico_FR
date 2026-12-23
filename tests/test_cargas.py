@@ -21,6 +21,7 @@ from src.db import estadio_repo, partido_repo, usuarios_repo
 from src.homography import calibrate
 from src.homography.medidas_cancha import completar_medidas
 from src.homography.tramos_validos import CLAVE_TRAMOS_NO_VALIDOS
+from src.utils import procedencia
 
 sys.path.insert(0, str(ROOT / "backend" / "scripts"))
 import crear_demo  # noqa: E402
@@ -33,7 +34,7 @@ import shutil, sys
 from pathlib import Path
 video = Path(sys.argv[1])
 if "falla" in video.stem: sys.exit("no anda")
-print("Frames:  50%|", flush=True)
+print("Frames:  50%|███  | 750/1500 [01:15<01:15, 10.0fr/s]", flush=True)
 salidas = Path(__file__).parents[3] / "data" / "outputs"
 if "nada" not in video.stem: shutil.copy(salidas.parent / "simulado.parquet", salidas / f"{video.stem}_coords.parquet")
 """
@@ -257,3 +258,32 @@ def test_medidas_de_un_estadio_que_ya_existe(cliente):
     assert cliente.post("/api/estadios", json=nuevo).status_code == 201
     assert cliente.post("/api/estadios", json={**nuevo, "ancho": 70}).status_code == 409
     assert estadio_repo.get_estadio("La Cancha")["ancho_m"] == 65
+
+
+def test_lo_que_falta_no_cuenta_el_arranque_del_detector(tmp_path, monkeypatch):
+    """Con un video de un minuto llegó a decir «17 minutos»: contaba como avance lo que tarda en cargar el modelo."""
+    log = tmp_path / "proceso.log"
+    monkeypatch.setattr(procesamiento, "_log", lambda nombre: log)
+    barra = "Frames:   0%|          | 0/1500 [00:00<?, ?fr/s]\rFrames:   {}%|▏         | {}/1500 [00:02<{}, 10.1fr/s]"
+    for p, cuadros, falta, esperado in ((1, 15, "02:59", (1, None)), (2, 30, "02:25", (2, 145)), (3, 45, "1:02:03", (3, 3723))):
+        log.write_text(barra.format(p, cuadros, falta))
+        assert procesamiento._avance("x", "detectar", van=60) == esperado
+    log.write_text("Cargando el modelo")
+    assert procesamiento._avance("x", "detectar", van=60) == (None, None)
+
+
+def test_las_posiciones_no_se_leen_a_medio_escribir(tmp_path, monkeypatch):
+    """La pantalla consulta el avance justo cuando un paso reescribe el archivo: tiene que ver el anterior o el nuevo."""
+    ruta, df = tmp_path / "x_coords_field.parquet", pd.DataFrame({"frame": [1, 2]})
+    procedencia.escribir_parquet_con_meta(df, ruta, {"paso": 1})
+
+    def a_medias(tabla, destino):
+        with open(destino, "wb") as f:
+            f.write(b"PAR1")
+        assert procedencia.leer_meta(ruta) == {"paso": 1}
+        raise OSError("sin espacio")
+
+    monkeypatch.setattr(procedencia.pq, "write_table", a_medias)
+    with pytest.raises(OSError):
+        procedencia.escribir_parquet_con_meta(df, ruta, {"paso": 2})
+    assert len(pd.read_parquet(ruta)) == 2

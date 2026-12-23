@@ -302,17 +302,21 @@ def quitar(nombre: str) -> None:
         partido_repo.quitar_tiempo(nombre)
 
 
-def _porcentaje(nombre: str, paso: str) -> int | None:
-    """Lo que dice el propio comando en su salida: ffmpeg, el tiempo; el detector, su barra."""
+def _avance(nombre: str, paso: str, van: float) -> tuple[int | None, int | None]:
+    """Porcentaje y segundos que faltan, según la salida del propio comando: ffmpeg da el tiempo; el detector,
+    su barra. Del detector se toma su cuenta, y no lo que `van`, que incluye el rato que tarda en arrancar."""
     with open(_log(nombre), "rb") as f:
         f.seek(0, os.SEEK_END)
         f.seek(max(0, f.tell() - 600))
         cola = f.read().decode(errors="replace")
+    p = faltan = None
     if paso == "recortar" and (t := re.findall(r"out_time_us=(\d+)", cola)):
-        return min(100, int(int(t[-1]) / 1e4 / leer_ficha(nombre)["duracion"]))
-    if paso == "detectar" and (p := re.findall(r"(\d+)%\|", cola)):
-        return int(p[-1])
-    return None
+        p = min(100, int(int(t[-1]) / 1e4 / leer_ficha(nombre)["duracion"]))
+        faltan = round(van * (100 - p) / p) if p else None
+    elif paso == "detectar" and (t := re.findall(r"(\d+)%\|[^<]*<([\d:]+)", cola)):
+        p = int(t[-1][0])
+        faltan = sum(int(x) * 60 ** i for i, x in enumerate(reversed(t[-1][1].split(":"))))
+    return p, faltan if p and p >= 2 else None   # antes del 2 % todavía es ruido
 
 
 def estado(nombre: str) -> dict:
@@ -325,8 +329,8 @@ def estado(nombre: str) -> dict:
     if ficha["franja"] is None:
         r["estado"] = "encuadre"
     elif actual.get("nombre") == nombre:
-        p, van = _porcentaje(nombre, actual["paso"]), time.time() - actual["desde"]
-        r |= {"estado": "procesando", "paso": actual["paso"], "porcentaje": p, "faltan": round(van * (100 - p) / p) if p and p >= 2 else None}
+        p, faltan = _avance(nombre, actual["paso"], time.time() - actual["desde"])
+        r |= {"estado": "procesando", "paso": actual["paso"], "porcentaje": p, "faltan": faltan}
     elif en_cola:
         r["estado"] = "en_cola"
     elif falta:
