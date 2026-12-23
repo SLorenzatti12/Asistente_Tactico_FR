@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { mensajeDe, pedir, rutaPartido, useDatos, type Equipo, type Evento, type Parada, type Posiciones, type TipoEvento } from "../api/cliente";
 import { Aviso, Opciones } from "../componentes/basicos";
 import { Cancha, proporcionCancha, TablaBloque, type Medidas } from "../componentes/Cancha";
+import { conTransicion } from "../componentes/movimiento";
 import { Botonera, EditarBotones, Historial, JUEGO_DETENIDO } from "../componentes/Tagueo";
 import { useReloj, useTiempo } from "../componentes/useReloj";
 import { Veta } from "../componentes/Veta";
@@ -92,7 +93,7 @@ export function Mesa({ partido, posiciones, tieneVideo, salto, puedeTaguear, vol
           <Transporte reloj={reloj} duracion={posiciones.duracion} />
           <p className={`mensaje ${mensaje?.error ? "error" : ""}`} role="status">{mensaje?.texto}</p>
           {volver && <button type="button" onClick={volver.ir}>Volver a {volver.a}</button>}
-          {tieneVideo ? <Opciones nombre="Qué se ve" opciones={MODOS} valor={modo} onCambio={setModo} /> : <small>Este partido no tiene video.</small>}
+          {tieneVideo ? <Opciones nombre="Qué se ve" opciones={MODOS} valor={modo} onCambio={(m) => conTransicion("visor", () => setModo(m))} /> : <small>Este partido no tiene video.</small>}
         </div>
         {falloVideo && <Aviso texto="El navegador no pudo abrir el video. La cancha y los tags siguen funcionando." />}
         <Veta posiciones={posiciones} reloj={reloj} eventos={eventos.datos ?? []} paradas={paradas.datos ?? []} onIr={(t) => reloj.ir(t)} />

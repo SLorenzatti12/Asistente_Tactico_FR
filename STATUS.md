@@ -26,18 +26,19 @@ Fase 2: separar la interfaz del análisis (API en FastAPI + interfaz en React) s
 | Procesar un partido desde la pantalla, sin consola (elegido por el asistente, con el OK de Santi para avanzar) | hecho y probado con el detector real en un minuto de video; falta un tiempo entero |
 | Identidad de marca (colores, tipografías y logo) | hecho; falta la opinión de un DT |
 | Mesa táctica en una pantalla y marcas dibujadas sobre el video (pedido de Santi) | hecho; falta la opinión de un DT |
+| Transiciones entre pantallas y gráficos que se dibujan (pedido de Santi) | hecho; falta la opinión de Santi |
 | Despliegue en un servidor (`docs/despliegue.md`) | preparado y probado con Docker en la MacBook; **en pausa** (Santi, 23/12/2026), sin ningún servidor |
 | 5. Probar con usuarios | **en curso**: recorridos automáticos y accesibilidad automática hechos. Falta probar con personas |
 
 **Los análisis de la fase 2 dan lo mismo que `v1.0` con los partidos reales, salvo el bloque,** que ya no descarta a los jugadores abiertos (`decisiones.md`). La interfaz nueva todavía no la usó un DT: para trabajar en el club, seguir usando Streamlit.
 
-Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`", "API del backend…", "Interfaz nueva en React", "Informe del partido, sin IA", "Informe animado y página para compartir", "Identidad de marca en la interfaz nueva", "Marcas en el video y Mesa táctica en una pantalla", "Procesar un partido desde la pantalla", "El detector real en la fase 2" y "Error propio al separar las carpetas".
+Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`", "API del backend…", "Interfaz nueva en React", "Informe del partido, sin IA", "Informe animado y página para compartir", "Identidad de marca en la interfaz nueva", "Marcas en el video y Mesa táctica en una pantalla", "Procesar un partido desde la pantalla", "El detector real en la fase 2", "Transiciones entre pantallas y gráficos que se dibujan", "El bloque ya no descarta a los jugadores abiertos" y "Error propio al separar las carpetas".
 
 ## Verificaciones (23/12/2026, macOS, Python 3.12)
 
 | Qué | Resultado |
 |---|---|
-| Tests de Python, incluidos los del navegador (Chromium) | pasó, 123 de 123 |
+| Tests de Python, incluidos los del navegador (Chromium) | pasó, 125 de 125 |
 | Tests de la interfaz sin navegador (`npm test`) | pasó, 15 de 15 |
 | Sistema completo con Docker (`tests/despliegue.sh`), publicar Sportivo – Crecer y pasar los datos de la laptop | pasó, en contenedores locales |
 | Ancho de celular (390 px), seis vistas con el partido simulado | nada se corta; sin probar en un teléfono |
@@ -50,6 +51,7 @@ Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`
 | Informe con Sportivo – Crecer: pantalla y página para compartir (Chromium y WebKit, 1280 y 390 px, con y sin JavaScript), PDF (Chromium) | revisado; sin probar en un teléfono ni por WhatsApp |
 | "Dónde se jugó" contra el video, en los 10 minutos más extremos | coincide |
 | Cargar los dos tiempos de Sportivo – Crecer desde la pantalla, con las detecciones guardadas (Chromium; WebKit hasta marcar la cancha) | pasó: 0,08 y 0,18 m contra la calibración vigente; 0,17 m donde se movió la cámara |
+| Transiciones y gráficos a mitad de camino, en Chromium y WebKit; el cambio de vista, también en el motor de Safari de la MacBook | revisado |
 | Firefox, tablet física, lector de pantalla | **sin probar**; Safari, el menú, Usuarios y la Mesa táctica anterior (en WebKit de Playwright pasa todo) |
 | Detección y línea base `sportivo_min` | idéntica a la del 16/10/2026 |
 | Un minuto del video original del iPhone, desde la pantalla y con el detector real | pasó: 98 % de los jugadores a 0,10 m de lo ya procesado |
@@ -71,7 +73,7 @@ GitHub Actions corre todos los tests en cada push: el estado se ve en la pestañ
 - **A los dos:** si procesaron un 2.º tiempo con `fase-2` antes del arreglo de `lados.py`, rehacer sus patrones.
 
 **Falta hacer:**
-- Procesar un tiempo entero desde "Cargar un partido" (~25 min).
+- Procesar un tiempo entero desde "Cargar un partido" (~25 min). Espera a que Santi libere espacio o formatee la Mac; antes de formatear, copiar los videos, `data/` y la clave de Roboflow, que no están en GitHub.
 - Medir en un partido entero cuántos números cambian de persona, y de equipo, a mitad de camino.
 - Probar la instalación en un servidor real, y desde una tablet y un teléfono.
 - De antes de la fase 2: aplicar la seguridad de Supabase en el proyecto real (Nico; pasos en `8-base-de-datos-hibrida.md`), `docs/pendiente_luci.md` y `docs/pendiente_nico_medidas_cancha.md`.

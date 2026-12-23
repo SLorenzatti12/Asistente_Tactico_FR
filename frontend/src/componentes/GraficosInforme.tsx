@@ -1,6 +1,6 @@
 // Los gráficos del informe van en SVG, no en un lienzo: salen nítidos en papel, toman los colores
 // de la hoja de estilos y se ven también donde no corre JavaScript (la página que se comparte).
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import type { Equipo, InformeTiempo, Posiciones } from "../api/cliente";
 import { medirBloque } from "../lib/bloque";
 import { numero, TIEMPOS } from "../lib/formato";
@@ -8,6 +8,7 @@ import { contarTags, dondeSeJugo, entre, type Nombres } from "../lib/informe";
 import { jugadoresDe, marcasEn } from "../lib/posiciones";
 import { Escudo } from "./basicos";
 import type { Medidas } from "./Cancha";
+import { entrada } from "./movimiento";
 import { useCuadros, useReloj } from "./useReloj";
 
 const AMBOS = ["home", "away"] as const;
@@ -75,17 +76,18 @@ export function MinutoAMinuto({ tiempos, n, frases }: { tiempos: InformeTiempo[]
   const tope = Math.max(15, Math.ceil(Math.max(...minutos.map((m) => Math.abs(m.v ?? 0))) / 5) * 5);
   const cuando = (m: (typeof minutos)[number]) => `${m.t.tiempo ? `${TIEMPOS[m.t.tiempo]}, m` : "M"}inuto ${m.i + 1}`;
   const donde = (v: number | null) => (v === null ? "no se vio lo suficiente a los dos equipos" : Math.abs(v) < 1 ? "en la mitad de la cancha" : `${numero(Math.abs(v))} m adentro del campo ${n.de(v > 0 ? "away" : "home")}`);
+  const antesDe = (t: InformeTiempo) => conDatos.slice(0, conDatos.indexOf(t)).reduce((x, a) => x + a.minutos.length, 0);
   const elegir = (i: number) => { setAbierto(true); ir(i / MINUTOS_POR_SEGUNDO); };
 
   return (
-    <div className="minuto-a-minuto">
-      <figure>
+    <div className="minuto-a-minuto" ref={entrada}>
+      <figure className={andando ? undefined : "de-a-saltos"}>
         <Campo medidas={medidas} etiqueta={`Cancha con el lugar que ocupó cada bloque. ${abierto ? `${cuando(actual)}: ${donde(actual.v)}` : "Lo habitual en el partido"}.`}>
           {AMBOS.map((e) => { const q = e === "home" ? home : away; return q && <g key={e}>
             {q.caja && <rect className={`caja ${e}`} x={q.caja[0]} y={q.caja[2]} width={q.caja[1]! - q.caja[0]!} height={q.caja[3]! - q.caja[2]!} rx={1.5} />}
             <Ficha equipo={e} x={q.centro[0]!} y={q.centro[1]!} r={1.7} />
           </g>; })}
-          {medio !== null && <path className="medio" d={`M${medio} -2v${W + 4}`} />}
+          {medio !== null && <rect className="medio" x={medio - 0.25} y={-2} width={0.5} height={W + 4} />}
         </Campo>
         <figcaption>
           <strong>{abierto ? cuando(actual) : "Lo habitual en el partido"}</strong>
@@ -103,13 +105,13 @@ export function MinutoAMinuto({ tiempos, n, frases }: { tiempos: InformeTiempo[]
         <div className="barras" onPointerMove={(e) => {
           const s = (e.target as Element).closest("svg"), m = s && [...s.parentElement!.children].indexOf(s);
           if (andando || !s || m === null) return;
-          const r = s.getBoundingClientRect(), tiempo = conDatos[m]!, antes = conDatos.slice(0, m).reduce((x, t) => x + t.minutos.length, 0);
-          elegir(antes + Math.max(0, Math.min(tiempo.minutos.length - 1, Math.floor(((e.clientX - r.left) / r.width) * tiempo.duracion / 60))));
+          const r = s.getBoundingClientRect(), tiempo = conDatos[m]!;
+          elegir(antesDe(tiempo) + Math.max(0, Math.min(tiempo.minutos.length - 1, Math.floor(((e.clientX - r.left) / r.width) * tiempo.duracion / 60))));
         }}>
           <Franjas tiempos={conDatos} alto={[-tope, tope]}>{(t) => <>
             <path className="base" d={`M0 0H${t.duracion}`} />
             {dondeSeJugo(t).map((v, i) => v === null ? null
-              : <rect key={i} className={`barra relleno ${v > 0 ? "home" : "away"}`} x={i * 60 + 5} width={Math.max(0, Math.min(50, t.duracion - i * 60 - 5))} y={-Math.max(0, v)} height={Math.max(0.6, Math.abs(v))} />)}
+              : <rect key={i} className={`barra relleno ${v > 0 ? "home" : "away"}`} style={{ "--i": antesDe(t) + i } as CSSProperties} x={i * 60 + 5} width={Math.max(0, Math.min(50, t.duracion - i * 60 - 5))} y={-Math.max(0, v)} height={Math.max(0.6, Math.abs(v))} />)}
             {abierto && actual.t === t && <path className="cursor" d={`M${(k < 0.5 ? actual.i + k : actual.i - 1 + k) * 60 + 30} ${-tope}V${tope}`} />}
           </>}</Franjas>
         </div>
@@ -152,7 +154,7 @@ function Minutos({ tiempos }: { tiempos: InformeTiempo[] }) {
 export function Tags({ tiempos, n }: { tiempos: InformeTiempo[]; n: Nombres }) {
   const grosor = tiempos.reduce((s, t) => s + t.duracion, 0) / 250;
   return (
-    <div className="tabla-ancha"><table className="tabla tags">
+    <div className="tabla-ancha"><table className="tabla tags" ref={entrada}>
       <thead><tr><th scope="col">Jugada</th><td><Minutos tiempos={tiempos} /></td>{AMBOS.map((e) => <th key={e} scope="col" className="der"><Escudo equipo={e} /> {n.solo(e)}</th>)}</tr></thead>
       <tbody>{contarTags(tiempos).map(({ tipo, home, away }) => <tr key={tipo}>
         <th scope="row">{tipo}</th>
@@ -167,7 +169,7 @@ export function Tags({ tiempos, n }: { tiempos: InformeTiempo[]; n: Nombres }) {
 /** Por dónde anduvo cada equipo: cuanto más grande la marca, más tiempo ahí. */
 export function Mapas({ tiempos, n }: { tiempos: InformeTiempo[]; n: Nombres }) {
   return (
-    <div className="mapas">{AMBOS.flatMap((e) => tiempos.map((t) => {
+    <div className="mapas" ref={entrada}>{AMBOS.flatMap((e) => tiempos.map((t) => {
       const mapa = t.mapa.find((m) => m.equipo === e);
       if (!mapa) return null;
       const L = Number(t.medidas.largo), W = Number(t.medidas.ancho), columnas = 20, filas = mapa.celdas.length / columnas;
@@ -175,7 +177,10 @@ export function Mapas({ tiempos, n }: { tiempos: InformeTiempo[]; n: Nombres }) 
       return (
         <figure key={e + t.match_name}>
           <Campo medidas={t.medidas} etiqueta={`Por dónde anduvo: ${texto}. ${rival}.`}>
-            {mapa.celdas.map((v, i) => v > 0.03 && <Ficha key={i} equipo={e} x={((i % columnas) + 0.5) * (L / columnas)} y={(Math.floor(i / columnas) + 0.5) * (W / filas)} r={2.5 * Math.sqrt(v)} />)}
+            {/* De a columnas, para que se dibuje desde su arco hacia donde ataca. */}
+            {Array.from({ length: columnas }, (_, c) => <g key={c} style={{ "--i": e === "home" ? c : columnas - 1 - c } as CSSProperties}>
+              {Array.from({ length: filas }, (_, f) => mapa.celdas[f * columnas + c]!).map((v, f) => v > 0.03 && <Ficha key={f} equipo={e} x={(c + 0.5) * (L / columnas)} y={(f + 0.5) * (W / filas)} r={2.5 * Math.sqrt(v)} />)}
+            </g>)}
           </Campo>
           <figcaption><strong><Escudo equipo={e} /> {texto}</strong><span>{rival}. Ataca hacia la {e === "home" ? "derecha →" : "izquierda ←"}</span></figcaption>
         </figure>
@@ -201,10 +206,10 @@ export function Jugada({ jugada: p, equipo, numero: track, largo, nombre }: { ju
   const ahora = visto ? desde + t : portada, marcas = marcasEn(p, ahora), bloque = bloqueEn(ahora);
   const xs = bloque ? bloque.contorno.map((q) => q[0]) : [], x0 = Math.min(...xs), x1 = Math.max(...xs), W = Number(p.medidas.ancho);
   return (
-    <button type="button" className="jugada" aria-label={`${andando ? "Pausar" : "Reproducir"} la jugada: ${nombre}`} onClick={() => { setVisto(true); alternar(); }}>
+    <button type="button" className="jugada" ref={entrada} aria-label={`${andando ? "Pausar" : "Reproducir"} la jugada: ${nombre}`} onClick={() => { setVisto(true); alternar(); }}>
       <Campo medidas={p.medidas}>
         {bloque && xs.length > 0 && equipo && <polygon className={`caja ${equipo}`} points={bloque.contorno.join(" ")} />}
-        {track !== undefined && <polyline className="recorrido" points={recorrido} />}
+        {track !== undefined && <polyline className="recorrido" pathLength={1} points={recorrido} />}
         {marcas.map((m) => (m.clase === "player" || m.clase === "goalkeeper") && <Ficha key={m.track} equipo={m.equipo} x={m.x} y={m.y} r={m.track === track ? 1.9 : 1.4}
           clase={m.track === track ? "elegido" : m.clase === "goalkeeper" || arqueros.has(m.track) ? "arquero" : equipo && m.equipo !== equipo ? "rival" : ""} />)}
         {largo !== undefined && xs.length > 0 && <g className="medida"><path d={`M${x0} ${W - 6}v4M${x1} ${W - 6}v4M${x0} ${W - 4}H${x1}`} /><text x={(x0 + x1) / 2} y={W - 6}>{numero(visto ? x1 - x0 : largo)} m</text></g>}

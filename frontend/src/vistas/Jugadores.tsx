@@ -2,7 +2,9 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { rutaPartido, useDatos, type Equipo, type Jugador, type Posiciones } from "../api/cliente";
 import { Aviso, Cargando, Escudo, Opciones, Vacio } from "../componentes/basicos";
 import { coloresDe, dibujarCancha, prepararLienzo, type Medidas } from "../componentes/Cancha";
+import { animar } from "../componentes/movimiento";
 import { cuantos, EQUIPOS, kmh, mmss, numero } from "../lib/formato";
+import { entre } from "../lib/informe";
 import { filtrar, ordenar, totales, type Columna } from "../lib/jugadores";
 
 const DURACIONES = [[0, "Todos"], [15, "15 s o más"], [30, "30 s o más"], [60, "1 min o más"]] as const;
@@ -100,9 +102,9 @@ function Ajuste({ nombre, unidad, min, max, paso, valor, onCambio }: { nombre: s
   );
 }
 
-/** Dónde estuvo, en promedio, cada uno de la lista; del elegido, también cuánto se movió. */
+/** Dónde estuvo, en promedio, cada uno de la lista; del elegido, también cuánto se movió. Al elegir a otro, la marca va hasta él. */
 function Mapa({ filas, elegido, medidas, onElegir }: { filas: Jugador[]; elegido: Jugador; medidas: Medidas; onElegir: (id: number) => void }) {
-  const ref = useRef<HTMLCanvasElement>(null), [ancho, setAncho] = useState(0);
+  const ref = useRef<HTMLCanvasElement>(null), marcado = useRef<number[] | null>(null), [ancho, setAncho] = useState(0);
   useEffect(() => {
     const o = new ResizeObserver(([e]) => setAncho(e!.contentRect.width));
     o.observe(ref.current!);
@@ -112,21 +114,26 @@ function Mapa({ filas, elegido, medidas, onElegir }: { filas: Jugador[]; elegido
     const listo = prepararLienzo(ref.current!, medidas);
     if (!listo) return;
     const { g, px } = listo, c = coloresDe(ref.current!), color = (f: Jugador) => (f.equipo ? c[f.equipo] : c.otro);
-    dibujarCancha(g, medidas, c);
-    const marca = (f: Jugador, r: number) => {
+    const marca = (f: Jugador, r: number, x = f.x, y = f.y) => {
       g.beginPath();
-      if (f.equipo === "away") g.rect(f.x - r, f.y - r, 2 * r, 2 * r); else g.arc(f.x, f.y, r, 0, 7);
+      if (f.equipo === "away") g.rect(x - r, y - r, 2 * r, 2 * r); else g.arc(x, y, r, 0, 7);
       g.fillStyle = color(f); g.fill();
     };
-    g.globalAlpha = 0.45;
-    for (const f of filas) if (f !== elegido) marca(f, 2.5 / px);
-    g.beginPath();
-    g.ellipse(elegido.x, elegido.y, Math.max(elegido.rango_x / 2, 1), Math.max(elegido.rango_y / 2, 1), 0, 0, 7);
-    g.fillStyle = g.strokeStyle = color(elegido);
-    g.globalAlpha = 0.25; g.fill();
-    g.globalAlpha = 1; g.lineWidth = 1.5 / px; g.stroke();
-    marca(elegido, 6 / px);
-    g.strokeStyle = c.tiza; g.lineWidth = 2 / px; g.stroke();
+    const hasta = [elegido.x, elegido.y, Math.max(elegido.rango_x / 2, 1), Math.max(elegido.rango_y / 2, 1)];
+    const desde = marcado.current ?? [elegido.x, elegido.y, 0, 0];
+    return animar(320, (k) => {
+      const [x, y, rx, ry] = marcado.current = entre(desde, hasta, k) as [number, number, number, number];
+      dibujarCancha(g, medidas, c);
+      g.globalAlpha = 0.45;
+      for (const f of filas) if (f !== elegido) marca(f, 2.5 / px);
+      g.beginPath();
+      g.ellipse(x, y, rx, ry, 0, 0, 7);
+      g.fillStyle = g.strokeStyle = color(elegido);
+      g.globalAlpha = 0.25; g.fill();
+      g.globalAlpha = 1; g.lineWidth = 1.5 / px; g.stroke();
+      marca(elegido, 6 / px, x, y);
+      g.strokeStyle = c.tiza; g.lineWidth = 2 / px; g.stroke();
+    });
   }, [filas, elegido, medidas, ancho]);
   return (
     <canvas ref={ref} className="cancha" role="img" aria-label={`Posición promedio de ${filas.length} filas. El número ${elegido.id} estuvo a ${numero(elegido.x)} m del arco izquierdo y a ${numero(elegido.y)} m de la banda de arriba.`}

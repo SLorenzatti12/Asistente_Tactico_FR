@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { rutaPartido, useDatos, type Equipo, type Evento, type Parada, type Posiciones } from "../api/cliente";
 import { Aviso, Cargando, Escudo, Opciones, Vacio } from "../componentes/basicos";
 import { JUEGO_DETENIDO } from "../componentes/Tagueo";
+import { entrada } from "../componentes/movimiento";
 import { useReloj } from "../componentes/useReloj";
 import { VideoPartido } from "../componentes/VideoPartido";
 import { EQUIPOS, mmss } from "../lib/formato";
@@ -70,7 +71,7 @@ export function Clips({ partido, posiciones, tieneVideo }: { partido: string; po
         <section className="clips-filtro">
           <h2>Qué clips ver</h2>
           <Opciones nombre="Equipo" opciones={[["todos", "Los dos equipos"], ["home", "Local"], ["away", "Visitante"]] as const} valor={equipo} onCambio={setEquipo} />
-          <ul className="mariposa">
+          <ul className="mariposa" ref={entrada}>
             {tipos.map((t) => {
               const l = cuenta(t, "home"), v = cuenta(t, "away"), elegido = !ocultos.has(t);
               return (

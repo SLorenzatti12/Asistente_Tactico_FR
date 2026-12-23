@@ -1,6 +1,7 @@
-import { Activity, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Activity, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { pedir, rutaPartido, sesionVencida, useDatos, type Partido, type Posiciones, type Usuario } from "./api/cliente";
 import { Aviso, Cargando, Marca, Opciones, Vacio } from "./componentes/basicos";
+import { conTransicion } from "./componentes/movimiento";
 import { TIEMPOS } from "./lib/formato";
 import { Cargar } from "./vistas/Cargar";
 import { Clips } from "./vistas/Clips";
@@ -19,6 +20,7 @@ type Aparte = "usuarios" | "cargar";   // no son de un partido: se abren desde e
 type Lugar = Vista | Aparte;
 const PERMISO: Record<Aparte, string> = { usuarios: "administrar_usuarios", cargar: "gestionar_partido" };
 const esAparte = (v: string): v is Aparte => v in PERMISO;
+const ORDEN: Lugar[] = [...(Object.keys(VISTAS) as Vista[]), "cargar", "usuarios"];   // de qué lado llega cada una
 
 /** La vista y el partido van en la dirección (#/mesa/<partido>): recargar o volver atrás no pierde el lugar. */
 function leerRuta(): { vista: Lugar; partido: string | null } {
@@ -35,12 +37,12 @@ export function App() {
   const [motivo, setMotivo] = useState<string | null>(null);
   useEffect(() => {
     pedir<Usuario>("/sesion").then(setUsuario, () => setUsuario(null));
-    const salir = () => { setMotivo("La sesión se cerró. Ingresá de nuevo para seguir."); setUsuario(null); };
+    const salir = () => conTransicion("entrar", () => { setMotivo("La sesión se cerró. Ingresá de nuevo para seguir."); setUsuario(null); });
     sesionVencida.addEventListener("vencida", salir);
     return () => sesionVencida.removeEventListener("vencida", salir);
   }, []);
   if (usuario === undefined) return <Cargando que="Veta Analytics" />;
-  if (usuario === null) return <Ingreso motivo={motivo} onIngreso={(u) => { setMotivo(null); setUsuario(u); }} />;
+  if (usuario === null) return <Ingreso motivo={motivo} onIngreso={(u) => conTransicion("entrar", () => { setMotivo(null); setUsuario(u); })} />;
   return <Sistema usuario={usuario} onUsuario={setUsuario} />;
 }
 
@@ -66,11 +68,15 @@ function Sistema({ usuario, onUsuario }: { usuario: Usuario; onUsuario: (u: Usua
   const [ruta, setRuta] = useState(leerRuta);
   const alturas = useRef<Partial<Record<Lugar, number>>>({}), antes = useRef(ruta.vista);
   useEffect(() => {
-    const cambiar = () => { alturas.current[antes.current] = scrollY; setRuta(leerRuta()); };
+    const cambiar = () => {
+      const nueva = leerRuta();
+      alturas.current[antes.current] = scrollY;
+      conTransicion("vista", () => setRuta(nueva), ORDEN.indexOf(nueva.vista) - ORDEN.indexOf(antes.current));
+    };
     addEventListener("hashchange", cambiar);
     return () => removeEventListener("hashchange", cambiar);
   }, []);
-  useEffect(() => {
+  useLayoutEffect(() => {   // antes de que se vea: si no, la vista nueva llega corrida
     if (antes.current === ruta.vista) return;
     antes.current = ruta.vista;
     scrollTo(0, alturas.current[ruta.vista] ?? 0);
@@ -82,7 +88,7 @@ function Sistema({ usuario, onUsuario }: { usuario: Usuario; onUsuario: (u: Usua
   const nombre = tiempo?.match_name ?? null;
   const posiciones = useDatos<Posiciones>(nombre && `${rutaPartido(nombre)}/posiciones`);
   const [cambiandoClave, setCambiandoClave] = useState(false);
-  const salir = useCallback(() => { void pedir("/sesion", "DELETE").finally(() => onUsuario(null)); }, [onUsuario]);
+  const salir = useCallback(() => { void pedir("/sesion", "DELETE").finally(() => conTransicion("entrar", () => onUsuario(null))); }, [onUsuario]);
   const permitido = (a: Aparte) => usuario.permisos.includes(PERMISO[a]);
   const aparte = esAparte(ruta.vista) && permitido(ruta.vista) ? ruta.vista : null, vista = esAparte(ruta.vista) ? "mesa" : ruta.vista;
 
@@ -111,7 +117,7 @@ function Sistema({ usuario, onUsuario }: { usuario: Usuario; onUsuario: (u: Usua
           </div>
         )}
         {nombre && <nav aria-label="Vistas">
-          {(Object.keys(VISTAS) as Vista[]).map((v) => <a key={v} href={`#/${v}/${encodeURIComponent(nombre)}`} aria-current={!aparte && vista === v ? "page" : undefined}>{VISTAS[v]}</a>)}
+          {(Object.keys(VISTAS) as Vista[]).map((v) => <a key={v} href={`#/${v}/${encodeURIComponent(nombre)}`} aria-current={!aparte && vista === v ? "page" : undefined}>{VISTAS[v]}{!aparte && vista === v && <i className="muesca" />}</a>)}
         </nav>}
         <button type="button" className="usuario" popoverTarget="menu-usuario">{usuario.nombre}</button>
         <div id="menu-usuario" popover="auto">

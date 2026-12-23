@@ -1582,6 +1582,40 @@ Por eso se mide solo con **8 o más** (`MIN_VISTOS`), y el área no se informa. 
 
 **Límites:** un minuto, no un tiempo entero (~23 min de detector). La clave de Roboflow se leyó del entorno, no del `.env`.
 
+## Transiciones entre pantallas y gráficos que se dibujan (23/12/2026)
+
+**Pedido (Santi):** que los cambios de página no sean tan bruscos, y animar los gráficos. Solo cambia el movimiento: mismas pantallas y datos.
+
+**Entre pantallas:**
+- La vista de antes se va rápido y la nueva llega del lado de su pestaña, en 0,3 s. **La muesca del logo se desliza** de una pestaña a la otra; el encabezado queda quieto.
+- Al ingresar, el nombre viaja hasta su lugar en el encabezado.
+- En la Mesa táctica, al pasar a "Solo video" o "Solo cancha", cada parte va a su lugar nuevo.
+- Lo que termina de cargar aparece de a poco, y "Cargando…" se muestra solo si tarda más de un cuarto de segundo.
+
+**Gráficos:** se dibujan una sola vez, cuando se ven. Cada movimiento dice algo del dato:
+- los minutos, las paradas y los tags, en el orden en que pasaron;
+- los mapas, desde el arco de cada equipo hacia donde ataca;
+- el recorrido de cada jugada, en el sentido en que corrió;
+- en Jugadores, al elegir a otro, la marca va hasta él.
+
+**Qué no se anima, a propósito:** al saltar a otro momento, los jugadores de la cancha cambian de lugar de golpe. Moverlos mostraría un recorrido que no existió.
+
+**Cómo está hecho:**
+- Con lo que ya traen los navegadores (`document.startViewTransition`), sin librerías. Donde no existe, la pantalla cambia como antes.
+- `componentes/movimiento.ts` decide cuándo; `estilos.css` ("Movimiento"), cómo.
+- **Un gráfico sin marcar está entero.** La espera la pone el navegador al mostrarlo, así que en papel y en la página para compartir sin JavaScript no falta nada.
+- Quien pidió menos movimiento en su computadora no ve ninguna animación.
+
+**Un error que solo aparece en Safari:** la imagen nueva de cada parte no se pintaba hasta el final, y el encabezado se apagaba y volvía de golpe. Se arregla con `overflow: clip` en `::view-transition-new`. Los tests corren en Chromium y no lo ven: al tocar esto, mirarlo en Safari.
+
+**Verificado con Sportivo – Crecer:**
+- a mitad de cada cambio y de cada gráfico, en Chromium y en WebKit; el cambio de vista, también en el motor de Safari de la MacBook;
+- cambio de vista: el peor cuadro, 67 ms en Chromium y 87 en WebKit, al abrir una vista por primera vez; los gráficos del informe, 23 ms;
+- axe, 0 problemas en las seis vistas, a 1440 y a 390 px;
+- el PDF, impreso con gráficos que todavía no se habían visto: 4 hojas, completo.
+
+**De paso:** en Chromium, el fondo de los medidores de Clips era más alto que la barra.
+
 ## El bloque ya no descarta a los jugadores abiertos (23/12/2026)
 
 **Decisión (Santi):** se saca el filtro de "posiciones imposibles" del bloque. Cambia métricas de `v1.0`; la entrega no se toca.

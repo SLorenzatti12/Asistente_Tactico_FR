@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { mensajeDe, pedir, rutaPartido, useDatos, type Criterios, type Equipo, type Momento, type Momentos, type Opiniones } from "../api/cliente";
 import { Aviso, Cargando, Escudo, Opciones, Vacio } from "../componentes/basicos";
+import { entrada } from "../componentes/movimiento";
 import { cuantos, EQUIPOS, fecha, mmss, nombrePatron, numero } from "../lib/formato";
 
 type Veredicto = "util" | "correcto" | "no_se_ve";
@@ -113,7 +114,7 @@ function FichaMomento({ m, duracion, puedeRevisar, irA, base, onGuardado, fuente
         {m.detenido !== null && <p className="con-parada">{fuente === "tagueado" ? "Cae con el juego detenido, según lo tagueado" : "Quizás el juego estaba detenido: casi nadie se movía"} ({numero(m.detenido * 100)} % de sus tramos).</p>}
       </div>
       <div className="momento-donde">
-        <div className="regla" aria-hidden="true">{m.tramos.map((t) => <i key={t.inicio} style={{ left: `${(100 * t.inicio) / duracion}%`, width: `${(100 * (t.fin - t.inicio)) / duracion}%` }} />)}</div>
+        <div className="regla" ref={entrada} aria-hidden="true">{m.tramos.map((t) => <i key={t.inicio} style={{ left: `${(100 * t.inicio) / duracion}%`, width: `${(100 * (t.fin - t.inicio)) / duracion}%` }} />)}</div>
         <ul>
           {m.tramos.map((t, i) => (
             <li key={t.inicio}>

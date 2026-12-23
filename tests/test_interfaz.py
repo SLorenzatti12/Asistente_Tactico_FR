@@ -323,6 +323,63 @@ def test_los_graficos_del_informe_se_mueven(con_informe):
     p.locator("figcaption", has_text="1.er tiempo, minuto 1").wait_for()
 
 
+def test_los_graficos_se_dibujan_al_verlos_y_una_sola_vez(con_informe):
+    p = con_informe
+    mapas = p.locator(".mapas")
+    assert mapas.get_attribute("data-entra") == "espera"
+    mapas.scroll_into_view_if_needed()
+    _esperar(lambda: mapas.get_attribute("data-entra") == "ya", "se dibuja al verlo")
+    _esperar(lambda: mapas.get_attribute("data-entra") is None, "termina y queda entero")
+    _ir(p, "Clips")
+    p.get_by_role("heading", name="Qué clips ver").wait_for()
+    _ir(p, "Informe")
+    mapas.scroll_into_view_if_needed()
+    assert mapas.get_attribute("data-entra") is None
+
+
+def test_los_cambios_de_vista_se_funden(abrir):
+    p = abrir("admin", 1024, 500)
+    # Cada cambio que empieza anota su tipo y de qué lado llega.
+    p.evaluate("""() => { window.cambios = []; new MutationObserver(() => { const r = document.documentElement;
+        if (r.dataset.cambio) cambios.push(r.dataset.cambio + ' ' + r.style.getPropertyValue('--sentido')); }).observe(document.documentElement, { attributeFilter: ['data-cambio'] }); }""")
+    _ir(p, "Jugadores")
+    p.locator(".jugadores-cuerpo").wait_for()
+    _hasta(p, "!('cambio' in document.documentElement.dataset)")
+    p.evaluate("scrollTo(0, 200)")
+    _ir(p, "Clips")   # la barra de vistas está arriba: el clic desliza la página
+    p.get_by_role("heading", name="Clips", exact=True).wait_for()
+    p.get_by_role("link", name="Mesa táctica").click()
+    p.get_by_role("button", name="Solo cancha").click()
+    p.locator(".mesa.ver-cancha").wait_for()
+    _hasta(p, "!('cambio' in document.documentElement.dataset)")
+    assert p.evaluate("cambios") == ["vista 1", "vista -1", "vista -1", "visor 0"]
+    # Dos cambios seguidos, sin esperar al primero: vale el último y no queda nada a medias.
+    p.evaluate("() => { const [mesa, clips, patrones] = document.querySelectorAll('header nav a'); clips.click(); patrones.click(); }")
+    p.get_by_role("heading", name="Momentos para revisar").wait_for()
+    _hasta(p, "!('cambio' in document.documentElement.dataset)")
+    assert p.locator("header nav [aria-current]").inner_text() == "Patrones"
+    # Quien pidió menos movimiento cambia de vista sin animación.
+    p.emulate_media(reduced_motion="reduce")
+    p.evaluate("cambios.length = 0")
+    _ir(p, "Clips")
+    p.get_by_role("heading", name="Clips", exact=True).wait_for()
+    assert p.evaluate("cambios") == []
+
+
+def test_volver_a_una_vista_la_deja_donde_estaba(abrir):
+    p = abrir("admin", 1024, 500)
+    _ir(p, "Patrones")
+    p.get_by_role("heading", name="Momentos para revisar").wait_for()
+    p.locator("summary", has_text="De dónde salen").click()
+    p.evaluate("scrollTo(0, 150)")
+    p.evaluate("location.hash = location.hash.replace('patrones', 'semaforo')")
+    p.get_by_role("heading", name="Semáforo").wait_for()
+    assert p.evaluate("scrollY") == 0
+    p.go_back()
+    p.get_by_role("heading", name="Momentos para revisar").wait_for()
+    assert p.evaluate("scrollY") == 150
+
+
 def test_el_informe_para_compartir_se_abre_solo(con_informe, tmp_path):
     p = con_informe
     p.get_by_label("Conclusiones del cuerpo técnico").fill("Una conclusión")
@@ -332,6 +389,7 @@ def test_el_informe_para_compartir_se_abre_solo(con_informe, tmp_path):
     archivo = tmp_path / "informe.html"
     bajada.value.save_as(archivo)
     assert "Fulano" not in archivo.read_text()   # lo destildado no viaja, ni escondido
+    assert 'data-entra="' not in archivo.read_text()   # ningún gráfico queda esperando para dibujarse: sin JavaScript no se vería
     for con_js in (True, False):
         contexto = p.context.browser.new_context(java_script_enabled=con_js, viewport={"width": 390, "height": 800})
         suelto = contexto.new_page()

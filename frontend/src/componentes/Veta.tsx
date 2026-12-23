@@ -5,6 +5,7 @@ import type { Equipo, Evento, Parada, Posiciones } from "../api/cliente";
 import { EQUIPOS, mmss, numero } from "../lib/formato";
 import { vetaDe } from "../lib/posiciones";
 import type { Reloj } from "../lib/reloj";
+import { entrada } from "./movimiento";
 import { useCuadros, useTiempo } from "./useReloj";
 
 const TRAMOS = 360;
@@ -60,7 +61,7 @@ export function Veta({ posiciones, reloj, eventos, paradas, onIr }: {
   return (
     <div className="veta" ref={caja}>
       {marcas("home")}
-      <div className="veta-capas">
+      <div className="veta-capas" ref={entrada}>
         {dibujo("por-venir")}{dibujo("jugado")}
         {paradas.map((p) => (
           <span key={p.id} className="veta-parada" style={{ left: pct(p.inicio), width: `calc(${pct((p.fin ?? t) - p.inicio)} + 1px)` }} />

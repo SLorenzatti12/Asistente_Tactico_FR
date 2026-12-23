@@ -91,9 +91,9 @@ dialog::backdrop { background: rgb(0 0 0 / 0.7); }
 .encabezado nav { display: flex; gap: 2px; align-self: stretch; margin-left: auto; }
 .encabezado nav a { position: relative; display: flex; align-items: center; padding: 0 13px; color: var(--apagado); text-decoration: none; font: 500 1rem var(--titulos); }
 .encabezado nav a:hover, .encabezado nav a[aria-current] { color: var(--tiza); }
-/* La muesca del logo marca la vista abierta. */
-.encabezado nav a[aria-current]::after {
-  content: ""; position: absolute; inset: auto 0 -10px; height: 11px; background: var(--acento);
+/* La muesca del logo marca la vista abierta, y se desliza de una a otra. */
+.muesca {
+  position: absolute; inset: auto 0 -10px; height: 11px; background: var(--acento);
   clip-path: polygon(0 0, calc(50% - 6.6px) 0, 50% 6.6px, 50% 4.6px, calc(50% + 4.6px) 0, 100% 0, 100% 2px, calc(50% + 5.4px) 2px, calc(50% + 2px) 5.4px, calc(50% + 2px) 9px, calc(50% + 0.6px) 10.4px, calc(50% - 7.8px) 2px, 0 2px);
 }
 .encabezado nav a:focus-visible { outline-offset: -4px; }
@@ -271,7 +271,8 @@ th small { display: block; font-weight: 400; line-height: 1.25; }
 .mariposa label { display: grid; grid-template-columns: 17px 1fr 2ch 56px 56px 2ch; gap: 6px; align-items: center; min-height: 34px; cursor: pointer; }
 .mariposa .num { text-align: right; } .mariposa meter + .num { text-align: left; } .mariposa .solo { grid-column: 3 / -1; text-align: center; }
 meter { display: block; width: 100%; height: 10px; border: 0; background: none; appearance: none; }
-meter::-webkit-meter-inner-element, meter::-webkit-meter-bar { display: block; height: 10px; border: 0; border-radius: 2px; background: var(--pizarra-3); }
+meter::-webkit-meter-inner-element { display: block; height: 10px; }
+meter::-webkit-meter-bar { display: block; height: 10px; border: 0; border-radius: 2px; background: var(--pizarra-3); }
 meter.local { transform: scaleX(-1); }
 meter.local::-webkit-meter-optimum-value { background: var(--local); } meter.visitante::-webkit-meter-optimum-value { background: var(--visitante); }
 meter.local::-moz-meter-bar { background: var(--local); } meter.visitante::-moz-meter-bar { background: var(--visitante); }
@@ -441,7 +442,7 @@ progress::-moz-progress-bar { background: var(--acento); }
 .relleno.home { fill: var(--local); } .relleno.away { fill: var(--visitante); } .relleno.otro { fill: var(--apagado); }
 .caja.home { --equipo: var(--local); } .caja.away { --equipo: var(--visitante); }
 .caja { fill: var(--equipo); fill-opacity: 0.13; stroke: var(--equipo); stroke-width: 0.4; }
-.campo .medio { stroke: var(--tiza); stroke-width: 0.5; }
+.campo .medio { fill: var(--tiza); }
 
 .minuto-a-minuto { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px 28px; }
 .minuto-a-minuto > .linea { grid-column: 1 / -1; }
@@ -503,7 +504,7 @@ progress::-moz-progress-bar { background: var(--acento); }
   .jugador { position: static; order: -1; }
   .encabezado nav { order: 9; margin: 0; width: 100%; overflow-x: auto; }
   .encabezado nav a { min-height: 42px; white-space: nowrap; }
-  .encabezado nav a[aria-current]::after { bottom: 0; height: 2px; clip-path: none; }   /* acá la fila se desliza y cortaría la muesca */
+  .muesca { bottom: 0; height: 2px; clip-path: none; }   /* acá la fila se desliza y cortaría la muesca */
   .usuario { margin-left: auto; }
 }
 @media (max-width: 860px) {
@@ -525,10 +526,66 @@ progress::-moz-progress-bar { background: var(--acento); }
   .linea { grid-template-columns: 74px minmax(0, 1fr) 36px; gap: 8px; font-size: 0.78rem; }
   .reloj .franjas span:nth-child(odd) { display: none; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  button { transition: background-color 0.12s; }
-  .barras .barra { animation: crecer 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }   /* desde la mitad de la cancha */
+
+/* ── Movimiento: en pantalla, y si la computadora no pide menos ── */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root { --frenar: cubic-bezier(0.2, 0.7, 0.2, 1); }
+  button { transition: background-color 0.12s, color 0.12s; }
+
+  /* De una vista a otra (componentes/movimiento.ts): la de antes se va rápido y la nueva llega del lado de su pestaña. */
+  .encabezado { view-transition-name: encabezado; }
+  .encabezado .marca, .ingreso .marca { view-transition-name: marca; }
+  .ingreso .marca { justify-self: start; }   /* del ingreso al encabezado viaja el nombre, no todo su renglón */
+  .muesca { view-transition-name: muesca; }
+  ::view-transition { background: var(--pizarra-0); pointer-events: none; }
+  ::view-transition-group(*) { animation-duration: 0.28s; animation-timing-function: var(--frenar); }
+  ::view-transition-old(*), ::view-transition-new(*) { overflow: clip; }   /* sin esto, Safari no pinta la imagen nueva hasta el final */
+  ::view-transition-old(root) { animation: 0.12s ease-in both irse; }
+  ::view-transition-new(root) { animation: 0.28s 0.04s var(--frenar) both llegar; }
+  ::view-transition-old(muesca) { display: none; }
+  ::view-transition-new(muesca) { animation: none; height: 100%; }
+  @keyframes irse { to { opacity: 0; } }
+  @keyframes llegar { from { opacity: 0; transform: translateX(calc(var(--sentido, 0) * 28px)); } }
+
+  /* "Solo video", "Solo cancha": cada parte va a su lugar nuevo, y lo demás no parpadea. */
+  [data-cambio="visor"] .mesa:not(.ver-cancha) .video { view-transition-name: video; }
+  [data-cambio="visor"] .mesa .cancha { view-transition-name: cancha; }
+  [data-cambio="visor"] .mesa-bloque { view-transition-name: bloque; }
+  [data-cambio="visor"] .mesa .mesa-transporte { view-transition-name: transporte; }
+  [data-cambio="visor"] .mesa .veta { view-transition-name: veta; }
+  [data-cambio="visor"]::view-transition-old(root) { display: none; }
+  [data-cambio="visor"]::view-transition-new(root) { animation: none; }
+  ::view-transition-old(bloque), ::view-transition-new(bloque) { height: 100%; object-fit: none; object-position: 0 0; }
+
+  /* Lo que aparece solo: los datos que terminaron de cargar, una ventana, el menú, un desplegable. */
+  .encabezado ~ main > *, dialog, dialog::backdrop, [popover] { transition: opacity 0.22s; }
+  @starting-style { .encabezado ~ main > *, dialog[open], dialog[open]::backdrop, [popover]:popover-open { opacity: 0; } }
+  [data-cambio] main > * { transition: none; }   /* ya la trae el cambio de vista */
+  details::details-content { opacity: 0; transition: opacity 0.22s; }
+  details[open]::details-content { opacity: 1; }
+  .cargando { animation: aparecer 0.3s 0.25s backwards; }   /* si carga enseguida, no llega a verse */
+  progress::-webkit-progress-value { transition: width 0.5s; }
+  @keyframes aparecer { from { opacity: 0; } }
+
+  /* Los gráficos se dibujan la primera vez que se ven. Hasta entonces están quietos en el primer cuadro. */
+  [data-entra="espera"] * { animation-play-state: paused !important; }
+  .veta-capas[data-entra] path { transform-origin: 0 50px; animation: crecer 0.8s var(--frenar) backwards; }
+  [data-entra] .barra { animation: crecer 0.6s calc(var(--i) * 12ms) var(--frenar) backwards; }   /* desde la mitad de la cancha, minuto a minuto */
+  [data-entra] :is(.linea:not(.dondes), .tags td) .franjas > svg { animation: pasar 0.5s linear backwards; }
+  [data-entra] :is(.linea:not(.dondes), .tags td) .franjas > svg + svg { animation-delay: 0.5s; }
+  .mapas[data-entra] .relleno { transform-box: fill-box; transform-origin: center; animation: asomar 0.45s calc(var(--i) * 28ms) var(--frenar) backwards; }
+  [data-entra] .caja { transform-box: fill-box; transform-origin: center; animation: abrir 0.6s var(--frenar) backwards; }
+  [data-entra] .recorrido { stroke-dasharray: 1; animation: trazar 1.2s 0.2s ease-in-out backwards; }
+  [data-entra] .medida { animation: aparecer 0.4s 0.4s backwards; }
+  .mariposa[data-entra] meter { animation: pasar 0.7s var(--frenar) backwards; }
+  .regla[data-entra] i { animation: pasar 0.6s var(--frenar) backwards; }
   @keyframes crecer { from { transform: scaleY(0); } }
+  @keyframes pasar { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes asomar { from { transform: scale(0); } }
+  @keyframes abrir { from { opacity: 0; transform: scale(0.7); } }
+
+  /* Al elegir otro minuto los bloques van hasta su lugar; andando los mueve el reloj. */
+  .de-a-saltos .campo :is(rect, circle) { transition: x 0.25s, y 0.25s, width 0.25s, height 0.25s, cx 0.25s, cy 0.25s; }
 }
 
 /* ── En papel: tinta sobre blanco, sin controles ni lo que se destildó ── */
