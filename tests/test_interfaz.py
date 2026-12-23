@@ -315,13 +315,31 @@ def test_usuarios_y_contrasena(abrir):
     p.get_by_text("La sesión se cerró").wait_for()
 
 
-@pytest.mark.parametrize("ancho, alto", [(1440, 900), (1024, 768), (820, 1180)])
+@pytest.mark.parametrize("ancho, alto", [(1440, 900), (1024, 768), (820, 1180), (390, 844)])
 def test_nada_se_sale_de_la_pantalla(abrir, ancho, alto):
     p = abrir("admin", ancho, alto)
     for vista in ("Mesa táctica", "Clips", "Patrones", "Jugadores", "Semáforo", "Informe"):
         _ir(p, vista)
         p.wait_for_load_state("networkidle")
         assert p.evaluate("document.documentElement.scrollWidth") <= ancho, vista
+        # Recortado al borde no suma al ancho de la página: los controles tienen que verse enteros.
+        assert p.evaluate("Math.max(...[...document.querySelectorAll('.opciones, .partido, .barra, h1')].map((e) => e.getBoundingClientRect().right))") <= ancho, vista
+
+
+def test_el_invitado_entra_sin_contrasena(direccion, abrir, tmp_path, monkeypatch):
+    monkeypatch.setenv("VETA_DEMO", "1")
+    usuarios_repo.crear_usuario("invitado", "Invitado", "viewer", CLAVE)
+    p = abrir("viewer")
+    p.locator(".usuario").click()
+    p.get_by_role("button", name="Salir").click()
+    p.get_by_role("button", name="Ingresar").wait_for()
+    assert p.get_by_role("button", name="Ver la demostración").count() == 0   # hay partidos reales
+    for f in tmp_path.glob("p_t*"):
+        f.rename(f.with_name(f.name.replace("p_t", "demo_t")))
+    p.reload()
+    p.get_by_role("button", name="Ver la demostración").click()
+    p.locator(".usuario").get_by_text("Invitado").wait_for()
+    p.locator(".mesa canvas").wait_for()
 
 
 @pytest.mark.parametrize("con_partidos", [True, False])

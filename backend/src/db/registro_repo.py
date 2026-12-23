@@ -13,7 +13,8 @@ la acción y un detalle legible (p.ej. "rol: analyst → coach").
 
 Los ingresos fallidos de acá son también la fuente del bloqueo por intentos
 (ver usuarios_repo.verificar): se cuentan por el nombre de usuario escrito,
-exista o no, para que el bloqueo no revele qué usuarios existen.
+exista o no, para que el bloqueo no revele qué usuarios existen. Desde la API
+se guarda además la dirección de red desde la que llegó el intento (`origen`).
 """
 from __future__ import annotations
 
@@ -72,6 +73,8 @@ def init_registro_table() -> None:
                 detalle   TEXT
             )
         """)
+        if "origen" not in {r[1] for r in conn.execute("PRAGMA table_info(registro)")}:
+            conn.execute("ALTER TABLE registro ADD COLUMN origen TEXT")
         conn.execute("CREATE INDEX IF NOT EXISTS registro_accion_objetivo ON registro (accion, objetivo)")
         conn.commit()
     finally:
@@ -79,7 +82,7 @@ def init_registro_table() -> None:
 
 
 def registrar(accion: str, actor: dict | str | None = None, objetivo: str | None = None,
-              detalle: str | None = None) -> None:
+              detalle: str | None = None, origen: str | None = None) -> None:
     """Agrega una fila. `actor` es el usuario que hace la acción (dict con id y
     usuario), un texto ("sistema") o None si viene de la consola."""
     if accion not in ACCIONES:
@@ -92,8 +95,8 @@ def registrar(accion: str, actor: dict | str | None = None, objetivo: str | None
     conn = _connect()
     try:
         conn.execute(
-            "INSERT INTO registro (fecha, actor_id, actor, accion, objetivo, detalle) VALUES (?, ?, ?, ?, ?, ?)",
-            (_ahora(), actor_id, actor_txt, accion, objetivo, detalle))
+            "INSERT INTO registro (fecha, actor_id, actor, accion, objetivo, detalle, origen) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (_ahora(), actor_id, actor_txt, accion, objetivo, detalle, origen))
         conn.commit()
     finally:
         conn.close()
@@ -115,8 +118,8 @@ def listar(limite: int = 200, acciones: list[str] | None = None) -> list[dict]:
         conn.close()
 
 
-def fallidos_recientes(usuario: str, ventana_min: int) -> list[str]:
-    """Fechas de los ingresos fallidos con este nombre de usuario (sin
+def fallidos_recientes(usuario: str, ventana_min: int) -> list[tuple[str, str | None]]:
+    """(fecha, origen) de los ingresos fallidos con este nombre de usuario (sin
     distinguir mayúsculas) en los últimos `ventana_min` minutos, posteriores
     al último ingreso correcto o cambio de contraseña. De la más vieja a la
     más nueva."""
@@ -130,9 +133,9 @@ def fallidos_recientes(usuario: str, ventana_min: int) -> list[str]:
             "SELECT MAX(id) FROM registro WHERE accion IN ('ingreso', 'contrasena_cambiada') "
             "AND objetivo = ? COLLATE NOCASE", (usuario,)).fetchone()[0]
         filas = conn.execute(
-            "SELECT fecha FROM registro WHERE accion = 'ingreso_fallido' AND objetivo = ? COLLATE NOCASE "
+            "SELECT fecha, origen FROM registro WHERE accion = 'ingreso_fallido' AND objetivo = ? COLLATE NOCASE "
             "AND fecha >= ? AND id > ? ORDER BY id",
             (usuario, desde, ultimo_ok or 0)).fetchall()
-        return [f[0] for f in filas]
+        return [tuple(f) for f in filas]
     finally:
         conn.close()

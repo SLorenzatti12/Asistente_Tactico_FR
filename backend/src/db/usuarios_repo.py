@@ -20,8 +20,8 @@ administra el resto desde la vista "Usuarios" del dashboard.
 Cada ingreso (correcto o no) y cada cambio queda en el registro
 (registro_repo), con quién lo hizo: `actor` es el usuario de la sesión, o
 None si viene de la consola. Después de MAX_INTENTOS_FALLIDOS ingresos
-fallidos seguidos con el mismo nombre de usuario, ese nombre queda
-bloqueado hasta que el más viejo salga de la ventana de
+fallidos seguidos con el mismo nombre de usuario y desde el mismo lugar
+(o MAX_INTENTOS_EN_TOTAL desde cualquiera), ese nombre queda bloqueado hasta que el más viejo salga de la ventana de
 VENTANA_BLOQUEO_MIN minutos (un ingreso correcto o una contraseña nueva
 puesta por el admin reinician la cuenta).
 """
@@ -67,6 +67,10 @@ FUNCIONES = {
 
 MIN_LARGO_CONTRASENA = 8
 MAX_INTENTOS_FALLIDOS = 5
+# En internet, contar solo por nombre dejaría que un desconocido bloquee al DT con 5
+# intentos. Se cuenta por dirección de red, y este tope frena a quien use muchas:
+# a lo sumo 200 claves por hora para un usuario.
+MAX_INTENTOS_EN_TOTAL = 50
 VENTANA_BLOQUEO_MIN = 15
 INACTIVIDAD_MAX_MIN = 30   # la sesión se cierra sola
 
@@ -184,26 +188,29 @@ def crear_usuario(usuario: str, nombre: str, rol: str, contrasena: str, actor: d
     return creado
 
 
-def minutos_de_bloqueo(usuario: str) -> int:
-    """0 si ese nombre de usuario puede intentar ingresar; si no, los minutos
-    que faltan (redondeados para arriba) para que se desbloquee."""
+def minutos_de_bloqueo(usuario: str, origen: str | None = None) -> int:
+    """0 si ese nombre de usuario puede intentar ingresar desde `origen`; si
+    no, los minutos que faltan (redondeados para arriba) para que se desbloquee."""
     fallidos = registro_repo.fallidos_recientes(usuario.strip(), VENTANA_BLOQUEO_MIN)
-    if len(fallidos) < MAX_INTENTOS_FALLIDOS:
-        return 0
-    # Se desbloquea cuando el más viejo de los últimos N sale de la ventana.
-    desde = datetime.fromisoformat(fallidos[-MAX_INTENTOS_FALLIDOS])
-    falta = desde + timedelta(minutes=VENTANA_BLOQUEO_MIN) - datetime.now()
-    return max(1, -(-int(falta.total_seconds()) // 60))
+    minutos = 0
+    for fechas, tope in (([f for f, o in fallidos if o == origen], MAX_INTENTOS_FALLIDOS),
+                         ([f for f, _ in fallidos], MAX_INTENTOS_EN_TOTAL)):
+        if len(fechas) >= tope:
+            # Se desbloquea cuando el más viejo de los últimos N sale de la ventana.
+            falta = datetime.fromisoformat(fechas[-tope]) + timedelta(minutes=VENTANA_BLOQUEO_MIN) - datetime.now()
+            minutos = max(minutos, 1, -(-int(falta.total_seconds()) // 60))
+    return minutos
 
 
-def verificar(usuario: str, contrasena: str) -> dict | None:
+def verificar(usuario: str, contrasena: str, origen: str | None = None) -> dict | None:
     """El usuario si la contraseña es correcta y está activo; None si no.
-    Registra el intento. Lanza IngresoBloqueado si ese nombre de usuario
+    Registra el intento, con la dirección de red desde la que llegó si la
+    hay (`origen`; el dashboard de la laptop no la tiene). Lanza IngresoBloqueado si ese nombre de usuario
     tiene demasiados intentos fallidos recientes (sin mirar la contraseña)."""
     usuario = usuario.strip()
-    minutos = minutos_de_bloqueo(usuario)
+    minutos = minutos_de_bloqueo(usuario, origen)
     if minutos:
-        registro_repo.registrar("ingreso_bloqueado", None, objetivo=usuario)
+        registro_repo.registrar("ingreso_bloqueado", None, objetivo=usuario, origen=origen)
         raise IngresoBloqueado(minutos)
     conn = _connect()
     try:
@@ -214,7 +221,7 @@ def verificar(usuario: str, contrasena: str) -> dict | None:
         else:
             ok = _coincide(contrasena, row["hash_contrasena"]) and bool(row["activo"])
         if not ok:
-            registro_repo.registrar("ingreso_fallido", None, objetivo=usuario)
+            registro_repo.registrar("ingreso_fallido", None, objetivo=usuario, origen=origen)
             return None
         conn.execute("UPDATE usuarios SET ultimo_ingreso = ? WHERE id = ?",
                      (datetime.now().isoformat(timespec="seconds"), row["id"]))
@@ -222,7 +229,7 @@ def verificar(usuario: str, contrasena: str) -> dict | None:
         u = _publico(conn.execute("SELECT * FROM usuarios WHERE id = ?", (row["id"],)).fetchone())
     finally:
         conn.close()
-    registro_repo.registrar("ingreso", u, objetivo=u["usuario"])
+    registro_repo.registrar("ingreso", u, objetivo=u["usuario"], origen=origen)
     return u
 
 

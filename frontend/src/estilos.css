@@ -221,7 +221,7 @@ th small { display: block; font-weight: 400; line-height: 1.25; }
 .atajos dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; padding-top: 8px; }
 
 /* ── Vistas de una hoja ────────────────────────────── */
-.hoja { padding: 32px 20px 56px; max-width: 1360px; margin: 0 auto; display: grid; gap: 16px; }
+.hoja { padding: 32px 20px 56px; max-width: 1360px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .clips { padding-top: 10px; gap: 10px; }
 .clips-visor { display: grid; gap: 10px; }
 .clips-cuerpo { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 10px; align-items: start; }
@@ -364,6 +364,15 @@ input.minutos { width: 74px; }
   .mesa.comun.ver-todo .mesa-visor { grid-template-columns: minmax(0, 1fr); }
   .mesa.comun.ver-todo .mesa-visor > .mesa-cancha { display: grid; grid-column: 1; }
   .mesa.comun.ver-todo .cancha, .mesa.comun.ver-todo .bloque { grid-column: 1; grid-row: auto; width: 100%; }
+}
+/* Celular: para mirar, no para taguear. */
+@media (max-width: 560px) {
+  .encabezado { padding-top: 10px; }
+  .partido { order: 8; width: 100%; }
+  .partido select { flex: 1; min-width: 0; }
+  .opciones { max-width: 100%; overflow-x: auto; }
+  .hoja { padding: 22px 14px 40px; }
+  .veta-eje span:nth-child(even) { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) { button { transition: background-color 0.12s; } }
 

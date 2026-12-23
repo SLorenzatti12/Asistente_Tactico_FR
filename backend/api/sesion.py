@@ -1,10 +1,11 @@
 """Ingreso, sesión y permisos de la API. Las reglas son las del dashboard (usuarios_repo)."""
 import logging
+import os
 import secrets
 import time
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Response
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
 from src import partidos
@@ -15,6 +16,11 @@ COOKIE = "veta_sesion"
 
 # shortcut: en memoria, así que al reiniciar la API hay que volver a ingresar; pasar a la base si corre en más de un proceso.
 _sesiones: dict[str, dict] = {}   # token → {"usuario_id", "ultima"}
+
+# Instalación para mostrar el sistema (VETA_DEMO=1): cualquiera entra sin contraseña
+# como este usuario de solo lectura. Si hay un partido que no es el simulado, no se puede:
+# en esos videos hay personas reales.
+INVITADO = "invitado"
 
 
 class Credenciales(BaseModel):
@@ -66,10 +72,26 @@ UsuarioActual = Annotated[dict, Depends(usuario_actual)]
 QuienTaguea = Annotated[dict, Depends(con_permiso("taguear"))]
 
 
+def _abrir_sesion(usuario: dict, pedido: Request, response: Response) -> dict:
+    ahora = time.time()
+    # Quien cierra la pestaña sin salir deja su sesión: acá se limpian las vencidas.
+    for token in [t for t, s in list(_sesiones.items()) if ahora - s["ultima"] > usuarios_repo.INACTIVIDAD_MAX_MIN * 60]:
+        _sesiones.pop(token, None)
+    token = secrets.token_urlsafe(32)
+    _sesiones[token] = {"usuario_id": usuario["id"], "ultima": ahora}
+    # `secure` solo con https (en la laptop es http). SameSite evita que otra página use la sesión.
+    response.set_cookie(COOKIE, token, httponly=True, samesite="strict", secure=pedido.url.scheme == "https")
+    return _usuario_publico(usuario)
+
+
+def _origen(pedido: Request) -> str | None:
+    return pedido.client.host if pedido.client else None
+
+
 @router.post("/api/sesion", response_model=Usuario)
-def ingresar(credenciales: Credenciales, response: Response):
+def ingresar(credenciales: Credenciales, pedido: Request, response: Response):
     try:
-        usuario = usuarios_repo.verificar(credenciales.usuario, credenciales.contrasena)
+        usuario = usuarios_repo.verificar(credenciales.usuario, credenciales.contrasena, _origen(pedido))
     except usuarios_repo.IngresoBloqueado as e:
         raise HTTPException(429, str(e)) from None
     if usuario is None:
@@ -78,11 +100,29 @@ def ingresar(credenciales: Credenciales, response: Response):
         respaldo.respaldo_si_corresponde()
     except Exception:  # noqa: BLE001 — un respaldo fallido no puede dejar afuera al usuario
         logging.getLogger("uvicorn.error").exception("No se pudo hacer el respaldo diario de la base")
-    token = secrets.token_urlsafe(32)
-    _sesiones[token] = {"usuario_id": usuario["id"], "ultima": time.time()}
-    # Sin `secure`: es http en la propia laptop. SameSite evita que otra página use la sesión.
-    response.set_cookie(COOKIE, token, httponly=True, samesite="strict")
-    return _usuario_publico(usuario)
+    return _abrir_sesion(usuario, pedido, response)
+
+
+def _invitado() -> dict | None:
+    if os.environ.get("VETA_DEMO") != "1" or not all(n.startswith(partidos.PREFIJO_DEMO) for n in partidos.procesados()):
+        return None
+    usuario = usuarios_repo.obtener_por_usuario(INVITADO)
+    return usuario if usuario and usuario["activo"] and usuario["rol"] == "viewer" else None
+
+
+@router.get("/api/sesion/invitado", response_model=bool)
+def hay_demostracion():
+    """¿Se puede entrar como invitado? Es lo único que se responde sin sesión."""
+    return _invitado() is not None
+
+
+@router.post("/api/sesion/invitado", response_model=Usuario)
+def ingresar_como_invitado(pedido: Request, response: Response):
+    usuario = _invitado()
+    if usuario is None:
+        raise HTTPException(404, "Esta instalación no tiene demostración.")
+    registro_repo.registrar("ingreso", usuario, objetivo=INVITADO, origen=_origen(pedido))
+    return _abrir_sesion(usuario, pedido, response)
 
 
 @router.get("/api/sesion", response_model=Usuario)

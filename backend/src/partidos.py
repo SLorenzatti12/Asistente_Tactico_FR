@@ -12,6 +12,7 @@ from src.db import partido_repo
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUTS = ROOT / "data" / "outputs"
+PREFIJO_DEMO = "demo_"   # los del partido simulado (backend/scripts/crear_demo.py)
 
 
 def procesados() -> dict[str, Path]:

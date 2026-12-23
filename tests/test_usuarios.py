@@ -2,6 +2,7 @@ import sqlite3
 
 import pytest
 
+from src.db import registro_repo
 from src.db import usuarios_repo as repo
 
 CLAVE = "clave-de-prueba"
@@ -34,6 +35,20 @@ def test_bloqueo_por_intentos_fallidos(base):
         assert repo.verificar("ana", "otra-clave") is None
     with pytest.raises(repo.IngresoBloqueado):
         repo.verificar("ana", CLAVE)
+
+
+def test_un_desconocido_no_bloquea_a_otro_desde_internet(base):
+    repo.crear_usuario("ana", "Ana", "analyst", CLAVE)
+    for _ in range(repo.MAX_INTENTOS_FALLIDOS):
+        repo.verificar("ana", "otra-clave", "203.0.113.1")
+    with pytest.raises(repo.IngresoBloqueado):
+        repo.verificar("ana", CLAVE, "203.0.113.1")
+    assert repo.minutos_de_bloqueo("ana", "198.51.100.7") == 0
+    # Probar desde muchas direcciones también tiene un tope.
+    for i in range(repo.MAX_INTENTOS_EN_TOTAL - repo.MAX_INTENTOS_FALLIDOS):
+        registro_repo.registrar("ingreso_fallido", objetivo="ana", origen=f"192.0.2.{i}")
+    with pytest.raises(repo.IngresoBloqueado):
+        repo.verificar("ana", CLAVE, "198.51.100.7")
 
 
 def test_siempre_queda_un_administrador(base):

@@ -124,6 +124,42 @@
     }
    }
   },
+  "/api/sesion/invitado": {
+   "get": {
+    "summary": "Hay Demostracion",
+    "description": "¿Se puede entrar como invitado? Es lo único que se responde sin sesión.",
+    "operationId": "hay_demostracion_api_sesion_invitado_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "boolean",
+         "title": "Response Hay Demostracion Api Sesion Invitado Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Ingresar Como Invitado",
+    "operationId": "ingresar_como_invitado_api_sesion_invitado_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Usuario"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/sesion/contrasena": {
    "put": {
     "summary": "Cambiar Mi Contrasena",

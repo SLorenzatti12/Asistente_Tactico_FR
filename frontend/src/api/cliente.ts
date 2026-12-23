@@ -44,7 +44,7 @@ export async function pedir<T>(ruta: string, metodo = "GET", cuerpo?: unknown): 
       body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
     });
   } catch {
-    throw new ErrorApi(0, "No hay conexión con el sistema. Fijate que siga abierto en esta computadora.");
+    throw new ErrorApi(0, "No hay conexión con el sistema. Fijate que siga abierto, o revisá tu conexión.");
   }
   if (r.status === 204) return undefined as T;
   const datos = await r.json().catch(() => null);

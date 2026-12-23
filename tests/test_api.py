@@ -46,8 +46,8 @@ def test_sin_sesion_no_responde_nada(cliente):
     """Todas las rutas del contrato, incluidas las que se agreguen después."""
     for ruta, metodos in cliente.get("/openapi.json").json()["paths"].items():
         for metodo in metodos:
-            if (metodo, ruta) == ("post", "/api/sesion"):
-                continue
+            if (metodo, ruta) in {("post", "/api/sesion"), ("get", "/api/sesion/invitado"), ("post", "/api/sesion/invitado")}:
+                continue   # son para entrar
             url = re.sub(r"\{\w+\}", "1", ruta.replace("{match_name}", "p_t1"))
             assert cliente.request(metodo, url).status_code == 401, (metodo, ruta)
 
@@ -56,12 +56,34 @@ def test_ingresar_y_salir(cliente):
     r = _ingresar(cliente)
     assert "taguear" in r.json()["permisos"] and "hash_contrasena" not in r.json()
     cookie = r.headers["set-cookie"].lower()
-    assert "httponly" in cookie and "samesite=strict" in cookie
+    assert "httponly" in cookie and "samesite=strict" in cookie and "secure" not in cookie   # http en la laptop
     assert cliente.get("/api/sesion").json()["usuario"] == "analyst"
     token = cliente.cookies[sesion.COOKIE]
     assert cliente.delete("/api/sesion").status_code == 204
     cliente.cookies.set(sesion.COOKIE, token)   # el token viejo ya no sirve
     assert cliente.get("/api/sesion").status_code == 401
+
+
+def test_con_https_la_cookie_no_viaja_sin_cifrar(cliente):
+    cliente.base_url = "https://veta.example"
+    assert "secure" in _ingresar(cliente).headers["set-cookie"].lower()
+
+
+def test_invitado_solo_en_una_demostracion(cliente, monkeypatch):
+    url, reales = "/api/sesion/invitado", partidos.OUTPUTS
+    monkeypatch.delenv("VETA_DEMO", raising=False)
+    invitado = usuarios_repo.crear_usuario("invitado", "Invitado", "viewer", CLAVE)
+    assert cliente.get(url).json() is False and cliente.post(url).status_code == 404
+    monkeypatch.setenv("VETA_DEMO", "1")
+    assert cliente.get(url).json() is False and cliente.post(url).status_code == 404   # hay partidos reales
+    for tiempo in ("t1", "t2"):
+        (reales / f"p_{tiempo}_coords_field.parquet").rename(reales / f"demo_{tiempo}_coords_field.parquet")
+    assert cliente.get(url).json() is True
+    assert cliente.post(url).json()["permisos"] == ["ver_semaforo"]
+    assert cliente.get("/api/partidos").status_code == 200
+    assert cliente.post("/api/partidos/demo_t1/paradas/alternar", json={"t": 1}).status_code == 403
+    usuarios_repo.cambiar_rol(invitado["id"], "analyst")   # con otro rol no se entra sin contraseña
+    assert cliente.post(url).status_code == 404
 
 
 def test_ingreso_bloqueado(cliente):
