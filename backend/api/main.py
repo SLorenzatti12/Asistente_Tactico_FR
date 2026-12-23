@@ -4,7 +4,7 @@ API del backend: partidos, posiciones, video, tags y paradas
 Correr con:
     python3 backend/api/main.py        # http://127.0.0.1:8000 (solo esta laptop)
 El resto está en sesion.py (ingreso y permisos), analisis.py (jugadores y
-patrones) y club.py (semáforo, plantel y usuarios). También sirve la interfaz,
+patrones), club.py (semáforo, plantel y usuarios) y cargas.py (procesar un video). También sirve la interfaz,
 si está compilada (frontend/dist, con `npm run build`).
 
 El contrato es el OpenAPI que FastAPI arma con los modelos de estos archivos:
@@ -30,11 +30,12 @@ from pydantic import BaseModel, Field
 _BACKEND = Path(__file__).resolve().parents[1]
 if str(_BACKEND) not in sys.path:
     sys.path.insert(0, str(_BACKEND))
-from api import analisis, club, sesion  # noqa: E402
+from api import analisis, cargas, club, sesion  # noqa: E402
 from api.posiciones import Posiciones, armar_posiciones  # noqa: E402
 from api.sesion import NombrePartido, QuienTaguea, UsuarioActual  # noqa: E402
-from src import partidos  # noqa: E402
+from src import partidos, procesamiento  # noqa: E402
 from src.db import (  # noqa: E402
+    estadio_repo,
     eventos_repo,
     partido_repo,
     revision_patrones_repo,
@@ -48,15 +49,17 @@ from src.db import (  # noqa: E402
 async def _al_arrancar(_app):
     usuarios_repo.init_usuarios_table()
     eventos_repo.init_db()
+    estadio_repo.init_estadios_table()
     partido_repo.init_partidos_table()
     revision_patrones_repo.init_revision_table()
     roster_repo.init_roster_table()
     semaforo_repo.init_semaforo_tables()
     yield
+    procesamiento.apagar()
 
 
 app = FastAPI(title="Veta Analytics", lifespan=_al_arrancar)
-for _modulo in (sesion, analisis, club):
+for _modulo in (sesion, analisis, club, cargas):
     app.include_router(_modulo.router)
 
 

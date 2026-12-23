@@ -21,7 +21,7 @@ La fuente de verdad sobre arquitectura y decisiones es `docs/context/` (en parti
 ## Cómo se usa
 
 1. **Filmar** el partido con una cámara fija, lateral y sin operador (un celular en un trípode alcanza). Un video por tiempo.
-2. **Procesar** cada video por consola: detección y seguimiento, calibración a metros y análisis. Corre solo, sin intervención.
+2. **Procesar** cada video: detección y seguimiento, calibración a metros y análisis. Desde la interfaz nueva ("Cargar un partido") o por consola.
 3. **Revisar** en el dashboard: la Mesa táctica muestra el video y la cancha 2D al mismo tiempo, y Patrones lleva directo a los momentos para revisar.
 4. **Taguear y valorar:** el analista marca jugadas y paradas mientras mira; el cuerpo técnico ve los clips y carga minutos y valoraciones en el Semáforo.
 
@@ -130,7 +130,15 @@ Al abrir el dashboard aparece el partido `demo_field`, sin video: solo la cancha
 
 ## Procesar un partido
 
-Las etapas se corren por consola, una vez por video. Los comandos completos, con todas sus opciones, están en `CLAUDE.md` ("Setup y comandos").
+**Desde la interfaz nueva**, sin consola: menú del usuario → **Cargar un partido** (administrador y analista). Se puede cerrar la página mientras procesa, pero no apagar la computadora.
+
+1. Subir el video, uno por tiempo, y decir en qué estadio se jugó (las medidas se cargan una sola vez).
+2. Elegir la franja de la imagen que ocupa la cancha. Ahí empieza a procesar (~80 min por 90 min de video en una Mac con Apple Silicon).
+3. Mientras tanto, marcar la cancha: se elige un punto en el dibujo y se toca ese mismo lugar en la imagen. **Hacen falta 6 y conviene marcar 8 o 9**, repartidos. La pantalla dibuja las líneas y dice si calzan; igual hay que mirarlas. En el 2.º tiempo se pueden traer los puntos del 1.º.
+
+Hace falta la instalación completa, con el detector y `ROBOFLOW_API_KEY` en el `.env`. Si falta algo, la pantalla lo dice. Se probó con un partido real, pero **con las detecciones ya guardadas: el detector todavía no se corrió desde ahí**.
+
+**Por consola**, las mismas etapas una por una. Hace falta para lo que la pantalla no hace: cortar un archivo con los dos tiempos, o corregir la calibración si la cámara se movió. Los comandos completos, con todas sus opciones, están en `CLAUDE.md` ("Setup y comandos").
 
 ```bash
 export ROBOFLOW_API_KEY="..."                                           # solo esta etapa la necesita
@@ -164,7 +172,7 @@ Lo que cambia entre instalaciones va en variables de entorno o en un `.env` (cop
 
 | Variable | Para qué | ¿Obligatoria? |
 |---|---|---|
-| `ROBOFLOW_API_KEY` | Detección en `run_inference.py` | Solo para procesar videos nuevos |
+| `ROBOFLOW_API_KEY` | El detector de jugadores. La interfaz nueva la lee del `.env`; por consola, hay que exportarla | Solo para procesar videos nuevos |
 | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Sync a la nube (`backend/scripts/sync_to_cloud.py`). La clave **secreta**: con RLS activada (`backend/db/rls_cloud.sql`) es la única con acceso. Solo en la máquina que sincroniza | No |
 | `SUPABASE_KEY` | La clave pública; solo para `backend/scripts/verificar_rls.py`, que comprueba que no tiene acceso | No |
 | `ANALIZADOR_DIR_RESPALDOS` | Dónde guardar los respaldos (por defecto `data/respaldos/`) | No; recomendado: otro disco |

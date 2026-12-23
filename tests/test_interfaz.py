@@ -2,7 +2,9 @@
 
 Necesita la interfaz compilada (`npm run build` en frontend/) y el navegador
 (`python3 -m playwright install chromium`). Sin la compilación, se saltea."""
+import json
 import socket
+import sys
 import threading
 import time
 
@@ -12,9 +14,11 @@ import pytest
 
 from api import analisis, sesion
 from api import main as api
-from src import partidos
+from src import partidos, procesamiento
 from src.db import eventos_repo, partido_repo, revision_patrones_repo, semaforo_repo, usuarios_repo
+from src.homography import calibrate
 from test_api_analisis import _partido
+from test_cargas import PUNTOS, crear_demo
 
 uvicorn = pytest.importorskip("uvicorn")
 sync_api = pytest.importorskip("playwright.sync_api")
@@ -397,6 +401,83 @@ def test_usuarios_y_contrasena(abrir):
     sesion._sesiones.clear()
     _ir(p, "Clips")
     p.get_by_text("La sesión se cerró").wait_for()
+
+
+def test_cargar_un_partido(abrir, tmp_path, monkeypatch):
+    """De elegir el archivo a abrir el partido. Los pasos solo copian archivos: lo que hacen se prueba en test_cargas.py."""
+    video, hecho = tmp_path / "IMG_1.mp4", tmp_path / "p_t1_coords_field.parquet"
+    v = cv2.VideoWriter(str(video), cv2.VideoWriter_fourcc(*"mp4v"), 10, (crear_demo.W, crear_demo.H))
+    for _ in range(100):
+        v.write(crear_demo._fondo())
+    v.release()
+
+    def comando(nombre, paso):
+        de, a = {"recortar": (procesamiento.VIDEOS / f"{nombre}_original.mp4", procesamiento._recorte(nombre)),
+                 "detectar": (hecho, procesamiento._salida(nombre, "coords.parquet")),
+                 "calibrar": (procesamiento._puntos(nombre), procesamiento._salida(nombre, "homography.json")),
+                 "ubicar": (hecho, procesamiento._salida(nombre, "coords_field.parquet"))}[paso]
+        return [sys.executable, "-c", "import shutil, sys; shutil.copy(*sys.argv[1:])", str(de), str(a)]
+    monkeypatch.setattr(procesamiento, "VIDEOS", tmp_path / "videos")
+    monkeypatch.setattr(procesamiento, "CALIBRACION", tmp_path / "calibracion")
+    monkeypatch.setattr(procesamiento, "impedimento", lambda: None)
+    monkeypatch.setattr(procesamiento, "_clave_del_detector", lambda: "x")
+    monkeypatch.setattr(procesamiento, "_comando", comando)
+
+    p = abrir("coach")   # no gestiona partidos
+    p.locator(".usuario").click()
+    assert p.get_by_role("button", name="Salir").is_visible() and p.get_by_role("button", name="Cargar un partido").count() == 0
+    p = abrir("analyst")
+    p.locator(".usuario").click()
+    p.get_by_role("button", name="Cargar un partido").click()
+    p.get_by_role("button", name="Agregar un video").click()
+    p.get_by_label("Video", exact=True).set_input_files(video)
+    p.get_by_placeholder("Local vs Visitante").fill("Tercero vs Cuarto")
+    p.get_by_label("Nombre del estadio").fill("Prueba")
+    p.get_by_label("Largo, en metros").fill("105")
+    p.get_by_label("Ancho, en metros").fill("68")
+    p.get_by_role("button", name="Subir el video").click()
+
+    # La franja se mueve arrastrando sobre la imagen o con los controles.
+    arriba, imagen = p.get_by_label("Borde de arriba"), p.locator("svg.imagen")
+    arriba.wait_for()
+    caja = imagen.bounding_box()
+    p.mouse.move(caja["x"] + 200, caja["y"] + 5)
+    p.mouse.down()
+    p.mouse.move(caja["x"] + 200, caja["y"] + caja["height"] / 4, steps=3)
+    p.mouse.up()
+    assert abs(int(arriba.input_value()) - crear_demo.H / 4) <= 2
+    arriba.press("Home")
+    assert arriba.input_value() == "0"
+    p.get_by_role("button", name="Empezar a procesar").click()
+
+    p.get_by_role("article", name="Tercero vs Cuarto").get_by_role("button", name="Marcar la cancha").click()
+    referencias, botones = calibrate.puntos_referencia(), p.locator(".esquema button")
+    botones.first.wait_for()
+    nombres = botones.evaluate_all("(b) => b.map((x) => x.ariaLabel)")
+    assert len(set(nombres)) == len(referencias) and not any("_" in n for n in nombres)   # cada punto, con un nombre que se entienda
+    guardar = p.get_by_role("button", name="Guardar la cancha")
+    for nombre in PUNTOS:
+        assert guardar.is_disabled()
+        botones.nth(list(referencias).index(nombre)).click()
+        caja, (x, y) = imagen.bounding_box(), crear_demo._pixel(*referencias[nombre])[0].tolist()
+        p.mouse.click(caja["x"] + x * caja["width"] / crear_demo.W, caja["y"] + y * caja["height"] / crear_demo.H)
+        if nombre == PUNTOS[4]:
+            p.get_by_text(f"5 de {procesamiento.MIN_PUNTOS} puntos").wait_for()
+    p.get_by_text("Calza.").wait_for()
+    p.locator(".lupa").press("ArrowRight")
+    p.locator(".lupa").press("ArrowRight")
+    p.get_by_text("Calza.").wait_for()
+    _esperar(guardar.is_enabled, "se probó el último cambio")
+    guardar.click()
+
+    abrir_partido = p.get_by_role("button", name="Abrir el partido")
+    abrir_partido.wait_for()
+    marcados = json.loads((procesamiento.CALIBRACION / "tercero_vs_cuarto_t1_puntos.json").read_text())["puntos"]
+    for m in marcados:
+        assert np.allclose(m["px"], crear_demo._pixel(*referencias[m["nombre"]])[0], atol=2.5), m
+    abrir_partido.click()
+    p.locator(".mesa .cancha").wait_for()
+    assert p.locator(".partido select").evaluate("(s) => s.selectedOptions[0].text") == "Tercero vs Cuarto"
 
 
 @pytest.mark.parametrize("ancho, alto", [(1440, 900), (1024, 768), (820, 1180), (390, 844)])

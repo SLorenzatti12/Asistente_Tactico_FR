@@ -2,6 +2,7 @@ import { Activity, useCallback, useEffect, useRef, useState, type ReactNode } fr
 import { pedir, rutaPartido, sesionVencida, useDatos, type Partido, type Posiciones, type Usuario } from "./api/cliente";
 import { Aviso, Cargando, Marca, Opciones, Vacio } from "./componentes/basicos";
 import { TIEMPOS } from "./lib/formato";
+import { Cargar } from "./vistas/Cargar";
 import { Clips } from "./vistas/Clips";
 import { Informe } from "./vistas/Informe";
 import { Ingreso } from "./vistas/Ingreso";
@@ -14,14 +15,17 @@ import { CambiarContrasena, Usuarios } from "./vistas/Usuarios";
 const VISTAS = { mesa: "Mesa táctica", clips: "Clips", patrones: "Patrones", jugadores: "Jugadores", semaforo: "Semáforo", informe: "Informe" };
 type Vista = keyof typeof VISTAS;
 type VistaDelTiempo = Exclude<Vista, "informe">;   // el informe es del partido entero
-type Lugar = Vista | "usuarios";   // Usuarios no es del partido: se abre desde el menú
+type Aparte = "usuarios" | "cargar";   // no son de un partido: se abren desde el menú
+type Lugar = Vista | Aparte;
+const PERMISO: Record<Aparte, string> = { usuarios: "administrar_usuarios", cargar: "gestionar_partido" };
+const esAparte = (v: string): v is Aparte => v in PERMISO;
 
 /** La vista y el partido van en la dirección (#/mesa/<partido>): recargar o volver atrás no pierde el lugar. */
 function leerRuta(): { vista: Lugar; partido: string | null } {
   const [, v, p] = location.hash.split("/");
   let partido: string | null = null;
   try { partido = p ? decodeURIComponent(p) : null; } catch { /* dirección escrita a mano */ }
-  return { vista: v && (v in VISTAS || v === "usuarios") ? (v as Lugar) : "mesa", partido };
+  return { vista: v && (v in VISTAS || esAparte(v)) ? (v as Lugar) : "mesa", partido };
 }
 type SaltoDesde = Salto & { partido: string; desde: { vista: Vista; partido: string } };
 const ir = (vista: Lugar, partido: string) => { location.hash = `/${vista}/${encodeURIComponent(partido)}`; };
@@ -79,8 +83,8 @@ function Sistema({ usuario, onUsuario }: { usuario: Usuario; onUsuario: (u: Usua
   const posiciones = useDatos<Posiciones>(nombre && `${rutaPartido(nombre)}/posiciones`);
   const [cambiandoClave, setCambiandoClave] = useState(false);
   const salir = useCallback(() => { void pedir("/sesion", "DELETE").finally(() => onUsuario(null)); }, [onUsuario]);
-  const administra = usuario.permisos.includes("administrar_usuarios"), enUsuarios = ruta.vista === "usuarios" && administra;
-  const vista = ruta.vista === "usuarios" ? "mesa" : ruta.vista;
+  const permitido = (a: Aparte) => usuario.permisos.includes(PERMISO[a]);
+  const aparte = esAparte(ruta.vista) && permitido(ruta.vista) ? ruta.vista : null, vista = esAparte(ruta.vista) ? "mesa" : ruta.vista;
 
   // Ver un momento lleva a la Mesa táctica de su tiempo, que ofrece volver a donde se estaba.
   const [salto, setSalto] = useState<SaltoDesde | null>(null);
@@ -89,7 +93,7 @@ function Sistema({ usuario, onUsuario }: { usuario: Usuario; onUsuario: (u: Usua
     ir("mesa", enTiempo);
   };
   const elegir = (n: string) => { setSalto(null); ir(vista, n); };
-  const verInforme = vista === "informe" && !enUsuarios;
+  const verInforme = vista === "informe" && !aparte;
   const [conInforme, setConInforme] = useState(verInforme);
   if (verInforme && !conInforme) setConInforme(true);
 
@@ -107,11 +111,12 @@ function Sistema({ usuario, onUsuario }: { usuario: Usuario; onUsuario: (u: Usua
           </div>
         )}
         {nombre && <nav aria-label="Vistas">
-          {(Object.keys(VISTAS) as Vista[]).map((v) => <a key={v} href={`#/${v}/${encodeURIComponent(nombre)}`} aria-current={!enUsuarios && vista === v ? "page" : undefined}>{VISTAS[v]}</a>)}
+          {(Object.keys(VISTAS) as Vista[]).map((v) => <a key={v} href={`#/${v}/${encodeURIComponent(nombre)}`} aria-current={!aparte && vista === v ? "page" : undefined}>{VISTAS[v]}</a>)}
         </nav>}
         <button type="button" className="usuario" popoverTarget="menu-usuario">{usuario.nombre}</button>
         <div id="menu-usuario" popover="auto">
-          {administra && <button type="button" popoverTarget="menu-usuario" onClick={() => ir("usuarios", nombre ?? "")}>Usuarios</button>}
+          {permitido("cargar") && <button type="button" popoverTarget="menu-usuario" onClick={() => ir("cargar", nombre ?? "")}>Cargar un partido</button>}
+          {permitido("usuarios") && <button type="button" popoverTarget="menu-usuario" onClick={() => ir("usuarios", nombre ?? "")}>Usuarios</button>}
           <button type="button" popoverTarget="menu-usuario" onClick={() => setCambiandoClave(true)}>Cambiar mi contraseña</button>
           <button type="button" onClick={salir}>Salir</button>
         </div>
@@ -120,10 +125,11 @@ function Sistema({ usuario, onUsuario }: { usuario: Usuario; onUsuario: (u: Usua
       {conInforme && partido && <Activity key={`informe ${partido.nombre}`} mode={verInforme ? "visible" : "hidden"}>
         <Informe partido={partido} usuario={usuario.usuario} irA={irDesde("informe")} />
       </Activity>}
-      {enUsuarios ? <Usuarios yo={usuario} />
+      {aparte === "usuarios" ? <Usuarios yo={usuario} />
+        : aparte === "cargar" ? <Cargar onListo={partidos.recargar} abrir={(p) => ir("mesa", p)} />
         : partidos.error ? <main className="hoja"><Aviso texto={partidos.error} reintentar={partidos.recargar} /></main>
         : partidos.cargando ? <Cargando que="los partidos" />
-        : !nombre ? <main className="hoja"><h1>Todavía no hay partidos</h1><Vacio>Cuando quien procesa los videos termine el primero, aparece acá.</Vacio></main>
+        : !nombre ? <main className="hoja"><h1>Todavía no hay partidos</h1>{permitido("cargar") ? <div className="barra"><button type="button" className="principal" onClick={() => ir("cargar", "")}>Cargar un partido</button></div> : <Vacio>Cuando quien procesa los videos termine el primero, aparece acá.</Vacio>}</main>
         : verInforme && !posiciones.datos ? null
         : posiciones.error ? <main className="hoja"><Aviso texto={posiciones.error} reintentar={posiciones.recargar} /></main>
         : !posiciones.datos ? <Cargando que="el partido" />

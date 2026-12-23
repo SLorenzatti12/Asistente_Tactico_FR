@@ -891,7 +891,10 @@ class _Registrador:
     def homografia_a(self, idx: int):
         """(G, inliers): homografía que lleva píxeles del frame de referencia a
         los del frame `idx` (registro ORB + RANSAC), o (None, n) si no se pudo."""
-        frame = self._leer(idx)
+        return self.homografia_de(self._leer(idx))
+
+    def homografia_de(self, frame: np.ndarray | None):
+        """Como homografia_a, con la imagen ya leída."""
         if frame is None or self.d_ref is None:
             return None, 0
         k, d = self.orb.detectAndCompute(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY), None)

@@ -406,6 +406,166 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/estadios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Estadios */
+        get: operations["estadios_api_estadios_get"];
+        put?: never;
+        /** Crear Estadio */
+        post: operations["crear_estadio_api_estadios_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cargas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cargas */
+        get: operations["cargas_api_cargas_get"];
+        /**
+         * Subir
+         * @description El cuerpo es el video tal cual, para no tenerlo entero en memoria.
+         */
+        put: operations["subir_api_cargas_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cargas/{nombre}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Quitar */
+        delete: operations["quitar_api_cargas__nombre__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cargas/{nombre}/continuar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Continuar */
+        post: operations["continuar_api_cargas__nombre__continuar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cargas/{nombre}/cuadro": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cuadro */
+        get: operations["cuadro_api_cargas__nombre__cuadro_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cargas/{nombre}/encuadre": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Encuadre */
+        get: operations["encuadre_api_cargas__nombre__encuadre_get"];
+        /** Elegir Encuadre */
+        put: operations["elegir_encuadre_api_cargas__nombre__encuadre_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cargas/{nombre}/cancha": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cancha */
+        get: operations["cancha_api_cargas__nombre__cancha_get"];
+        /** Guardar Cancha */
+        put: operations["guardar_cancha_api_cargas__nombre__cancha_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cargas/{nombre}/cancha/otro-tiempo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cancha Del Otro Tiempo */
+        get: operations["cancha_del_otro_tiempo_api_cargas__nombre__cancha_otro_tiempo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cargas/{nombre}/cancha/prueba": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Probar Cancha */
+        post: operations["probar_cancha_api_cargas__nombre__cancha_prueba_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/partidos": {
         parameters: {
             query?: never;
@@ -667,6 +827,101 @@ export interface components {
              */
             valor: string | null;
         };
+        /** Cancha */
+        Cancha: {
+            /** T */
+            t: number;
+            /** Puntos */
+            puntos: components["schemas"]["Punto"][];
+            /**
+             * Ancho
+             * @description De la imagen, en píxeles
+             */
+            ancho: number;
+            /** Alto */
+            alto: number;
+            /**
+             * Minimo
+             * @description Cuántos puntos hacen falta
+             */
+            minimo: number;
+            /** Medidas */
+            medidas: {
+                [key: string]: number | string | null;
+            };
+            /**
+             * Referencias
+             * @description Dónde está cada punto en la cancha, en metros
+             */
+            referencias: {
+                [key: string]: [
+                    number,
+                    number
+                ];
+            };
+        };
+        /** CanchaNueva */
+        CanchaNueva: {
+            /** T */
+            t: number;
+            /** Puntos */
+            puntos: components["schemas"]["Punto"][];
+            /**
+             * Revisada
+             * @description Quien la marcó miró que las líneas calcen, aunque el control no dé bien
+             */
+            revisada: boolean;
+        };
+        /** Carga */
+        Carga: {
+            /** Nombre */
+            nombre: string;
+            /** Partido */
+            partido: string;
+            /**
+             * Tiempo
+             * @enum {integer}
+             */
+            tiempo: 1 | 2;
+            /** Duracion */
+            duracion: number;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "encuadre" | "en_cola" | "procesando" | "cancha" | "detenido" | "listo";
+            /** Paso */
+            paso: ("recortar" | "detectar" | "calibrar" | "ubicar" | "equipos") | null;
+            /** Porcentaje */
+            porcentaje: number | null;
+            /**
+             * Faltan
+             * @description Segundos que le quedan al paso, a este ritmo
+             */
+            faltan: number | null;
+            /** Cancha Marcada */
+            cancha_marcada: boolean;
+            /** Error */
+            error: string | null;
+            /**
+             * Sin Calibrar
+             * @description Tramos en que la cámara se movió: no entran en el análisis
+             */
+            sin_calibrar: [
+                number,
+                number
+            ][];
+        };
+        /** Cargas */
+        Cargas: {
+            /**
+             * Impedimento
+             * @description Por qué esta computadora no puede procesar videos
+             */
+            impedimento: string | null;
+            /** Cargas */
+            cargas: components["schemas"]["Carga"][];
+        };
         /** Comentario */
         Comentario: {
             /** Partido */
@@ -843,6 +1098,27 @@ export interface components {
             /** Alto */
             alto: number[];
         };
+        /**
+         * Encuadre
+         * @description Alto de la imagen que ocupa la cancha, en píxeles del video.
+         */
+        Encuadre: {
+            /** Arriba */
+            arriba: number;
+            /** Abajo */
+            abajo: number;
+        };
+        /** EncuadreSugerido */
+        EncuadreSugerido: {
+            /** Arriba */
+            arriba: number;
+            /** Abajo */
+            abajo: number;
+            /** Ancho */
+            ancho: number;
+            /** Alto */
+            alto: number;
+        };
         /** EquipoClub */
         EquipoClub: {
             /** Id */
@@ -854,6 +1130,32 @@ export interface components {
         EquipoNuevo: {
             /** Nombre */
             nombre: string;
+        };
+        /** Estadio */
+        Estadio: {
+            /** Id */
+            id: number;
+            /** Nombre */
+            nombre: string;
+            /** Largo */
+            largo: number;
+            /** Ancho */
+            ancho: number;
+        };
+        /** EstadioNuevo */
+        EstadioNuevo: {
+            /** Nombre */
+            nombre: string;
+            /**
+             * Largo
+             * @description Metros, de arco a arco
+             */
+            largo: number;
+            /**
+             * Ancho
+             * @description Metros, de lateral a lateral
+             */
+            ancho: number;
         };
         /** Estirado */
         Estirado: {
@@ -1253,6 +1555,61 @@ export interface components {
             y: number[];
             /** @description None: el video ya trae las cajas grabadas, o el parquet no tiene píxeles */
             en_video: components["schemas"]["EnVideo"] | null;
+        };
+        /** Prueba */
+        Prueba: {
+            /**
+             * Veredicto
+             * @enum {string}
+             */
+            veredicto: "ok" | "revisar" | "no_verificable";
+            /**
+             * Error
+             * @description Metros, contra las líneas que se ven en la imagen
+             */
+            error: number | null;
+            /**
+             * Corridas
+             * @description Líneas que se ven en otro lado, y a cuántos metros
+             */
+            corridas: {
+                [key: string]: number;
+            };
+            /** Verificadas */
+            verificadas: string[];
+            /**
+             * Lineas
+             * @description Cada línea sobre la imagen, en tramos
+             */
+            lineas: {
+                [key: string]: [
+                    number,
+                    number
+                ][][];
+            };
+            /**
+             * Corrimiento
+             * @description Metros que cada punto no coincide con los demás
+             */
+            corrimiento: {
+                [key: string]: number;
+            };
+        };
+        /** Punto */
+        Punto: {
+            /** Nombre */
+            nombre: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
+        /** PuntosMarcados */
+        PuntosMarcados: {
+            /** T */
+            t: number;
+            /** Puntos */
+            puntos: components["schemas"]["Punto"][];
         };
         /** Registro */
         Registro: {
@@ -2373,6 +2730,446 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Registro"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    estadios_api_estadios_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Estadio"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    crear_estadio_api_estadios_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EstadioNuevo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Estadio"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cargas_api_cargas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cargas"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    subir_api_cargas_put: {
+        parameters: {
+            query: {
+                partido: string;
+                tiempo: "1" | "2";
+                estadio: number;
+                archivo: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Carga"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quitar_api_cargas__nombre__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nombre: string;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    continuar_api_cargas__nombre__continuar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nombre: string;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Carga"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cuadro_api_cargas__nombre__cuadro_get: {
+        parameters: {
+            query: {
+                t: number;
+            };
+            header?: never;
+            path: {
+                nombre: string;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    encuadre_api_cargas__nombre__encuadre_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nombre: string;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncuadreSugerido"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    elegir_encuadre_api_cargas__nombre__encuadre_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nombre: string;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Encuadre"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Carga"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancha_api_cargas__nombre__cancha_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nombre: string;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cancha"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    guardar_cancha_api_cargas__nombre__cancha_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nombre: string;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CanchaNueva"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Carga"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancha_del_otro_tiempo_api_cargas__nombre__cancha_otro_tiempo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nombre: string;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PuntosMarcados"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    probar_cancha_api_cargas__nombre__cancha_prueba_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nombre: string;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PuntosMarcados"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Prueba"];
                 };
             };
             /** @description Validation Error */

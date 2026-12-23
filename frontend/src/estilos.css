@@ -366,6 +366,52 @@ input.minutos { width: 74px; }
 .lista-botones .acciones { gap: 4px; }
 .lista-botones .acciones button { padding: 3px 9px; min-height: 30px; font-size: 0.9rem; }
 
+/* ── Cargar un partido ─────────────────────────────── */
+.carga { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 12px 24px; padding: 18px 20px; border-radius: 12px; background: var(--pizarra-1); }
+.carga > div:first-child { display: grid; gap: 6px; flex: 1 1 340px; }
+.carga .acciones { flex-wrap: wrap; }
+.avance { display: grid; gap: 8px; max-width: 520px; }
+progress { appearance: none; width: 100%; height: 8px; border: 0; border-radius: 4px; overflow: hidden; background: var(--pizarra-3); }
+progress::-webkit-progress-bar { background: var(--pizarra-3); }
+progress::-webkit-progress-value { background: var(--acento); }
+progress::-moz-progress-bar { background: var(--acento); }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.imagen { display: block; width: 100%; max-height: 62vh; border-radius: 12px; background: var(--pizarra-1); touch-action: none; }
+.imagen[data-elegido] { cursor: crosshair; }
+.franja { cursor: ns-resize; }
+.franja .afuera { fill: var(--pizarra-0); opacity: 0.72; }
+.franja .borde { stroke: var(--acento); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.imagen polyline { fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.linea-bien { stroke: var(--acento); } .linea-corrida { stroke: var(--rojo); } .linea-sin-ver { stroke: var(--tiza); stroke-dasharray: 5 4; opacity: 0.75; }
+/* Con borde oscuro: tiene que verse sobre el pasto y sobre las líneas de cal. */
+.cruz { fill: none; stroke: var(--tiza); stroke-width: 2; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 1px var(--pizarra-0)) drop-shadow(0 0 1px var(--pizarra-0)); }
+.cruz.elegida { stroke: var(--acento); }
+.marcar-controles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 28px; }
+/* Se va y viene entre el dibujo y la imagen por cada punto: los dos tienen que estar a la vista. */
+.marcar { padding-block: 14px 16px; gap: 10px; max-width: 1600px; }
+.marcar-titulo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; }
+.marcar-titulo h1 { font-size: 1.5rem; }
+.marcar-cuerpo { display: grid; grid-template-columns: 480px minmax(0, 1fr); gap: 16px 28px; align-items: start; }
+.marcar-lado { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px 28px; align-items: start; }
+@media (min-width: 1101px) {
+  .marcar-panoramico .imagen, .marcar-comun .imagen { position: sticky; top: 0; z-index: 2; }
+  .marcar-comun { grid-template-columns: minmax(0, 1fr) 480px; grid-template-rows: auto auto auto 1fr; align-items: start; }
+  .marcar-comun > .marcar-titulo { grid-column: 1 / -1; }
+  .marcar-comun .imagen { max-height: none; }
+  .marcar-comun .marcar-cuerpo { grid-column: 2; grid-row: 2 / 5; grid-template-columns: minmax(0, 1fr); }
+}
+.esquema { position: relative; min-width: 0; }
+.esquema button { position: absolute; width: 24px; height: 24px; min-height: 0; margin: -12px 0 0 -12px; padding: 0; border-radius: 50%; background: none; display: grid; place-items: center; }
+.esquema button::before { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--apagado); background: var(--pasto); }
+.esquema button:hover:not(:disabled) { background: none; }
+.esquema button:hover::before { border-color: var(--tiza); }
+.esquema .marcado::before { background: var(--tiza); border-color: var(--tiza); }
+.esquema button[aria-pressed="true"]::before { width: 15px; height: 15px; background: var(--acento); border-color: var(--acento); }
+.lupa { display: block; width: 100%; max-width: 370px; border-radius: 8px; cursor: crosshair; touch-action: none; }
+.lupa image { image-rendering: pixelated; }
+.marcar-control { display: grid; gap: 8px; max-width: 60ch; justify-items: start; }
+
 /* ── Informe: una hoja que se lee, se comparte y se imprime ── */
 .informe { max-width: 1100px; gap: 12px; }
 .informe section, .informe .armado { display: grid; gap: 12px; }
@@ -452,6 +498,7 @@ input.minutos { width: 74px; }
   :root { --panel: 280px; }
   .mesa-cancha { grid-template-columns: minmax(0, 1fr); }
   .clips-cuerpo { grid-template-columns: minmax(0, 1fr); }
+  .marcar-cuerpo, .marcar-controles { grid-template-columns: minmax(0, 1fr); }
   .jugadores-cuerpo, .momento { grid-template-columns: minmax(0, 1fr); }
   .jugador { position: static; order: -1; }
   .encabezado nav { order: 9; margin: 0; width: 100%; overflow-x: auto; }
@@ -473,6 +520,7 @@ input.minutos { width: 74px; }
   .partido select { flex: 1; min-width: 0; }
   .opciones { max-width: 100%; overflow-x: auto; }
   .hoja { padding: 22px 14px 40px; }
+  .marcar-cuerpo { position: relative; overflow-x: auto; } .esquema { width: 480px; }   /* más chico, los puntos no se aciertan con el dedo */
   .veta-eje span:nth-child(even) { display: none; }
   .linea { grid-template-columns: 74px minmax(0, 1fr) 36px; gap: 8px; font-size: 0.78rem; }
   .reloj .franjas span:nth-child(odd) { display: none; }

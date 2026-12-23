@@ -17,7 +17,7 @@
 
 ```
 backend/      Python: análisis, datos, API y herramientas de consola
-  api/        FastAPI: sesión, partidos y tags (main), jugadores y momentos (analisis), plantel, semáforo y usuarios (club)
+  api/        FastAPI: sesión, partidos y tags (main), jugadores y momentos (analisis), plantel, semáforo y usuarios (club), cargar un partido (cargas)
   src/        detection, homography, analysis, db, utils
   scripts/    CLIs
   db/         SQL de la nube (Supabase)

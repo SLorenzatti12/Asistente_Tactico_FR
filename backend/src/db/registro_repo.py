@@ -44,6 +44,10 @@ ACCIONES = {
     "plantel_baja": "Jugador sacado del plantel",
     "plantel_edicion": "Jugador del plantel corregido",
     "equipo_creado": "Equipo creado",
+    "estadio_creado": "Estadio creado",
+    "video_cargado": "Video cargado para procesar",
+    "video_quitado": "Video quitado antes de procesarse",
+    "cancha_marcada": "Cancha marcada sobre el video",
     "funcion_cambiada": "Función en el cuerpo técnico cambiada",
 }
 

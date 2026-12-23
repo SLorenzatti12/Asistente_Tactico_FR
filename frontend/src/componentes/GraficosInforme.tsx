@@ -19,7 +19,7 @@ function useAnimacion(duracion: number) {
   return { t, andando, ir: (a: number) => { reloj.ir(a); setT(a); }, alternar: () => { reloj.alternar(); setAndando(reloj.andando); } };
 }
 
-function Campo({ medidas, etiqueta, children }: { medidas: InformeTiempo["medidas"]; etiqueta?: string; children: ReactNode }) {
+export function Campo({ medidas, etiqueta, children }: { medidas: InformeTiempo["medidas"]; etiqueta?: string; children: ReactNode }) {
   const { largo: L, ancho: W, radio_circulo: r, distancia_penal: penal, ...m } = medidas as Medidas;
   const medialuna = Math.sqrt(Math.max(0, r * r - (m.area_grande_largo - penal) ** 2));
   const area = (x: number, s: 1 | -1, largo: number, ancho: number) => `M${x} ${(W - ancho) / 2}h${s * largo}v${ancho}h${-s * largo}`;

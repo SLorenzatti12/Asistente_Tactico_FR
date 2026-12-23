@@ -23,6 +23,7 @@ Fase 2: separar la interfaz del análisis (API en FastAPI + interfaz en React) s
 | 3. Mesa táctica nueva | hecho |
 | 4. Migrar Clips, Patrones, Jugadores, Semáforo y Usuarios | hecho |
 | Informe del partido, sin IA: gráficos animados, página para compartir y PDF (pedido de Santi) | hecho; falta la opinión de Santi y que lo use un DT |
+| Procesar un partido desde la pantalla, sin consola (elegido por el asistente, con el OK de Santi para avanzar) | hecho; **falta probarlo con el detector real** |
 | Identidad de marca (colores, tipografías y logo) | hecho; falta la opinión de un DT |
 | Mesa táctica en una pantalla y marcas dibujadas sobre el video (pedido de Santi) | hecho; falta la opinión de un DT |
 | Despliegue en un servidor (`docs/despliegue.md`) | preparado y probado con Docker en la MacBook; **en pausa** (Santi, 23/12/2026), sin ningún servidor |
@@ -30,13 +31,13 @@ Fase 2: separar la interfaz del análisis (API en FastAPI + interfaz en React) s
 
 **Los análisis de la fase 2 dan lo mismo que `v1.0` con los partidos reales.** La interfaz nueva todavía no la usó un DT: para trabajar en el club, seguir usando Streamlit.
 
-Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`", "API del backend…", "Interfaz nueva en React", "Informe del partido, sin IA", "Informe animado y página para compartir", "Identidad de marca en la interfaz nueva", "Marcas en el video y Mesa táctica en una pantalla" y "Error propio al separar las carpetas".
+Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`", "API del backend…", "Interfaz nueva en React", "Informe del partido, sin IA", "Informe animado y página para compartir", "Identidad de marca en la interfaz nueva", "Marcas en el video y Mesa táctica en una pantalla", "Procesar un partido desde la pantalla" y "Error propio al separar las carpetas".
 
 ## Verificaciones (23/12/2026, macOS, Python 3.12)
 
 | Qué | Resultado |
 |---|---|
-| Tests de Python, incluidos los del navegador (Chromium) | pasó, 114 de 114 |
+| Tests de Python, incluidos los del navegador (Chromium) | pasó, 120 de 120 |
 | Tests de la interfaz sin navegador (`npm test`) | pasó, 15 de 15 |
 | Sistema completo con Docker (`tests/despliegue.sh`), publicar Sportivo – Crecer y pasar los datos de la laptop | pasó, en contenedores locales |
 | Ancho de celular (390 px), seis vistas con el partido simulado | nada se corta; sin probar en un teléfono |
@@ -48,6 +49,7 @@ Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`
 | Jugadores y momentos de los partidos reales contra `v1.0` | idénticos |
 | Informe con Sportivo – Crecer: pantalla y página para compartir (Chromium y WebKit, 1280 y 390 px, con y sin JavaScript), PDF (Chromium) | revisado; sin probar en un teléfono ni por WhatsApp |
 | "Dónde se jugó" contra el video, en los 10 minutos más extremos | coincide |
+| Cargar los dos tiempos de Sportivo – Crecer desde la pantalla, con las detecciones guardadas (Chromium; WebKit hasta marcar la cancha) | pasó: 0,08 y 0,18 m contra la calibración vigente |
 | Firefox, tablet física, lector de pantalla | **sin probar**; Safari, el menú, Usuarios y la Mesa táctica anterior (en WebKit de Playwright pasa todo) |
 | Detección y línea base `sportivo_min` | **sin correr** en la fase 2. Tampoco se corrió el detector desde que escribe además el video sin cajas |
 | Sync con Supabase | **sin correr** |
@@ -68,6 +70,7 @@ GitHub Actions corre todos los tests en cada push: el estado se ve en la pestañ
 - **A los dos:** si procesaron un 2.º tiempo con `fase-2` antes del arreglo de `lados.py`, rehacer sus patrones.
 
 **Falta hacer:**
+- Procesar un video nuevo desde "Cargar un partido", con el detector instalado y `ROBOFLOW_API_KEY` en el `.env`.
 - Probar la instalación en un servidor real, y desde una tablet y un teléfono.
 - De antes de la fase 2: aplicar la seguridad de Supabase en el proyecto real (Nico; pasos en `8-base-de-datos-hibrida.md`), `docs/pendiente_luci.md` y `docs/pendiente_nico_medidas_cancha.md`.
 

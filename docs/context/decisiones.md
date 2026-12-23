@@ -1499,6 +1499,57 @@ Por eso se mide solo con **8 o más** (`MIN_VISTOS`), y el área no se informa. 
 - En tablet y celular la página sigue deslizando: el contenido va en una columna.
 - El aro sigue al seguimiento: si una persona cambia de número o de equipo, la marca también se equivoca. Antes el equipo no se veía sobre el video, así que esos errores ahora se notan más.
 
+## Procesar un partido desde la pantalla (23/12/2026)
+
+**Por qué:** procesar un partido pedía seis comandos de consola, así que solo podía hacerlo alguien del equipo. Es lo que más separa al sistema de un club que lo use solo. Santi dejó elegir el próximo paso y se eligió este.
+
+**Qué es:** "Cargar un partido", en el menú del usuario de la interfaz nueva, para quien gestiona partidos. Se sube el video, se elige la franja de la cancha, se marca la cancha con clics y el resto corre solo, con el avance a la vista.
+
+**Cómo está hecho:**
+- **Son los mismos comandos de consola,** cada uno en su proceso. No hay un segundo pipeline, y si el detector se cae el sistema sigue andando.
+- **En qué paso está un video se lee de los archivos que dejó cada uno.** Sobrevive a un reinicio; después hay que apretar "Continuar".
+- **Un video por vez:** el detector ocupa toda la placa gráfica.
+- **La cancha se marca mientras corre el detector,** que es lo que tarda.
+- **El video subido queda recortado y sin sonido.** El original de la persona no se toca.
+- Las cargas, las canchas marcadas y los estadios nuevos van al registro.
+
+**Cuántos puntos hay que marcar.** Medido con la calibración vigente del 1.er tiempo de Sportivo – Crecer: 300 pruebas por caso, corriendo cada punto al azar. Error de posición en la cancha, mediana / percentil 90:
+
+| Puntos | ±0,5 px | ±1 px | ±2 px |
+|---|---|---|---|
+| 4 | 2,15 / 25 m | 2,80 / 29,7 m | — |
+| **6** | 0,33 / 0,93 m | 0,42 / 0,94 m | 0,68 / 1,59 m |
+| 9 | 0,09 / 0,16 m | 0,20 / 0,33 m | 0,39 / 0,58 m |
+
+- **Cuántos puntos se marcan pesa más que la puntería.** Con 4, el mínimo matemático, la cancha sale mal aunque se marquen casi perfectos. Por eso el mínimo es 6 (`MIN_PUNTOS`) y se recomiendan 8 o 9.
+- **Tampoco se aceptan puntos juntos o casi en línea:** si correr cada punto 1 px mueve la cancha más de 1 m (`MAX_SENSIBILIDAD_M`), pide otro.
+- La lupa y las flechas ajustan de a medio píxel. Con 9 puntos no hacen falta: clics comunes sobre la imagen dieron 0,08 m contra la calibración vigente.
+
+**El control automático a veces se equivoca, y la pantalla lo dice.** Es el de `calibrate.py`, con los mismos umbrales. Se lo probó con los 9 puntos vigentes y ruido de clic, 40 veces por caso, con un error real que nunca pasó de 0,41 m:
+
+| Cuadro | Dice "revisar" sin motivo |
+|---|---|
+| 1.er tiempo | 1 de 40 |
+| 2.º tiempo | **36 de 40** |
+
+- La causa es la conocida: toma la base de los carteles por la línea de fondo derecha (ver "2° tiempo de Sportivo – Crecer").
+- Por eso la pantalla no dice que esté mal: dice qué línea mirar y qué puede ser. Para guardar sin el OK hay que marcar "Miré la imagen", y el archivo de puntos guarda que se guardó así.
+- **No se cambió ningún umbral.** Reconocer los carteles queda como mejora.
+
+**Verificado con Sportivo – Crecer, desde la pantalla:**
+- 1.er tiempo con clics comunes: 0,08 m de mediana contra la calibración vigente. 2.º tiempo con los puntos traídos del 1.º: 0,18 m.
+- Desde que se guarda la cancha, con la detección hecha: 37 y 56 s por tiempo.
+- El recorte, sobre un minuto del video original del iPhone (1920 × 1080): 8 s, unos 4 min para un tiempo entero.
+- Chromium de punta a punta; WebKit hasta marcar la cancha. axe, 0 problemas en las tres pantallas y a 390 px. Entra en 1440 × 900 sin deslizar; más chico, la imagen queda fija arriba.
+- Tests: de punta a punta por la API con el partido simulado (posiciones a menos de 0,3 m, más del 95 % de los equipos bien), lo que sale mal, y el recorrido en el navegador.
+
+**Límites:**
+- **El detector real no se corrió desde la pantalla.** En las pruebas se usaron las detecciones guardadas: el entorno de desarrollo no lo tiene instalado. Es lo primero que hay que probar.
+- **Si la cámara se movió,** esos tramos quedan fuera del análisis y la pantalla dice cuáles. Corregirlos (`--propagar-tramo`, `--excluir`) sigue siendo por consola, y volver a marcar la cancha los borra. Al 1.er tiempo de Sportivo – Crecer le pasa desde las 19:40.
+- **Los partidos procesados por consola no aparecen,** por lo mismo.
+- **No se midió cuánto mejora la detección el recorte.** Se recomienda porque así se procesaron los partidos que ya hay.
+- Un archivo con los dos tiempos se corta antes, con `cortar_video.py`.
+
 ## Error propio al separar las carpetas: el control de lado entre tiempos no corría (22/12/2026)
 
 - **Qué pasaba:** al mover `src/` a `backend/src/`, `lados.py` quedó buscando el otro tiempo en `backend/data/outputs`, que no existe. `control_entre_tiempos` devolvía "sin dato" y no avisaba: si las etiquetas de los equipos hubieran estado cruzadas entre tiempos, los patrones del 2.º se habrían calculado igual.

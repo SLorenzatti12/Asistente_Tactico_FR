@@ -19,7 +19,7 @@ video → detección → análisis  ──ssh──▶  Caddy (https) → API + 
                                         celular, tablet o computadora ───────┘
 ```
 
-**Los videos se procesan en la laptop**, como hasta ahora: la detección necesita la placa gráfica. Al servidor va el resultado, ~65 MB por tiempo.
+**Los videos se procesan en la laptop**, por consola o desde "Cargar un partido": la detección necesita la placa gráfica, y en el servidor esa pantalla avisa que falta el detector. Al servidor va el resultado, ~65 MB por tiempo.
 
 ## 1. El servidor
 

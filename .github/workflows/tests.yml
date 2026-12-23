@@ -30,6 +30,7 @@ jobs:
       - run: npm ci && npm test && npm run build
         working-directory: frontend
       - run: python -m playwright install --with-deps chromium
+      - run: sudo apt-get install -y ffmpeg   # si falta, los tests de cargar un partido se saltean
       # Después de compilar la interfaz: sin eso, sus tests se saltean.
       - run: python -m pytest
 

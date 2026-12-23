@@ -22,6 +22,13 @@ export type JugadorPlantel = E["JugadorPlantel"];
 export type Importados = E["Importados"];
 export type Cuenta = E["Cuenta"];
 export type Registro = E["Registro"];
+export type Estadio = E["Estadio"];
+export type Carga = E["Carga"];
+export type Cargas = E["Cargas"];
+export type Encuadre = E["EncuadreSugerido"];
+export type Cancha = E["Cancha"];
+export type PuntoMarcado = E["Punto"];
+export type Prueba = E["Prueba"];
 export type Equipo = "home" | "away";
 
 export class ErrorApi extends Error {
@@ -51,6 +58,23 @@ export async function pedir<T>(ruta: string, metodo = "GET", cuerpo?: unknown): 
   if (r.ok) return datos as T;
   if (r.status === 401 && ruta !== "/sesion") sesionVencida.dispatchEvent(new Event("vencida"));
   throw new ErrorApi(r.status, typeof datos?.detail === "string" ? datos.detail : "Algo falló. Probá de nuevo.");
+}
+
+/** El archivo va tal cual, sin pasar por la memoria. Con XMLHttpRequest porque fetch no dice cuánto lleva subido. */
+export function subirVideo(datos: { partido: string; tiempo: string; estadio: string }, archivo: File, avance: (porcentaje: number) => void): Promise<Carga> {
+  return new Promise((listo, fallo) => {
+    const r = new XMLHttpRequest();
+    r.open("PUT", `/api/cargas?${new URLSearchParams({ ...datos, archivo: archivo.name })}`);
+    r.responseType = "json";
+    r.upload.onprogress = (e) => { if (e.lengthComputable) avance(Math.round((e.loaded / e.total) * 100)); };
+    r.onload = () => {
+      if (r.status === 201) return listo(r.response as Carga);
+      if (r.status === 401) sesionVencida.dispatchEvent(new Event("vencida"));
+      fallo(new ErrorApi(r.status, typeof r.response?.detail === "string" ? r.response.detail : "No se pudo subir el video. Probá de nuevo."));
+    };
+    r.onerror = () => fallo(new ErrorApi(0, "Se cortó la subida. Fijate que el sistema siga abierto y que haya lugar en el disco."));
+    r.send(archivo);
+  });
 }
 
 export const rutaPartido = (nombre: string) => `/partidos/${encodeURIComponent(nombre)}`;

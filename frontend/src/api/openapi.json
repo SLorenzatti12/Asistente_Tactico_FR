@@ -1584,6 +1584,762 @@
     }
    }
   },
+  "/api/estadios": {
+   "get": {
+    "summary": "Estadios",
+    "operationId": "estadios_api_estadios_get",
+    "parameters": [
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Estadio"
+         },
+         "title": "Response Estadios Api Estadios Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Crear Estadio",
+    "operationId": "crear_estadio_api_estadios_post",
+    "parameters": [
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EstadioNuevo"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Estadio"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/cargas": {
+   "get": {
+    "summary": "Cargas",
+    "operationId": "cargas_api_cargas_get",
+    "parameters": [
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Cargas"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "summary": "Subir",
+    "description": "El cuerpo es el video tal cual, para no tenerlo entero en memoria.",
+    "operationId": "subir_api_cargas_put",
+    "parameters": [
+     {
+      "name": "partido",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 80,
+       "title": "Partido"
+      }
+     },
+     {
+      "name": "tiempo",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "enum": [
+        "1",
+        "2"
+       ],
+       "type": "string",
+       "title": "Tiempo"
+      }
+     },
+     {
+      "name": "estadio",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Estadio"
+      }
+     },
+     {
+      "name": "archivo",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "maxLength": 300,
+       "title": "Archivo"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Carga"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/cargas/{nombre}": {
+   "delete": {
+    "summary": "Quitar",
+    "operationId": "quitar_api_cargas__nombre__delete",
+    "parameters": [
+     {
+      "name": "nombre",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Nombre"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/cargas/{nombre}/continuar": {
+   "post": {
+    "summary": "Continuar",
+    "operationId": "continuar_api_cargas__nombre__continuar_post",
+    "parameters": [
+     {
+      "name": "nombre",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Nombre"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Carga"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/cargas/{nombre}/cuadro": {
+   "get": {
+    "summary": "Cuadro",
+    "operationId": "cuadro_api_cargas__nombre__cuadro_get",
+    "parameters": [
+     {
+      "name": "nombre",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Nombre"
+      }
+     },
+     {
+      "name": "t",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "number",
+       "maximum": 21600,
+       "minimum": 0,
+       "title": "T"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/cargas/{nombre}/encuadre": {
+   "get": {
+    "summary": "Encuadre",
+    "operationId": "encuadre_api_cargas__nombre__encuadre_get",
+    "parameters": [
+     {
+      "name": "nombre",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Nombre"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EncuadreSugerido"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "summary": "Elegir Encuadre",
+    "operationId": "elegir_encuadre_api_cargas__nombre__encuadre_put",
+    "parameters": [
+     {
+      "name": "nombre",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Nombre"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Encuadre"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Carga"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/cargas/{nombre}/cancha": {
+   "get": {
+    "summary": "Cancha",
+    "operationId": "cancha_api_cargas__nombre__cancha_get",
+    "parameters": [
+     {
+      "name": "nombre",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Nombre"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Cancha"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "summary": "Guardar Cancha",
+    "operationId": "guardar_cancha_api_cargas__nombre__cancha_put",
+    "parameters": [
+     {
+      "name": "nombre",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Nombre"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CanchaNueva"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Carga"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/cargas/{nombre}/cancha/otro-tiempo": {
+   "get": {
+    "summary": "Cancha Del Otro Tiempo",
+    "operationId": "cancha_del_otro_tiempo_api_cargas__nombre__cancha_otro_tiempo_get",
+    "parameters": [
+     {
+      "name": "nombre",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Nombre"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PuntosMarcados"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/cargas/{nombre}/cancha/prueba": {
+   "post": {
+    "summary": "Probar Cancha",
+    "operationId": "probar_cancha_api_cargas__nombre__cancha_prueba_post",
+    "parameters": [
+     {
+      "name": "nombre",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Nombre"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PuntosMarcados"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Prueba"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/partidos": {
    "get": {
     "summary": "Listar Partidos",
@@ -2592,6 +3348,268 @@
     ],
     "title": "CambioSemaforo"
    },
+   "Cancha": {
+    "properties": {
+     "t": {
+      "type": "number",
+      "maximum": 21600.0,
+      "minimum": 0.0,
+      "title": "T"
+     },
+     "puntos": {
+      "items": {
+       "$ref": "#/components/schemas/Punto"
+      },
+      "type": "array",
+      "maxItems": 40,
+      "title": "Puntos"
+     },
+     "ancho": {
+      "type": "integer",
+      "title": "Ancho",
+      "description": "De la imagen, en píxeles"
+     },
+     "alto": {
+      "type": "integer",
+      "title": "Alto"
+     },
+     "minimo": {
+      "type": "integer",
+      "title": "Minimo",
+      "description": "Cuántos puntos hacen falta"
+     },
+     "medidas": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "type": "object",
+      "title": "Medidas"
+     },
+     "referencias": {
+      "additionalProperties": {
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array",
+       "maxItems": 2,
+       "minItems": 2
+      },
+      "type": "object",
+      "title": "Referencias",
+      "description": "Dónde está cada punto en la cancha, en metros"
+     }
+    },
+    "type": "object",
+    "required": [
+     "t",
+     "puntos",
+     "ancho",
+     "alto",
+     "minimo",
+     "medidas",
+     "referencias"
+    ],
+    "title": "Cancha"
+   },
+   "CanchaNueva": {
+    "properties": {
+     "t": {
+      "type": "number",
+      "maximum": 21600.0,
+      "minimum": 0.0,
+      "title": "T"
+     },
+     "puntos": {
+      "items": {
+       "$ref": "#/components/schemas/Punto"
+      },
+      "type": "array",
+      "maxItems": 40,
+      "title": "Puntos"
+     },
+     "revisada": {
+      "type": "boolean",
+      "title": "Revisada",
+      "description": "Quien la marcó miró que las líneas calcen, aunque el control no dé bien"
+     }
+    },
+    "type": "object",
+    "required": [
+     "t",
+     "puntos",
+     "revisada"
+    ],
+    "title": "CanchaNueva"
+   },
+   "Carga": {
+    "properties": {
+     "nombre": {
+      "type": "string",
+      "title": "Nombre"
+     },
+     "partido": {
+      "type": "string",
+      "title": "Partido"
+     },
+     "tiempo": {
+      "type": "integer",
+      "enum": [
+       1,
+       2
+      ],
+      "title": "Tiempo"
+     },
+     "duracion": {
+      "type": "number",
+      "title": "Duracion"
+     },
+     "estado": {
+      "type": "string",
+      "enum": [
+       "encuadre",
+       "en_cola",
+       "procesando",
+       "cancha",
+       "detenido",
+       "listo"
+      ],
+      "title": "Estado"
+     },
+     "paso": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "recortar",
+         "detectar",
+         "calibrar",
+         "ubicar",
+         "equipos"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Paso"
+     },
+     "porcentaje": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Porcentaje"
+     },
+     "faltan": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Faltan",
+      "description": "Segundos que le quedan al paso, a este ritmo"
+     },
+     "cancha_marcada": {
+      "type": "boolean",
+      "title": "Cancha Marcada"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "sin_calibrar": {
+      "items": {
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array",
+       "maxItems": 2,
+       "minItems": 2
+      },
+      "type": "array",
+      "title": "Sin Calibrar",
+      "description": "Tramos en que la cámara se movió: no entran en el análisis"
+     }
+    },
+    "type": "object",
+    "required": [
+     "nombre",
+     "partido",
+     "tiempo",
+     "duracion",
+     "estado",
+     "paso",
+     "porcentaje",
+     "faltan",
+     "cancha_marcada",
+     "error",
+     "sin_calibrar"
+    ],
+    "title": "Carga"
+   },
+   "Cargas": {
+    "properties": {
+     "impedimento": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Impedimento",
+      "description": "Por qué esta computadora no puede procesar videos"
+     },
+     "cargas": {
+      "items": {
+       "$ref": "#/components/schemas/Carga"
+      },
+      "type": "array",
+      "title": "Cargas"
+     }
+    },
+    "type": "object",
+    "required": [
+     "impedimento",
+     "cargas"
+    ],
+    "title": "Cargas"
+   },
    "Comentario": {
     "properties": {
      "partido": {
@@ -3061,6 +4079,61 @@
     "title": "EnVideo",
     "description": "Dónde está cada fila en la imagen, en píxeles del video."
    },
+   "Encuadre": {
+    "properties": {
+     "arriba": {
+      "type": "integer",
+      "maximum": 10000.0,
+      "minimum": 0.0,
+      "title": "Arriba"
+     },
+     "abajo": {
+      "type": "integer",
+      "maximum": 10000.0,
+      "minimum": 0.0,
+      "title": "Abajo"
+     }
+    },
+    "type": "object",
+    "required": [
+     "arriba",
+     "abajo"
+    ],
+    "title": "Encuadre",
+    "description": "Alto de la imagen que ocupa la cancha, en píxeles del video."
+   },
+   "EncuadreSugerido": {
+    "properties": {
+     "arriba": {
+      "type": "integer",
+      "maximum": 10000.0,
+      "minimum": 0.0,
+      "title": "Arriba"
+     },
+     "abajo": {
+      "type": "integer",
+      "maximum": 10000.0,
+      "minimum": 0.0,
+      "title": "Abajo"
+     },
+     "ancho": {
+      "type": "integer",
+      "title": "Ancho"
+     },
+     "alto": {
+      "type": "integer",
+      "title": "Alto"
+     }
+    },
+    "type": "object",
+    "required": [
+     "arriba",
+     "abajo",
+     "ancho",
+     "alto"
+    ],
+    "title": "EncuadreSugerido"
+   },
    "EquipoClub": {
     "properties": {
      "id": {
@@ -3094,6 +4167,65 @@
      "nombre"
     ],
     "title": "EquipoNuevo"
+   },
+   "Estadio": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "nombre": {
+      "type": "string",
+      "title": "Nombre"
+     },
+     "largo": {
+      "type": "number",
+      "title": "Largo"
+     },
+     "ancho": {
+      "type": "number",
+      "title": "Ancho"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "nombre",
+     "largo",
+     "ancho"
+    ],
+    "title": "Estadio"
+   },
+   "EstadioNuevo": {
+    "properties": {
+     "nombre": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Nombre"
+     },
+     "largo": {
+      "type": "number",
+      "maximum": 130.0,
+      "minimum": 80.0,
+      "title": "Largo",
+      "description": "Metros, de arco a arco"
+     },
+     "ancho": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 40.0,
+      "title": "Ancho",
+      "description": "Metros, de lateral a lateral"
+     }
+    },
+    "type": "object",
+    "required": [
+     "nombre",
+     "largo",
+     "ancho"
+    ],
+    "title": "EstadioNuevo"
    },
    "Estirado": {
     "properties": {
@@ -4300,6 +5432,140 @@
     ],
     "title": "Posiciones",
     "description": "Por columnas, para que un partido entero entre en un solo pedido. El\ncuadro `i` está en el segundo `tiempos[i]`, y sus filas van de `desde[i]` a\n`desde[i + 1]` en `track`, `grupo`, `x` e `y`."
+   },
+   "Prueba": {
+    "properties": {
+     "veredicto": {
+      "type": "string",
+      "enum": [
+       "ok",
+       "revisar",
+       "no_verificable"
+      ],
+      "title": "Veredicto"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error",
+      "description": "Metros, contra las líneas que se ven en la imagen"
+     },
+     "corridas": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Corridas",
+      "description": "Líneas que se ven en otro lado, y a cuántos metros"
+     },
+     "verificadas": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Verificadas"
+     },
+     "lineas": {
+      "additionalProperties": {
+       "items": {
+        "items": {
+         "prefixItems": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "number"
+          }
+         ],
+         "type": "array",
+         "maxItems": 2,
+         "minItems": 2
+        },
+        "type": "array"
+       },
+       "type": "array"
+      },
+      "type": "object",
+      "title": "Lineas",
+      "description": "Cada línea sobre la imagen, en tramos"
+     },
+     "corrimiento": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Corrimiento",
+      "description": "Metros que cada punto no coincide con los demás"
+     }
+    },
+    "type": "object",
+    "required": [
+     "veredicto",
+     "error",
+     "corridas",
+     "verificadas",
+     "lineas",
+     "corrimiento"
+    ],
+    "title": "Prueba"
+   },
+   "Punto": {
+    "properties": {
+     "nombre": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Nombre"
+     },
+     "x": {
+      "type": "number",
+      "maximum": 20000.0,
+      "minimum": -10000.0,
+      "title": "X"
+     },
+     "y": {
+      "type": "number",
+      "maximum": 20000.0,
+      "minimum": -10000.0,
+      "title": "Y"
+     }
+    },
+    "type": "object",
+    "required": [
+     "nombre",
+     "x",
+     "y"
+    ],
+    "title": "Punto"
+   },
+   "PuntosMarcados": {
+    "properties": {
+     "t": {
+      "type": "number",
+      "maximum": 21600.0,
+      "minimum": 0.0,
+      "title": "T"
+     },
+     "puntos": {
+      "items": {
+       "$ref": "#/components/schemas/Punto"
+      },
+      "type": "array",
+      "maxItems": 40,
+      "title": "Puntos"
+     }
+    },
+    "type": "object",
+    "required": [
+     "t",
+     "puntos"
+    ],
+    "title": "PuntosMarcados"
    },
    "Registro": {
     "properties": {

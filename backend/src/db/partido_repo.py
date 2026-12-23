@@ -66,6 +66,15 @@ def set_tiempo(match_name: str, partido: str, tiempo: int) -> None:
         conn.close()
 
 
+def quitar_tiempo(match_name: str) -> None:
+    conn = _connect()
+    try:
+        conn.execute("DELETE FROM partido_tiempos WHERE match_name = ?", (match_name,))
+        conn.commit()
+    finally:
+        conn.close()
+
+
 def get_tiempo(match_name: str) -> dict | None:
     """{"match_name", "partido", "tiempo"} de este video, o None si no pertenece a un partido."""
     conn = _connect()
