@@ -1555,6 +1555,7 @@ Por eso se mide solo con **8 o más** (`MIN_VISTOS`), y el área no se informa. 
 - **Volver a marcar la cancha borra las correcciones** de las partes en que se movió la cámara: hay que confirmarlas de nuevo. Por eso los partidos procesados por consola no aparecen en la pantalla.
 - **No se midió cuánto mejora la detección el recorte.** Se recomienda porque así se procesaron los partidos que ya hay.
 - Un archivo con los dos tiempos se corta antes, con `cortar_video.py`.
+- **Una sola API por carpeta de datos.** La cola está en la memoria del proceso: con dos levantadas sobre los mismos archivos, la segunda ve el video como detenido, y "Continuar" lo procesaría dos veces.
 
 ## Error propio al separar las carpetas: el control de lado entre tiempos no corría (22/12/2026)
 
