@@ -29,6 +29,7 @@ export type Encuadre = E["EncuadreSugerido"];
 export type Cancha = E["Cancha"];
 export type PuntoMarcado = E["Punto"];
 export type Prueba = E["Prueba"];
+export type PruebaTramo = E["PruebaTramo"];
 export type Equipo = "home" | "away";
 
 export class ErrorApi extends Error {

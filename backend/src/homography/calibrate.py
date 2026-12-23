@@ -853,7 +853,7 @@ ESTABILIDAD_MIN_INLIERS = 30       # menos coincidencias → la imagen no es com
 ESTABILIDAD_RESOLUCION_SEG = 1.0   # precisión con que se ubica cada cambio
 # Criterio "la calibración sigue valiendo": el mismo que el control de calidad
 # (QC_ERROR_OK_M de mediana, QC_ERROR_LINEA_MAX_M de p90).
-ESTABILIDAD_VERSION = 6            # cambia si cambia el método: invalida el caché
+ESTABILIDAD_VERSION = 7            # cambia si cambia el método: invalida el caché
 
 
 class _Registrador:
@@ -997,10 +997,13 @@ def verificar_estabilidad(video_path: Path, calib: dict,
     # búsqueda binaria: al arrancar el video la cámara puede pasar por varios
     # estados en pocos segundos — en sportivo_crop3, tribuna → cancha → otra vez
     # sin comparar → cancha entre 0 y 8 s — y una bisección se queda con uno).
+    # También donde empieza o termina un tramo: ahí movieron la cámara, y con cada
+    # lado contra su propia referencia las dos muestras valen y no se notaría.
+    bordes = [t[k] for t in calib.get("tramos", []) for k in ("desde", "hasta")]
     resolucion = max(int(round(ESTABILIDAD_RESOLUCION_SEG * fps)), 1)
     finas = []
     for a, b in zip(muestras[:-1], muestras[1:]):
-        if a["estado"] != b["estado"]:
+        if a["estado"] != b["estado"] or any(a["t"] <= x <= b["t"] for x in bordes):
             finas += [{"frame": i, "t": round(i / fps, 1), **reg.medir(i)}
                       for i in range(a["frame"] + resolucion, b["frame"], resolucion)]
     cap.release()

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { pedir, subirVideo, useDatos, type Carga, type Cargas, type Estadio } from "../api/cliente";
 import { Aviso, Cargando, Confirmar, Formulario, Vacio } from "../componentes/basicos";
-import { ElegirFranja, MarcarCancha } from "../componentes/MarcarCancha";
+import { CorregirTramo, ElegirFranja, MarcarCancha } from "../componentes/MarcarCancha";
 import { mmss, TIEMPOS } from "../lib/formato";
 import { cuantoFalta, enumerar } from "../lib/referencias";
 
@@ -14,7 +14,7 @@ const titulo = (c: Carga) => `${c.partido}, ${TIEMPOS[c.tiempo]}`;
 /** Procesar un partido sin la consola. Los pasos los hace la computadora sola; acá se elige la franja, se marca la cancha y se mira el avance. */
 export function Cargar({ onListo, abrir }: { onListo: () => void; abrir: (partido: string) => void }) {
   const { datos, error, recargar } = useDatos<Cargas>("/cargas");
-  const [ventana, setVentana] = useState<"nuevo" | { quitar: Carga } | null>(null), [en, setEn] = useState<{ que: "franja" | "cancha"; nombre: string } | null>(null);
+  const [ventana, setVentana] = useState<"nuevo" | { quitar: Carga } | null>(null), [en, setEn] = useState<{ que: "franja" | "cancha" | number; nombre: string } | null>(null);   // número: desde qué segundo se movió la cámara
   const andando = datos?.cargas.some((c) => c.estado === "procesando" || c.estado === "en_cola");
   useEffect(() => {
     if (!andando) return;
@@ -27,8 +27,9 @@ export function Cargar({ onListo, abrir }: { onListo: () => void; abrir: (partid
 
   const abierta = en && datos?.cargas.find((c) => c.nombre === en.nombre);
   const volver = () => { setEn(null); scrollTo(0, 0); void recargar(); };
+  if (abierta && typeof en.que === "number") return <CorregirTramo carga={abierta} desde={en.que} onListo={volver} onVolver={volver} />;
   if (abierta) return en.que === "franja" ? <ElegirFranja carga={abierta} onListo={volver} onVolver={volver} /> : <MarcarCancha carga={abierta} onListo={volver} onVolver={volver} />;
-  const ir = (que: "franja" | "cancha", c: Carga) => { setEn({ que, nombre: c.nombre }); scrollTo(0, 0); };
+  const ir = (que: "franja" | "cancha" | number, c: Carga) => { setEn({ que, nombre: c.nombre }); scrollTo(0, 0); };
   return (
     <main className="hoja">
       <header className="presentacion"><h1>Cargar un partido</h1>
@@ -45,6 +46,7 @@ export function Cargar({ onListo, abrir }: { onListo: () => void; abrir: (partid
               : !c.cancha_marcada && <button type="button" className="principal" onClick={() => ir("cancha", c)}>Marcar la cancha</button>}
             {c.estado === "detenido" && <button type="button" onClick={() => void pedir(`/cargas/${encodeURIComponent(c.nombre)}/continuar`, "POST").finally(recargar)}>Continuar</button>}
             {c.estado === "listo" && <button type="button" className="principal" onClick={() => abrir(c.nombre)}>Abrir el partido</button>}
+            {c.sin_calibrar.filter((s) => s.corregible).map((s) => <button key={s.desde} type="button" onClick={() => ir(s.desde, c)}>Corregir desde {mmss(s.desde)}</button>)}
             {c.cancha_marcada && <button type="button" onClick={() => ir("cancha", c)}>Corregir la cancha</button>}
             {c.estado !== "listo" && <button type="button" onClick={() => setVentana({ quitar: c })}>Quitar</button>}
           </div>
@@ -68,7 +70,7 @@ function Estado({ c }: { c: Carga }) {
     detenido: c.error ?? "Quedó por la mitad.", listo: "Listo para usar." }[c.estado];
   return <>
     <p className={c.error ? "error" : undefined}>{texto}</p>
-    {c.sin_calibrar.length > 0 && <p className="nota">La cámara se movió: {enumerar(c.sin_calibrar.map(([a, b]) => `de ${mmss(a)} a ${mmss(b)}`))} las posiciones no son confiables y no entran en el análisis.</p>}
+    {c.sin_calibrar.length > 0 && <p className="nota">La cámara se movió: {enumerar(c.sin_calibrar.map((s) => `de ${mmss(s.desde)} a ${mmss(s.hasta)}`))} las posiciones no son confiables y no entran en el análisis.</p>}
   </>;
 }
 

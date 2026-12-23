@@ -566,6 +566,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cargas/{nombre}/tramo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Probar Tramo */
+        get: operations["probar_tramo_api_cargas__nombre__tramo_get"];
+        /** Corregir Tramo */
+        put: operations["corregir_tramo_api_cargas__nombre__tramo_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/partidos": {
         parameters: {
             query?: never;
@@ -907,10 +925,7 @@ export interface components {
              * Sin Calibrar
              * @description Tramos en que la cámara se movió: no entran en el análisis
              */
-            sin_calibrar: [
-                number,
-                number
-            ][];
+            sin_calibrar: components["schemas"]["api__cargas__Tramo"][];
         };
         /** Cargas */
         Cargas: {
@@ -1422,7 +1437,7 @@ export interface components {
              */
             detenido: number | null;
             /** Tramos */
-            tramos: components["schemas"]["Tramo"][];
+            tramos: components["schemas"]["api__analisis__Tramo"][];
             revision: components["schemas"]["Revision"] | null;
         };
         /** MomentoUtil */
@@ -1595,6 +1610,50 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** PruebaTramo */
+        PruebaTramo: {
+            /**
+             * Veredicto
+             * @enum {string}
+             */
+            veredicto: "ok" | "revisar" | "no_verificable";
+            /**
+             * Error
+             * @description Metros, contra las líneas que se ven en la imagen
+             */
+            error: number | null;
+            /**
+             * Corridas
+             * @description Líneas que se ven en otro lado, y a cuántos metros
+             */
+            corridas: {
+                [key: string]: number;
+            };
+            /** Verificadas */
+            verificadas: string[];
+            /**
+             * Lineas
+             * @description Cada línea sobre la imagen, en tramos
+             */
+            lineas: {
+                [key: string]: [
+                    number,
+                    number
+                ][][];
+            };
+            /**
+             * Corrimiento
+             * @description Metros que cada punto no coincide con los demás
+             */
+            corrimiento: {
+                [key: string]: number;
+            };
+            /**
+             * T
+             * @description El momento que se muestra
+             */
+            t: number;
+        };
         /** Punto */
         Punto: {
             /** Nombre */
@@ -1726,13 +1785,12 @@ export interface components {
              */
             alcance: "home" | "away" | "both";
         };
-        /** Tramo */
-        Tramo: {
-            /** Inicio */
-            inicio: number;
-            /** Fin */
-            fin: number;
-            revision: components["schemas"]["Revision"] | null;
+        /** TramoNuevo */
+        TramoNuevo: {
+            /** Desde */
+            desde: number;
+            /** Revisada */
+            revisada: boolean;
         };
         /** Usuario */
         Usuario: {
@@ -1779,6 +1837,23 @@ export interface components {
         ValoracionNueva: {
             /** Valor */
             valor: ("bajo" | "regular" | "destacado") | null;
+        };
+        /** Tramo */
+        api__analisis__Tramo: {
+            /** Inicio */
+            inicio: number;
+            /** Fin */
+            fin: number;
+            revision: components["schemas"]["Revision"] | null;
+        };
+        /** Tramo */
+        api__cargas__Tramo: {
+            /** Desde */
+            desde: number;
+            /** Hasta */
+            hasta: number;
+            /** Corregible */
+            corregible: boolean;
         };
     };
     responses: never;
@@ -3170,6 +3245,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Prueba"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    probar_tramo_api_cargas__nombre__tramo_get: {
+        parameters: {
+            query: {
+                desde: number;
+            };
+            header?: never;
+            path: {
+                nombre: string;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PruebaTramo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    corregir_tramo_api_cargas__nombre__tramo_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nombre: string;
+            };
+            cookie?: {
+                veta_sesion?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TramoNuevo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Carga"];
                 };
             };
             /** @description Validation Error */

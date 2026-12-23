@@ -1,6 +1,7 @@
 """Procesar un video desde la interfaz, de punta a punta: solo el detector es simulado.
 
 Corre sobre una copia de backend/, porque los pasos son comandos que escriben en data/."""
+import json
 import shutil
 import subprocess
 import sys
@@ -159,7 +160,7 @@ def test_de_punta_a_punta(cliente, simulado):
     # Si la cámara se movió, se avisa qué parte quedó afuera del análisis.
     salida.attrs[CLAVE_TRAMOS_NO_VALIDOS] = [{"desde": 5.0, "hasta": 9.5, "motivo": "la cámara se movió"}]
     salida.to_parquet(partidos.OUTPUTS / f"{nombre}_coords_field.parquet")
-    assert _esperar(c, nombre, ("listo",))["sin_calibrar"] == [[5.0, 9.5]]
+    assert _esperar(c, nombre, ("listo",))["sin_calibrar"] == [{"desde": 5.0, "hasta": 9.5, "corregible": False}]   # es muy corta
 
     # El segundo tiempo arranca con la franja y los puntos del primero.
     _subir(c, carpeta / "entero.mp4", tiempo=2)
@@ -167,6 +168,45 @@ def test_de_punta_a_punta(cliente, simulado):
     c.put("/api/cargas/uno_vs_otro_t2/encuadre", json=franja)
     copiados = {p["nombre"]: (p["x"], p["y"]) for p in c.get("/api/cargas/uno_vs_otro_t2/cancha/otro-tiempo").json()["puntos"]}
     assert all(np.allclose(copiados[p["nombre"]], (p["x"], p["y"]), atol=1.5) for p in bien["puntos"])
+
+
+def test_la_camara_se_movio(cliente, simulado, tmp_path, monkeypatch):
+    """Alguien toca el trípode: esa parte queda afuera hasta que una persona mira que las líneas calcen."""
+    c, (carpeta, verdad), desde, quieta, corrido = cliente, simulado, 12, 14, (24, 6)   # de 12 a 14 la están moviendo
+    movido = lambda x, y: f"setpts=PTS-STARTPTS,crop=iw-{x}:ih-{y}:0:0,pad=iw+{x}:ih+{y}:{x}:{y}"   # noqa: E731
+    subprocess.run(["ffmpeg", "-v", "error", "-i", carpeta / "cancha.mp4", "-filter_complex",
+                    f"[0]split=3[a][b][c];[a]trim=end={desde}[a];[b]trim={desde}:{quieta},{movido(100, 40)}[b];[c]trim=start={quieta},{movido(*corrido)}[c];[a][b][c]concat=3",
+                    "-pix_fmt", "yuv420p", tmp_path / "movido.mp4"], check=True)
+    df = pd.read_parquet(carpeta / "coords.parquet")
+    for columna, d in (("cx", 0), ("x1", 0), ("x2", 0), ("feet_y", 1), ("y1", 1), ("y2", 1)):
+        df.loc[df["time_sec"] >= quieta, columna] += corrido[d]
+    df.to_parquet(partidos.OUTPUTS.parent / "simulado.parquet")
+
+    def error(nombre):
+        d = pd.read_parquet(partidos.OUTPUTS / f"{nombre}_coords_field.parquet").merge(verdad, on=["frame", "track_id"], suffixes=("", "_real"))
+        d = d[(d["class_name"] == "player") & (d["time_sec"] > quieta)]
+        return np.hypot(d["field_x"] - d["field_x_real"], d["field_y"] - d["field_y_real"]).median()
+
+    nombre = _subir(c, tmp_path / "movido.mp4").json()["nombre"]
+    c.put(f"/api/cargas/{nombre}/encuadre", json={"arriba": 0, "abajo": crear_demo.H})
+    c.put(f"/api/cargas/{nombre}/cancha", json={"t": 5, "puntos": _marcar(c, nombre, PUNTOS), "revisada": False})
+    (tramo,) = _esperar(c, nombre, ("listo", "detenido"))["sin_calibrar"]
+    assert abs(tramo["desde"] - desde) <= 1 and tramo["hasta"] > SEGUNDOS - 1 and tramo["corregible"]
+    assert error(nombre) > 1
+
+    ruta = f"/api/cargas/{nombre}/tramo"
+    r = c.get(ruta, params={"desde": tramo["desde"]}).json()
+    assert r["veredicto"] == "ok" and tramo["desde"] < r["t"] < tramo["hasta"]
+    assert np.allclose(r["lineas"]["linea_media"][0][0], crear_demo._pixel(52.5, 0)[0] + corrido, atol=2)
+    assert c.put(ruta, json={"desde": 3, "revisada": True}).status_code == 409   # ahí la cámara no se movió
+    assert c.put(ruta, json={"desde": tramo["desde"], "revisada": False}).status_code == 200
+    final = _esperar(c, nombre, ("listo", "detenido"))
+    assert error(nombre) < 0.3
+    # Lo que tardaron en moverla sigue afuera, aunque el video sea largo y se mire cada muchos segundos.
+    monkeypatch.setattr(calibrate, "ESTABILIDAD_MIN_MUESTRAS", 3)
+    calibracion = json.loads((partidos.OUTPUTS / f"{nombre}_homography.json").read_text())
+    for (resto,) in (final["sin_calibrar"], calibrate.verificar_estabilidad(procesamiento.VIDEOS / f"{nombre}.mp4", calibracion)["tramos_no_validos"]):
+        assert abs(resto["desde"] - desde) <= 1 and abs(resto["hasta"] - quieta) <= 1 and not resto.get("corregible")
 
 
 def test_cada_linea_tiene_un_nombre_para_la_pantalla():

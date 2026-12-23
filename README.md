@@ -135,10 +135,11 @@ Al abrir el dashboard aparece el partido `demo_field`, sin video: solo la cancha
 1. Subir el video, uno por tiempo, y decir en qué estadio se jugó (las medidas se cargan una sola vez).
 2. Elegir la franja de la imagen que ocupa la cancha. Ahí empieza a procesar (~80 min por 90 min de video en una Mac con Apple Silicon).
 3. Mientras tanto, marcar la cancha: se elige un punto en el dibujo y se toca ese mismo lugar en la imagen. **Hacen falta 6 y conviene marcar 8 o 9**, repartidos. La pantalla dibuja las líneas y dice si calzan; igual hay que mirarlas. En el 2.º tiempo se pueden traer los puntos del 1.º.
+4. Si la cámara se movió, la pantalla dice qué parte quedó afuera del análisis y ofrece corregirla: muestra cómo quedan las líneas y pide confirmarlo.
 
 Hace falta la instalación completa, con el detector y `ROBOFLOW_API_KEY` en el `.env`. Si falta algo, la pantalla lo dice. Se probó con un partido real, pero **con las detecciones ya guardadas: el detector todavía no se corrió desde ahí**.
 
-**Por consola**, las mismas etapas una por una. Hace falta para lo que la pantalla no hace: cortar un archivo con los dos tiempos, o corregir la calibración si la cámara se movió. Los comandos completos, con todas sus opciones, están en `CLAUDE.md` ("Setup y comandos").
+**Por consola**, las mismas etapas una por una. Hace falta para lo que la pantalla no hace: cortar un archivo con los dos tiempos, o corregir la calibración si la cámara se movió más de una vez. Los comandos completos, con todas sus opciones, están en `CLAUDE.md` ("Setup y comandos").
 
 ```bash
 export ROBOFLOW_API_KEY="..."                                           # solo esta etapa la necesita

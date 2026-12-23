@@ -37,7 +37,7 @@ Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`
 
 | Qué | Resultado |
 |---|---|
-| Tests de Python, incluidos los del navegador (Chromium) | pasó, 120 de 120 |
+| Tests de Python, incluidos los del navegador (Chromium) | pasó, 121 de 121 |
 | Tests de la interfaz sin navegador (`npm test`) | pasó, 15 de 15 |
 | Sistema completo con Docker (`tests/despliegue.sh`), publicar Sportivo – Crecer y pasar los datos de la laptop | pasó, en contenedores locales |
 | Ancho de celular (390 px), seis vistas con el partido simulado | nada se corta; sin probar en un teléfono |
@@ -49,7 +49,7 @@ Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`
 | Jugadores y momentos de los partidos reales contra `v1.0` | idénticos |
 | Informe con Sportivo – Crecer: pantalla y página para compartir (Chromium y WebKit, 1280 y 390 px, con y sin JavaScript), PDF (Chromium) | revisado; sin probar en un teléfono ni por WhatsApp |
 | "Dónde se jugó" contra el video, en los 10 minutos más extremos | coincide |
-| Cargar los dos tiempos de Sportivo – Crecer desde la pantalla, con las detecciones guardadas (Chromium; WebKit hasta marcar la cancha) | pasó: 0,08 y 0,18 m contra la calibración vigente |
+| Cargar los dos tiempos de Sportivo – Crecer desde la pantalla, con las detecciones guardadas (Chromium; WebKit hasta marcar la cancha) | pasó: 0,08 y 0,18 m contra la calibración vigente; 0,17 m donde se movió la cámara |
 | Firefox, tablet física, lector de pantalla | **sin probar**; Safari, el menú, Usuarios y la Mesa táctica anterior (en WebKit de Playwright pasa todo) |
 | Detección y línea base `sportivo_min` | **sin correr** en la fase 2. Tampoco se corrió el detector desde que escribe además el video sin cajas |
 | Sync con Supabase | **sin correr** |

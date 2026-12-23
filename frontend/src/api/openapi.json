@@ -2340,6 +2340,135 @@
     }
    }
   },
+  "/api/cargas/{nombre}/tramo": {
+   "get": {
+    "summary": "Probar Tramo",
+    "operationId": "probar_tramo_api_cargas__nombre__tramo_get",
+    "parameters": [
+     {
+      "name": "nombre",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Nombre"
+      }
+     },
+     {
+      "name": "desde",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "number",
+       "maximum": 21600,
+       "minimum": 0,
+       "title": "Desde"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PruebaTramo"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "summary": "Corregir Tramo",
+    "operationId": "corregir_tramo_api_cargas__nombre__tramo_put",
+    "parameters": [
+     {
+      "name": "nombre",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Nombre"
+      }
+     },
+     {
+      "name": "veta_sesion",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Veta Sesion"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TramoNuevo"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Carga"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/partidos": {
    "get": {
     "summary": "Listar Partidos",
@@ -3548,17 +3677,7 @@
      },
      "sin_calibrar": {
       "items": {
-       "prefixItems": [
-        {
-         "type": "number"
-        },
-        {
-         "type": "number"
-        }
-       ],
-       "type": "array",
-       "maxItems": 2,
-       "minItems": 2
+       "$ref": "#/components/schemas/api__cargas__Tramo"
       },
       "type": "array",
       "title": "Sin Calibrar",
@@ -5026,7 +5145,7 @@
      },
      "tramos": {
       "items": {
-       "$ref": "#/components/schemas/Tramo"
+       "$ref": "#/components/schemas/api__analisis__Tramo"
       },
       "type": "array",
       "title": "Tramos"
@@ -5515,6 +5634,94 @@
     ],
     "title": "Prueba"
    },
+   "PruebaTramo": {
+    "properties": {
+     "veredicto": {
+      "type": "string",
+      "enum": [
+       "ok",
+       "revisar",
+       "no_verificable"
+      ],
+      "title": "Veredicto"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error",
+      "description": "Metros, contra las líneas que se ven en la imagen"
+     },
+     "corridas": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Corridas",
+      "description": "Líneas que se ven en otro lado, y a cuántos metros"
+     },
+     "verificadas": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Verificadas"
+     },
+     "lineas": {
+      "additionalProperties": {
+       "items": {
+        "items": {
+         "prefixItems": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "number"
+          }
+         ],
+         "type": "array",
+         "maxItems": 2,
+         "minItems": 2
+        },
+        "type": "array"
+       },
+       "type": "array"
+      },
+      "type": "object",
+      "title": "Lineas",
+      "description": "Cada línea sobre la imagen, en tramos"
+     },
+     "corrimiento": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Corrimiento",
+      "description": "Metros que cada punto no coincide con los demás"
+     },
+     "t": {
+      "type": "number",
+      "title": "T",
+      "description": "El momento que se muestra"
+     }
+    },
+    "type": "object",
+    "required": [
+     "veredicto",
+     "error",
+     "corridas",
+     "verificadas",
+     "lineas",
+     "corrimiento",
+     "t"
+    ],
+    "title": "PruebaTramo"
+   },
    "Punto": {
     "properties": {
      "nombre": {
@@ -5950,34 +6157,25 @@
     ],
     "title": "TipoNuevo"
    },
-   "Tramo": {
+   "TramoNuevo": {
     "properties": {
-     "inicio": {
+     "desde": {
       "type": "number",
-      "title": "Inicio"
+      "maximum": 21600.0,
+      "minimum": 0.0,
+      "title": "Desde"
      },
-     "fin": {
-      "type": "number",
-      "title": "Fin"
-     },
-     "revision": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/Revision"
-       },
-       {
-        "type": "null"
-       }
-      ]
+     "revisada": {
+      "type": "boolean",
+      "title": "Revisada"
      }
     },
     "type": "object",
     "required": [
-     "inicio",
-     "fin",
-     "revision"
+     "desde",
+     "revisada"
     ],
-    "title": "Tramo"
+    "title": "TramoNuevo"
    },
    "Usuario": {
     "properties": {
@@ -6127,6 +6325,58 @@
      "valor"
     ],
     "title": "ValoracionNueva"
+   },
+   "api__analisis__Tramo": {
+    "properties": {
+     "inicio": {
+      "type": "number",
+      "title": "Inicio"
+     },
+     "fin": {
+      "type": "number",
+      "title": "Fin"
+     },
+     "revision": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Revision"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "inicio",
+     "fin",
+     "revision"
+    ],
+    "title": "Tramo"
+   },
+   "api__cargas__Tramo": {
+    "properties": {
+     "desde": {
+      "type": "number",
+      "title": "Desde"
+     },
+     "hasta": {
+      "type": "number",
+      "title": "Hasta"
+     },
+     "corregible": {
+      "type": "boolean",
+      "title": "Corregible"
+     }
+    },
+    "type": "object",
+    "required": [
+     "desde",
+     "hasta",
+     "corregible"
+    ],
+    "title": "Tramo"
    }
   }
  }

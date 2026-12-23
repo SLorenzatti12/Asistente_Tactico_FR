@@ -1,6 +1,6 @@
 // Los dos momentos en que hay que mirar la imagen: qué franja ocupa la cancha y dónde está cada punto conocido.
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { mensajeDe, pedir, useDatos, type Cancha, type Carga, type Encuadre, type Prueba, type PuntoMarcado } from "../api/cliente";
+import { mensajeDe, pedir, useDatos, type Cancha, type Carga, type Encuadre, type Prueba, type PruebaTramo, type PuntoMarcado } from "../api/cliente";
 import { mmss, numero } from "../lib/formato";
 import { enumerar, nombreLinea, nombrePunto } from "../lib/referencias";
 import { Aviso, Cargando } from "./basicos";
@@ -122,7 +122,7 @@ function Marcador({ carga, cancha, onListo, onVolver }: { carga: Carga; cancha: 
       <svg className="imagen" viewBox={`0 0 ${ancho} ${alto}`} role="img" aria-label="El video, con las líneas que salen de los puntos marcados"
            data-elegido={elegido !== null || undefined} onPointerDown={(e) => { if (elegido) { const { x, y } = lugar(e); poner(elegido, x, y); } }}>
         <image href={foto} width={ancho} height={alto} />
-        {r && Object.entries(r.lineas).map(([n, tramos]) => tramos.map((tramo, i) => <polyline key={`${n}${i}`} className={n in r.corridas ? "linea-corrida" : r.verificadas.includes(n) ? "linea-bien" : "linea-sin-ver"} points={tramo.join(" ")} />))}
+        {r && <Lineas r={r} />}
         {puntos.map((p) => <Cruz key={p.nombre} {...p} radio={ancho / 130} elegido={p.nombre === elegido} />)}
       </svg>
       <Momento t={t} duracion={carga.duracion} onCambio={setT} />
@@ -156,7 +156,7 @@ function Marcador({ carga, cancha, onListo, onVolver }: { carga: Carga; cancha: 
             <p className="nota">{alcanza ? `${puntos.length} puntos marcados.` : `${puntos.length} de ${minimo} puntos.`}</p>
             {!alcanza ? null : prueba?.error ? <p className="error">{prueba.error}</p> : r ? <Resultado r={r} /> : <p>Probando…</p>}
           </div>
-          {r && r.veredicto !== "ok" && <label className="en-linea"><input type="checkbox" checked={revisada} onChange={(e) => setRevisada(e.target.checked)} />Miré la imagen: las líneas dibujadas calzan con las de la cancha</label>}
+          {r && r.veredicto !== "ok" && <Revisada valor={revisada} onCambio={setRevisada} />}
           {fallo && <Aviso texto={fallo} />}
           <button type="button" className="principal" disabled={ocupado || !r || !alDia || (r.veredicto !== "ok" && !revisada)}
                   onClick={() => void guardar(() => pedir(`${ruta(carga)}/cancha`, "PUT", { t: momento, puntos, revisada }), onListo)}>Guardar la cancha</button>
@@ -167,18 +167,56 @@ function Marcador({ carga, cancha, onListo, onVolver }: { carga: Carga; cancha: 
   );
 }
 
+/** La cámara se movió en medio del video: cómo quedarían las líneas en esa parte, para que alguien las mire antes de usarla. */
+export function CorregirTramo({ carga, desde, onListo, onVolver }: { carga: Carga; desde: number; onListo: () => void; onVolver: () => void }) {
+  const { datos: r, error } = useDatos<PruebaTramo>(`${ruta(carga)}/tramo?desde=${desde}`);
+  const [revisada, setRevisada] = useState(false), [ocupado, setOcupado] = useState(false), [fallo, setFallo] = useState<string | null>(null);
+  const usar = async () => {
+    setOcupado(true);
+    setFallo(null);
+    try { await pedir(`${ruta(carga)}/tramo`, "PUT", { desde, revisada }); onListo(); } catch (e) { setFallo(mensajeDe(e)); setOcupado(false); }
+  };
+  const tam = useDatos<Cancha>(`${ruta(carga)}/cancha`).datos;
+  return (
+    <main className="hoja marcar">
+      <Titulo onVolver={onVolver}>La cámara se movió a los {mmss(desde)}</Titulo>
+      {error ? <Aviso texto={error} /> : !r || !tam ? <Cargando que="esa parte del video" /> : <>
+        <p className="nota">Así quedan las líneas de la cancha corridas lo mismo que se movió la cámara. Si calzan con las del video, desde ahí las posiciones vuelven a entrar en el análisis.</p>
+        <svg className="imagen" viewBox={`0 0 ${tam.ancho} ${tam.alto}`} role="img" aria-label={`El video a los ${mmss(r.t)}, con las líneas de la cancha`}>
+          <image href={`/api${ruta(carga)}/cuadro?t=${r.t}`} width={tam.ancho} height={tam.alto} />
+          <Lineas r={r} />
+        </svg>
+        <div className="marcar-control">
+          <Resultado r={r} />
+          {r.veredicto !== "ok" && <Revisada valor={revisada} onCambio={setRevisada} />}
+          {fallo && <Aviso texto={fallo} />}
+          <button type="button" className="principal" disabled={ocupado || (r.veredicto !== "ok" && !revisada)} onClick={() => void usar()}>Usar esta parte</button>
+        </div>
+      </>}
+    </main>
+  );
+}
+
+const Lineas = ({ r }: { r: Prueba }) => Object.entries(r.lineas).map(([n, tramos]) => tramos.map((tramo, i) => (
+  <polyline key={`${n}${i}`} className={n in r.corridas ? "linea-corrida" : r.verificadas.includes(n) ? "linea-bien" : "linea-sin-ver"} points={tramo.join(" ")} />
+)));
+
+const Revisada = ({ valor, onCambio }: { valor: boolean; onCambio: (v: boolean) => void }) => (
+  <label className="en-linea"><input type="checkbox" checked={valor} onChange={(e) => onCambio(e.target.checked)} />Miré la imagen: las líneas dibujadas calzan con las de la cancha</label>
+);
+
 const Cruz = ({ x, y, radio, elegido }: PuntoMarcado & { radio: number; elegido: boolean }) => (
   <path className={elegido ? "cruz elegida" : "cruz"} d={`M${x - radio} ${y}h${radio * 0.7}M${x + radio * 0.3} ${y}h${radio * 0.7}M${x} ${y - radio}v${radio * 0.7}M${x} ${y + radio * 0.3}v${radio * 0.7}`} />
 );
 
 function Resultado({ r }: { r: Prueba }) {
   const corridas = Object.entries(r.corridas), sinVer = Object.keys(r.lineas).filter((n) => r.lineas[n]!.length && !r.verificadas.includes(n));
-  const [peor, cuanto] = Object.entries(r.corrimiento).reduce((a, b) => (b[1] > a[1] ? b : a));
+  const [peor, cuanto] = Object.entries(r.corrimiento).reduce((a, b) => (b[1] > a[1] ? b : a), ["", 0]);
   const frases: ReactNode[] = [];
   if (r.veredicto === "ok") frases.push(<><strong>Calza.</strong> Las líneas que se ven quedan a {numero(r.error!, 1)} m de las dibujadas.</>);
   else if (r.veredicto === "no_verificable") frases.push(<><strong>No se pudo controlar.</strong> Se ven pocas líneas en este momento del video. Probá en otro o mirá vos si calzan.</>);
   // El control confunde a veces la base de los carteles con una línea (medido, decisiones.md): dice qué mirar, no que esté mal.
-  else if (corridas.length) frases.push(<><strong>Revisá la imagen.</strong> {corridas.length > 1 ? "Hay líneas que no coinciden con las dibujadas" : "Hay una línea que no coincide con la dibujada"}: {enumerar(corridas.map(([n, m]) => `${nombreLinea(n)}, a ${numero(m, 1)} m`))}. Si lo que se ve ahí es el borde de los carteles, no es un error. Si es la cancha, hay un punto mal marcado.</>);
+  else if (corridas.length) frases.push(<><strong>Revisá la imagen.</strong> {corridas.length > 1 ? "Hay líneas que no coinciden con las dibujadas" : "Hay una línea que no coincide con la dibujada"}: {enumerar(corridas.map(([n, m]) => `${nombreLinea(n)}, a ${numero(m, 1)} m`))}. Si lo que se ve ahí es el borde de los carteles, no es un error. Si es la cancha, así no sirve.</>);
   else frases.push(<><strong>No calza.</strong> Las líneas dibujadas no coinciden con las de la imagen.</>);
   if (cuanto > 0.5) frases.push(<>El punto que menos coincide con los demás es «{nombrePunto(peor)}», por {numero(cuanto, 1)} m.</>);
   if (sinVer.length && r.veredicto !== "no_verificable") frases.push(<>Sin controlar, punteadas: {enumerar(sinVer.map(nombreLinea))}. Mirá si calzan.</>);

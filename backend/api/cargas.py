@@ -28,6 +28,12 @@ class EstadioNuevo(BaseModel):
     ancho: float = Field(ge=40, le=100, description="Metros, de lateral a lateral")
 
 
+class Tramo(BaseModel):
+    desde: float
+    hasta: float
+    corregible: bool
+
+
 class Carga(BaseModel):
     nombre: str
     partido: str
@@ -39,7 +45,7 @@ class Carga(BaseModel):
     faltan: int | None = Field(description="Segundos que le quedan al paso, a este ritmo")
     cancha_marcada: bool
     error: str | None
-    sin_calibrar: list[tuple[float, float]] = Field(description="Tramos en que la cámara se movió: no entran en el análisis")
+    sin_calibrar: list[Tramo] = Field(description="Tramos en que la cámara se movió: no entran en el análisis")
 
 
 class Cargas(BaseModel):
@@ -88,6 +94,15 @@ class Prueba(BaseModel):
     verificadas: list[str]
     lineas: dict[str, list[list[tuple[float, float]]]] = Field(description="Cada línea sobre la imagen, en tramos")
     corrimiento: dict[str, float] = Field(description="Metros que cada punto no coincide con los demás")
+
+
+class PruebaTramo(Prueba):
+    t: float = Field(description="El momento que se muestra")
+
+
+class TramoNuevo(BaseModel):
+    desde: Segundo
+    revisada: bool
 
 
 def _carga(nombre: str, _usuario: QuienCarga) -> str:
@@ -208,4 +223,17 @@ def guardar_cancha(usuario: QuienCarga, nombre: NombreCarga, marcada: CanchaNuev
     _o_409(procesamiento.guardar_cancha, nombre, marcada.t, [p.model_dump() for p in marcada.puntos], marcada.revisada, usuario["usuario"])
     carga = _publica(nombre)
     registro_repo.registrar("cancha_marcada", usuario, objetivo=carga["partido"], detalle=f"tiempo {carga['tiempo']}, {len(marcada.puntos)} puntos")
+    return carga
+
+
+@router.get("/api/cargas/{nombre}/tramo", response_model=PruebaTramo)
+def probar_tramo(nombre: NombreCarga, desde: Annotated[float, Query(ge=0, le=6 * 3600)]):
+    return _o_409(procesamiento.probar_tramo, nombre, desde)
+
+
+@router.put("/api/cargas/{nombre}/tramo", response_model=Carga)
+def corregir_tramo(usuario: QuienCarga, nombre: NombreCarga, tramo: TramoNuevo):
+    _o_409(procesamiento.corregir_tramo, nombre, tramo.desde, tramo.revisada)
+    carga = _publica(nombre)
+    registro_repo.registrar("cancha_marcada", usuario, objetivo=carga["partido"], detalle=f"tiempo {carga['tiempo']}, cámara movida desde {tramo.desde:g} s")
     return carga

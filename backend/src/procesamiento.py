@@ -48,6 +48,9 @@ MIN_PUNTOS = 6
 # Cuánto puede moverse la cancha si cada punto está marcado 1 píxel al costado. Más que
 # esto quiere decir que los puntos están muy juntos o casi en línea.
 MAX_SENSIBILIDAD_M = 1.0
+# Una parte más corta que esto con la cámara movida no se ofrece para corregir: suele ser
+# alguien acomodándola, y no hay un momento quieto contra el cual comparar.
+MIN_TRAMO_S = 15
 
 _candado = threading.RLock()
 _cola: list[str] = []              # el primero es el que se está haciendo
@@ -332,8 +335,7 @@ def estado(nombre: str) -> dict:
         r["estado"] = "cancha"
     else:
         r["estado"] = "listo"
-        metros = pd.read_parquet(_salida(nombre, "coords_field.parquet"), columns=["frame"])
-        r["sin_calibrar"] = [(t["desde"], t["hasta"]) for t in tramos_no_validos(metros)]
+        r["sin_calibrar"] = _tramos(nombre)
     return r
 
 
@@ -435,13 +437,16 @@ def probar_cancha(nombre: str, t: float, puntos: list[dict]) -> dict:
     H, _ = cv2.findHomography(en_imagen, en_cancha, 0)
     if H is None or not abs(np.linalg.det(H)) > 0 or _sensibilidad(en_imagen, en_cancha, H, m, imagen.shape) > MAX_SENSIBILIDAD_M:
         raise NoSePuede("Los puntos están muy juntos o casi en línea. Sumá alguno en otra parte de la cancha.")
-    control = calibrate.control_calidad(imagen, H, en_cancha, _salida(nombre, "calibracion_control.png"), m)
     corrimiento = np.linalg.norm(cv2.perspectiveTransform(en_imagen[None], H)[0] - en_cancha, axis=1)
+    return {**_control(nombre, imagen, H, en_cancha, m), "corrimiento": {p["nombre"]: round(float(c), 2) for p, c in zip(puntos, corrimiento)}}
+
+
+def _control(nombre: str, imagen: np.ndarray, H: np.ndarray, en_cancha: np.ndarray, m: dict) -> dict:
+    control = calibrate.control_calidad(imagen, H, en_cancha, _salida(nombre, "calibracion_control.png"), m)
     return {"veredicto": control["veredicto"], "error": control["error_mediano_m"],
             "corridas": {n: c["error_mediano_m"] for n, c in control["por_linea"].items()
                          if c.get("corrida") or c["error_mediano_m"] > calibrate.QC_ERROR_LINEA_MAX_M},
-            "verificadas": control["lineas_verificadas"], "lineas": _lineas(H, m, en_cancha, imagen.shape),
-            "corrimiento": {p["nombre"]: round(float(c), 2) for p, c in zip(puntos, corrimiento)}}
+            "verificadas": control["lineas_verificadas"], "lineas": _lineas(H, m, en_cancha, imagen.shape)}
 
 
 def cancha_del_otro_tiempo(nombre: str) -> dict:
@@ -466,14 +471,55 @@ def cancha_del_otro_tiempo(nombre: str) -> dict:
                                for n, (x, y) in zip(calibracion["point_names"], xy) if 0 <= x < ancho and 0 <= y < alto]}
 
 
+def _exigir_revision(prueba: dict, revisada: bool) -> None:
+    if prueba["veredicto"] != "ok" and not revisada:
+        raise NoSePuede("El control no dio bien. Mirá si las líneas calzan con las de la cancha y confirmalo.")
+
+
 def guardar_cancha(nombre: str, t: float, puntos: list[dict], revisada: bool, quien: str) -> None:
     """Deja los puntos para que la cola calibre. Si el control no dio bien, alguien tiene que decir que miró la imagen."""
     prueba = probar_cancha(nombre, t, puntos)
-    if prueba["veredicto"] != "ok" and not revisada:
-        raise NoSePuede("El control no dio bien. Mirá si las líneas calzan con las de la cancha y confirmalo.")
+    _exigir_revision(prueba, revisada)
     CALIBRACION.mkdir(parents=True, exist_ok=True)
     _puntos(nombre).write_text(json.dumps({
         "video": _video(nombre).name, "frame": leer_cuadro(nombre, t)[1], "t": t, "origen": "marcados_en_pantalla",
         "descripcion": f"Marcados por {quien}. Control al guardar: {prueba['veredicto']}" + (", aceptado mirando la imagen." if revisada else "."),
         "puntos": [{"nombre": p["nombre"], "px": [p["x"], p["y"]]} for p in puntos]}, indent=2, ensure_ascii=False))
     encolar(nombre)
+
+
+# ── Si la cámara se movió ───────────────────────────────────
+def _tramos(nombre: str) -> list[dict]:
+    """Las partes que no entran en el análisis, y si se pueden corregir con probar_tramo()."""
+    ya = json.loads(_salida(nombre, "homography.json").read_text()).get("tramos", [])
+    metros = pd.read_parquet(_salida(nombre, "coords_field.parquet"), columns=["frame"])
+    return [{"desde": t["desde"], "hasta": t["hasta"],
+             # shortcut: una sola corrección por parte; si ahí la movieron dos veces, el resto va por consola (--propagar-tramo).
+             "corregible": t["motivo"] == "no_vale" and t["hasta"] - t["desde"] >= MIN_TRAMO_S
+                           and not any(c["desde"] < t["hasta"] and t["desde"] < c["hasta"] for c in ya)}
+            for t in tramos_no_validos(metros)]
+
+
+def probar_tramo(nombre: str, desde: float) -> dict:
+    """Cómo queda la cancha en esa parte, corrida lo mismo que se movió la cámara (ver calibrate.propagar_tramo)."""
+    tramo = next((x for x in _tramos(nombre) if x["corregible"] and x["desde"] == desde), None)
+    if estado(nombre)["estado"] != "listo" or not tramo:
+        raise NoSePuede("Esa parte del video no necesita corrección.")
+    calibracion = json.loads(_salida(nombre, "homography.json").read_text())
+    t = (tramo["desde"] + tramo["hasta"]) / 2
+    imagen, cuadro = leer_cuadro(nombre, t)
+    cap = cv2.VideoCapture(str(_video(nombre)))
+    G, _ = calibrate._Registrador(cap, calibracion).homografia_de(imagen)
+    cap.release()
+    if G is None:
+        raise NoSePuede("La imagen cambió demasiado para corregirla sola. Esa parte queda fuera del análisis.")
+    H = np.array(calibracion["homography_matrix"]) @ np.linalg.inv(G)
+    return {**_control(nombre, imagen, H, np.float32(calibracion["real_points"]), medidas(nombre)), "corrimiento": {},
+            "t": t, "hasta": tramo["hasta"], "cuadro": cuadro}
+
+
+def corregir_tramo(nombre: str, desde: float, revisada: bool) -> None:
+    prueba = probar_tramo(nombre, desde)
+    _exigir_revision(prueba, revisada)
+    calibrate.propagar_tramo(_video(nombre), _salida(nombre, "homography.json"), desde, prueba["hasta"], prueba["cuadro"])
+    encolar(nombre)   # la calibración es más nueva que las posiciones: las vuelve a pasar a metros

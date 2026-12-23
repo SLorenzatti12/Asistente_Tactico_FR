@@ -1536,17 +1536,23 @@ Por eso se mide solo con **8 o más** (`MIN_VISTOS`), y el área no se informa. 
 - Por eso la pantalla no dice que esté mal: dice qué línea mirar y qué puede ser. Para guardar sin el OK hay que marcar "Miré la imagen", y el archivo de puntos guarda que se guardó así.
 - **No se cambió ningún umbral.** Reconocer los carteles queda como mejora.
 
+**Si la cámara se movió en medio del video,** la pantalla dice qué parte quedó afuera del análisis y ofrece corregirla. Corre la cancha lo mismo que se movió la cámara (`propagar_tramo`, el método de "Calibración por tramos"), muestra cómo quedan las líneas en esa parte y la usa solo si alguien confirma que calzan.
+- En el 1.er tiempo de Sportivo – Crecer recupera desde las 19:46 hasta el final, 7 minutos, a 0,17 m de la corrección que se había hecho por consola.
+- Se ofrece para partes de 15 s o más (`MIN_TRAMO_S`), y una corrección por parte.
+- **Apareció un error en `verificar_estabilidad`:** con el tramo corregido, los segundos en que estaban moviendo la cámara (hasta 10 m de error) dejaban de figurar como no válidos. Compara cada 27 s y solo mira en detalle si dos muestras difieren, y ahí las dos dan bien, cada una contra su referencia. Ahora mira segundo a segundo donde empieza y termina cada tramo.
+- **Efecto sobre lo vigente:** ninguno en el 2.º tiempo. En el 1.º, esos segundos ya estaban excluidos a mano; se sumaría uno (19:45,6–19:46,6), solo si se vuelve a correr `--apply`. Los parquets no se tocaron.
+
 **Verificado con Sportivo – Crecer, desde la pantalla:**
 - 1.er tiempo con clics comunes: 0,08 m de mediana contra la calibración vigente. 2.º tiempo con los puntos traídos del 1.º: 0,18 m.
 - Desde que se guarda la cancha, con la detección hecha: 37 y 56 s por tiempo.
 - El recorte, sobre un minuto del video original del iPhone (1920 × 1080): 8 s, unos 4 min para un tiempo entero.
 - Chromium de punta a punta; WebKit hasta marcar la cancha. axe, 0 problemas en las tres pantallas y a 390 px. Entra en 1440 × 900 sin deslizar; más chico, la imagen queda fija arriba.
-- Tests: de punta a punta por la API con el partido simulado (posiciones a menos de 0,3 m, más del 95 % de los equipos bien), lo que sale mal, y el recorrido en el navegador.
+- Tests: de punta a punta por la API con el partido simulado (posiciones a menos de 0,3 m, más del 95 % de los equipos bien), una cámara que se mueve en medio del video, lo que sale mal, y el recorrido en el navegador.
 
 **Límites:**
 - **El detector real no se corrió desde la pantalla.** En las pruebas se usaron las detecciones guardadas: el entorno de desarrollo no lo tiene instalado. Es lo primero que hay que probar.
-- **Si la cámara se movió,** esos tramos quedan fuera del análisis y la pantalla dice cuáles. Corregirlos (`--propagar-tramo`, `--excluir`) sigue siendo por consola, y volver a marcar la cancha los borra. Al 1.er tiempo de Sportivo – Crecer le pasa desde las 19:40.
-- **Los partidos procesados por consola no aparecen,** por lo mismo.
+- **Si la movieron dos veces dentro de la misma parte,** lo que sobra se corrige por consola (`--propagar-tramo`) o queda afuera.
+- **Volver a marcar la cancha borra las correcciones** de las partes en que se movió la cámara: hay que confirmarlas de nuevo. Por eso los partidos procesados por consola no aparecen en la pantalla.
 - **No se midió cuánto mejora la detección el recorte.** Se recomienda porque así se procesaron los partidos que ya hay.
 - Un archivo con los dos tiempos se corta antes, con `cortar_video.py`.
 
