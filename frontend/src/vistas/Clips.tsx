@@ -97,7 +97,7 @@ export function Clips({ partido, posiciones, tieneVideo }: { partido: string; po
                 <span><strong>{c.tipo}</strong> {c.equipo ? EQUIPOS[c.equipo] : ""}<small>{Math.round(c.fin - c.inicio)} s, tagueado por {c.autor ?? "sin dato"}</small></span>
                 <span className="acciones">
                   <button type="button" disabled={!tieneVideo} aria-label={`Ver clip: ${c.tipo}, ${mmss(c.inicio)}`} onClick={() => reproducir([c], 0)}>Ver clip</button>
-                  <button type="button" disabled={!tieneVideo} aria-label={`Seguir desde ${c.tipo}, ${mmss(c.inicio)}`} onClick={() => reproducir(clips, i)}>Seguir desde acá</button>
+                  <button type="button" disabled={!tieneVideo} aria-label={`Seguir desde acá: ${c.tipo}, ${mmss(c.inicio)}`} onClick={() => reproducir(clips, i)}>Seguir desde acá</button>
                 </span>
               </li>
             ))}

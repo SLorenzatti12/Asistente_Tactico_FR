@@ -10,6 +10,11 @@ export function Aviso({ texto, reintentar }: { texto: string; reintentar?: () =>
   );
 }
 
+/** El logo: la línea con su muesca y el nombre. */
+export const Marca = () => (
+  <><svg viewBox="-7.2 -1 29 13.3" aria-hidden="true"><path d="M-7.2 0H0L11.5 11.5M11.25 10.9V4.5L15.75 0H21.8" /></svg>veta</>
+);
+
 export const Cargando = ({ que }: { que: string }) => <p className="cargando" role="status">Cargando {que}…</p>;
 export const Vacio = ({ children }: { children: ReactNode }) => <p className="vacio">{children}</p>;
 

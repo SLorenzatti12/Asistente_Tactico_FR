@@ -12,7 +12,8 @@
     "tipos": "cd ../backend && python3 -c \"import json; from api.main import app; print(json.dumps(app.openapi(), ensure_ascii=False, indent=1))\" > ../frontend/src/api/openapi.json && cd ../frontend && openapi-typescript src/api/openapi.json -o src/api/esquema.ts"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "5.3.1",
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource/chakra-petch": "5.3.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

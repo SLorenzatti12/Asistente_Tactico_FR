@@ -1,6 +1,6 @@
 import { Activity, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { pedir, rutaPartido, sesionVencida, useDatos, type Partido, type Posiciones, type Usuario } from "./api/cliente";
-import { Aviso, Cargando, Opciones, Vacio } from "./componentes/basicos";
+import { Aviso, Cargando, Marca, Opciones, Vacio } from "./componentes/basicos";
 import { TIEMPOS } from "./lib/formato";
 import { Clips } from "./vistas/Clips";
 import { Informe } from "./vistas/Informe";
@@ -96,7 +96,7 @@ function Sistema({ usuario, onUsuario }: { usuario: Usuario; onUsuario: (u: Usua
   return (
     <>
       <header className="encabezado">
-        <span className="marca"><img src="/icono.svg" alt="" />Veta</span>
+        <span className="marca"><Marca /></span>
         {partido && nombre && (
           <div className="partido">
             <select aria-label="Partido" value={partido.nombre} onChange={(e) => elegir(partidos.datos!.find((p) => p.nombre === e.target.value)!.tiempos[0]!.match_name)}>

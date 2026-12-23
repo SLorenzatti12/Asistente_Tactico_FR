@@ -26,9 +26,8 @@ export function dibujarCancha(g: CanvasRenderingContext2D, m: Medidas, c: Colore
   g.fillRect(-MARGEN, -MARGEN, L + 2 * MARGEN, W + 2 * MARGEN);
   g.fillStyle = c.pasto2;
   for (let i = 0; i < FRANJAS; i += 2) g.fillRect((i * L) / FRANJAS, 0, L / FRANJAS, W);
-  g.strokeStyle = c.tiza;
-  g.fillStyle = c.tiza;
-  g.globalAlpha = 0.6;
+  g.strokeStyle = g.fillStyle = c.otro;   // más apagadas que el local, que es blanco
+  g.globalAlpha = 0.65;
   g.lineWidth = 0.22;
   const arco = (x: number, y: number, radio: number, a = 0, b = 2 * Math.PI) => { g.beginPath(); g.arc(x, y, radio, a, b); g.stroke(); };
   const punto = (x: number) => { g.beginPath(); g.arc(x, W / 2, 0.35, 0, 7); g.fill(); };
@@ -92,7 +91,7 @@ export function Cancha({ posiciones, reloj }: { posiciones: Posiciones; reloj: R
     }
     const r = Math.max(5, Math.min(8, px * 1.1)) / px;
     g.textAlign = "center";
-    g.font = `600 ${11 / px}px "Archivo Variable", sans-serif`;
+    g.font = `600 ${11 / px}px "Chakra Petch", sans-serif`;
     for (const m of marcas) {
       if (m.clase !== "player" && m.clase !== "goalkeeper") continue;
       const color = m.equipo ? c[m.equipo] : c.otro, arquero = m.clase === "goalkeeper" || arqueros.has(m.track);

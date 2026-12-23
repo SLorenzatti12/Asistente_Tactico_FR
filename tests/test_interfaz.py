@@ -197,7 +197,7 @@ def test_patrones_ver_opinar_y_volver(abrir):
     momento.get_by_text("Guardado").wait_for()
     momento.get_by_label("Comentario").fill("se abre para recibir")
     p.keyboard.press("Enter")
-    ver = momento.get_by_role("button", name="Ver en la Mesa").first
+    ver = momento.get_by_role("button", name="en la Mesa táctica").first
     minutos, segundos = ver.locator(".num").inner_text().split(":")
     ver.click()
     _hasta(p, f"Math.abs(document.querySelector('.mesa video').currentTime - {int(minutos) * 60 + int(segundos)}) < 1.1")

@@ -1250,12 +1250,12 @@ El de 25 cuadros/s con horario redondo parece un archivo exportado (los iPhone g
 
 **Decisiones técnicas:**
 - **El navegador anima solo.** Recibe las posiciones una vez y dibuja la cancha en un lienzo, siguiendo el tiempo del video. No se vuelve a pedir nada ni a montar el gráfico: era la causa del parpadeo (ver "Mapa 2D: parpadeo al actualizarse").
-- **Pocas dependencias:** React, Vite, TypeScript y la fuente Archivo, incluida en la compilación. Sin librería de gráficos, de componentes ni de rutas.
+- **Pocas dependencias:** React, Vite, TypeScript y las fuentes, incluidas en la compilación. Sin librería de gráficos, de componentes ni de rutas.
 - **Los tipos salen del contrato** (`npm run tipos` genera `openapi.json` y `esquema.ts`). Un test falla si quedan desactualizados. TypeScript queda en 5.9: el generador no funciona con la versión 7.
 - **Nada de internet:** el servidor manda una política (`Content-Security-Policy`) que impide cargar recursos de otro lado.
 - **Las vistas visitadas quedan montadas:** al volver, conservan filtros, desplegables y posición.
 
-**Diseño: "partido de noche".** Pizarra azul, tiza y pasto.
+**Diseño: "partido de noche".** Pizarra azul, tiza y pasto. **Colores, tipografías y logo reemplazados el 23/12/2026:** ver "Identidad de marca en la interfaz nueva".
 - **Local es celeste y círculo; visitante, naranja y cuadrado.** Esos colores no se usan para otra cosa, y ningún dato se distingue solo por el color. El semáforo usa además ▼ – ▲.
 - **La veta:** la barra de tiempo es el partido entero. Arriba, la profundidad del bloque local; abajo, la del visitante. Los tags van en los bordes y las paradas, rayadas. Reemplaza a las dos barras anteriores y es de donde sale el logo.
 - **Textos para el cuerpo técnico:** "número" en vez de "track", sin nombres de archivos.
@@ -1347,6 +1347,29 @@ Por eso se mide solo con **8 o más** (`MIN_VISTOS`), y el área no se informa. 
 **Verificado:** 8 tests nuevos (7 de la medición y la API, 1 en el navegador). Con Sportivo – Crecer, en Chromium y WebKit: el informe, el salto a un momento del otro tiempo y la vuelta; accesibilidad con axe, 0 problemas; el PDF, en Chromium.
 
 **Un error que apareció al probarlo con varios partidos:** al cambiar de partido, el informe anterior quedaba en pantalla junto al nuevo, porque dos partes de la página usaban la misma clave. Corregido, con un test que fallaba antes.
+
+## Identidad de marca en la interfaz nueva (23/12/2026)
+
+**Pedido (Santi):** la interfaz se veía antigua; modernizarla con la identidad definida en Pomelli. Solo cambia el aspecto: mismas pantallas, datos, permisos y atajos.
+
+**De dónde sale:** colores `#0a0b0d`, `#14171a`, `#2a2f35`, `#8a9199` y `#00e5ff`; Chakra Petch y DM Sans; el logo de la línea con la muesca. Un texto anterior de la marca tenía otra paleta (verde, azul y rojo): vale la de Pomelli, que es la del logo.
+
+**Decisiones:**
+- **El cian es de la interfaz:** la vista abierta, el momento del video, la acción principal y el foco del teclado. No se usa para datos.
+- **El local pasa de celeste a blanco,** para no confundirse con el cian. Coincide con el criterio del sistema: "local" es el equipo de camiseta más clara. Sigue siendo círculo; el visitante, naranja y cuadrado. En papel, el local va en negro.
+- **La cancha es casi negra, con un resto de verde,** y sus líneas son grises: con jugadores blancos, unas líneas blancas competían.
+- **Paneles separados** en vez de una hoja con renglones.
+- **La veta va en barras,** como la onda de un audio. Los datos son los mismos.
+- **La muesca del logo** marca la vista abierta y cruza la pantalla de ingreso, con una sola animación que se omite si la computadora pide menos movimiento.
+- **Archivo se reemplazó** por `@fontsource/chakra-petch` y `@fontsource-variable/dm-sans`, incluidas en la compilación: nada se baja de internet.
+
+**Verificado con Sportivo – Crecer:** las seis vistas en Chromium (1440, 1024 y 820 px) y en WebKit (1440 px), sin desbordes ni errores; el PDF del informe; accesibilidad con axe en ocho pantallas, 0 problemas, después de corregir dos etiquetas de botones que ya estaban mal en Clips y Patrones. Los contrastes que axe no puede medir se calcularon aparte: el texto apagado da al menos 5 en los fondos donde se usa.
+
+**Límites:**
+- La disposición 16:9 se revisó forzándola sobre este partido, no con un video de esa forma.
+- Las cajas rojas del video están grabadas en el archivo: no siguen esta paleta.
+- Streamlit conserva su aspecto.
+- Falta la opinión de un DT, sobre todo de si el blanco y el naranja se distinguen bien en la cancha.
 
 ## Error propio al separar las carpetas: el control de lado entre tiempos no corría (22/12/2026)
 

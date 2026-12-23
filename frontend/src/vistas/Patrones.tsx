@@ -117,7 +117,7 @@ function FichaMomento({ m, duracion, puedeRevisar, irA, base, onGuardado, fuente
         <ul>
           {m.tramos.map((t, i) => (
             <li key={t.inicio}>
-              <button type="button" onClick={() => irA(t.inicio)} aria-label={`Ver en la Mesa táctica desde ${mmss(t.inicio)}`}>Ver <span className="num">{mmss(t.inicio)}</span></button>
+              <button type="button" onClick={() => irA(t.inicio)} aria-label={`Ver ${mmss(t.inicio)} en la Mesa táctica`}>Ver <span className="num">{mmss(t.inicio)}</span></button>
               <small className="num">{Math.max(1, Math.round(t.fin - t.inicio))} s</small>
               {m.tramos.length > 1 && (puedeRevisar
                 ? <Calificar nombre={`Opinión sobre el tramo de ${mmss(t.inicio)}`} opciones={CORTOS} valor={tramos[i] ?? null} onCambio={(v) => {
