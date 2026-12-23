@@ -29,7 +29,7 @@ Fase 2: separar la interfaz del análisis (API en FastAPI + interfaz en React) s
 | Despliegue en un servidor (`docs/despliegue.md`) | preparado y probado con Docker en la MacBook; **en pausa** (Santi, 23/12/2026), sin ningún servidor |
 | 5. Probar con usuarios | **en curso**: recorridos automáticos y accesibilidad automática hechos. Falta probar con personas |
 
-**Los análisis de la fase 2 dan lo mismo que `v1.0` con los partidos reales.** La interfaz nueva todavía no la usó un DT: para trabajar en el club, seguir usando Streamlit.
+**Los análisis de la fase 2 dan lo mismo que `v1.0` con los partidos reales, salvo el bloque,** que ya no descarta a los jugadores abiertos (`decisiones.md`). La interfaz nueva todavía no la usó un DT: para trabajar en el club, seguir usando Streamlit.
 
 Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`", "API del backend…", "Interfaz nueva en React", "Informe del partido, sin IA", "Informe animado y página para compartir", "Identidad de marca en la interfaz nueva", "Marcas en el video y Mesa táctica en una pantalla", "Procesar un partido desde la pantalla", "El detector real en la fase 2" y "Error propio al separar las carpetas".
 
@@ -62,12 +62,11 @@ GitHub Actions corre todos los tests en cada push: el estado se ve en la pestañ
 **Para decidir (Santi):**
 - Cuando se retome el despliegue: servidor y dominio, y si la primera instalación es para mostrar el proyecto (partido simulado) o para el club. Para subir partidos reales hace falta la autorización del club.
 - El repositorio es público y `docs/context/1.1-analisis-de-entrevistas.md` tiene nombres y citas de los entrevistados: anonimizarlo o pasar el repositorio a privado.
-- **El filtro del bloque saca a jugadores reales** en 1 de cada 4 momentos, y la tabla de la Mesa táctica salta. Recomendado: sacarlo. Cambia métricas de `v1.0` (`decisiones.md`, "Encontrado y no corregido").
 - `time_sec` con 2 decimales sesga la velocidad máxima en videos de 30 cuadros por segundo. Corregirlo cambia métricas ya informadas.
 
 **Para avisar:**
 - **A Nico y a Luci:** cambiaron las carpetas. Si tienen cambios sin subir en `src/` o `app/`, van en las nuevas.
-- **A Nico:** cambiaron `map_view.py` (la geometría del bloque ahora está en `backend/src/analysis/bloque.py`), `player_stats_view.py`, `roster_view.py`, `team_selector.py`, `tactical_patterns_view.py` y `team_repo.py`.
+- **A Nico:** cambiaron `map_view.py` (la geometría del bloque está en `backend/src/analysis/bloque.py` y ya no descarta a los jugadores abiertos: cambian amplitud, profundidad y área), `player_stats_view.py`, `roster_view.py`, `team_selector.py`, `tactical_patterns_view.py` y `team_repo.py`.
 - **A Luci:** el SQL de `tagging.py` está en `backend/src/db/eventos_repo.py`.
 - **A los dos:** si procesaron un 2.º tiempo con `fase-2` antes del arreglo de `lados.py`, rehacer sus patrones.
 

@@ -1333,7 +1333,8 @@ Por eso se mide solo con **8 o más** (`MIN_VISTOS`), y el área no se informa. 
 | 1.er tiempo, local / visitante | 33 / 33 m | 40 / 35 m | 75 % / 28 % del juego |
 | 2.º tiempo, local / visitante | 33 / 31 m | 41 / 38 m | 80 % / 42 % |
 
-- **Esos números no muestran una diferencia de largo entre equipos ni entre tiempos.** 1 o 2 metros entran en el error, y el informe lo dice.
+- Estos números son con el filtro que se sacó el 23/12/2026 (ver "El bloque ya no descarta a los jugadores abiertos").
+- **Tampoco muestran una diferencia de largo entre equipos ni entre tiempos.** 1 o 2 metros entran en el error, y el informe lo dice.
 - **Pueden diferir de los de la Mesa táctica,** que muestra el instante, con los jugadores que haya a la vista.
 
 **Los momentos más largos** usan la mediana de ventanas de 15 s, separadas por al menos 60 s, para que un cuadro malo no cree uno. Los 12 de este partido se revisaron por número de jugador y varios contra el video: en los extremos siempre hay jugadores de campo, no arqueros. Falta que un DT diga si le sirven.
@@ -1581,24 +1582,36 @@ Por eso se mide solo con **8 o más** (`MIN_VISTOS`), y el área no se informa. 
 
 **Límites:** un minuto, no un tiempo entero (~23 min de detector). La clave de Roboflow se leyó del entorno, no del `.env`.
 
-## Encontrado y no corregido: el filtro del bloque saca a jugadores reales (23/12/2026)
+## El bloque ya no descarta a los jugadores abiertos (23/12/2026)
 
-**Qué pasa:** el bloque se mide después de sacar "posiciones imposibles" (`limpiar`, en `analysis/bloque.py` y `lib/bloque.ts`, umbral 3,5 sobre el desvío mediano). Se pensó para puntos que la homografía mandaba fuera de la cancha, pero esos ya los descarta `calibrate.py --apply`. Con 7 u 8 jugadores, el filtro termina sacando a los que están abiertos.
+**Decisión (Santi):** se saca el filtro de "posiciones imposibles" del bloque. Cambia métricas de `v1.0`; la entrega no se toca.
+
+**Qué pasaba:** antes de medir el bloque se sacaba a quien estuviera a más de 3,5 desvíos medianos del resto. Se pensó para puntos que la homografía mandaba fuera de la cancha, pero esos ya los descarta `calibrate.py --apply`. Con 7 u 8 jugadores, terminaba sacando a los que están abiertos.
 
 **Medido en Sportivo – Crecer,** en los cuadros con 5 o más de un equipo a la vista:
 
 | | 1.er tiempo | 2.º tiempo |
 |---|---|---|
-| Saca a alguien en | 25 % | 21 % |
-| De lo que saca, está fuera de la cancha | 1 % | 0 % |
-| De lo que saca, son tracks de 5 s o más | 95 % | 94 % |
+| Sacaba a alguien en | 25 % | 21 % |
+| De lo que sacaba, estaba fuera de la cancha | 1 % | 0 % |
+| De lo que sacaba, eran tracks de 5 s o más | 95 % | 94 % |
 
-**A qué afecta:**
-- **Al instante (Mesa táctica y Streamlit), bastante.** Con siete visitantes a la vista y 38 m de ancho, la tabla dijo 4 jugadores y 5 m. Como una diferencia de centímetros alcanza para que alguien entre o salga, la tabla y el área pintada a veces muestran bloques distintos.
-- **Al informe, poco:** sin el filtro, el largo y el ancho habituales suben entre 0,2 y 2,3 m, y los momentos más largos son los mismos (medido sin descontar las paradas tagueadas).
-- A los patrones no: no lo usan.
+**Qué cambia:**
+- **Mesa táctica y Streamlit, bastante.** Con siete visitantes a la vista y 38 m de ancho, la tabla decía 4 jugadores y 5 m. Ahora cuenta a los mismos que se ven en la cancha, y el área pintada no salta.
+- **Informe, poco.** Los minutos en cada campo son los mismos, y tres de los cuatro momentos más largos también (el otro arranca un segundo antes). Largo y ancho habituales, antes → ahora:
 
-**No se cambia sin decidirlo:** viene de `v1.0` y toca métricas ya informadas (y código que hizo Nico). **Recomendación:** sacarlo.
+| | Largo | Ancho |
+|---|---|---|
+| 1.er tiempo, local | 33,0 → 33,5 m | 39,7 → 41,3 m |
+| 1.er tiempo, visitante | 32,8 → 33,8 m | 35,2 → 36,0 m |
+| 2.º tiempo, local | 33,2 → 33,5 m | 40,8 → 41,5 m |
+| 2.º tiempo, visitante | 30,5 → 32,7 m | 37,5 → 39,8 m |
+
+- Los patrones no lo usaban: no cambian.
+
+**Límite:** un punto mal ubicado *dentro* de la cancha ahora estira el bloque ese instante. El informe usa medianas, así que casi no le afecta.
+
+**Código:** `posiciones()` reemplaza a `limpiar()` en `analysis/bloque.py`, y `lib/bloque.ts` hace lo mismo. El caso real de los siete visitantes quedó en `tests/bloque.json`, que se prueba contra los dos.
 
 ## Error propio al separar las carpetas: el control de lado entre tiempos no corría (22/12/2026)
 

@@ -1,6 +1,6 @@
 [
 {"caso": "formación", "posiciones": [[19.49, 11.02], [17.55, 24.37], [17.14, 41.57], [23.22, 58.85], [37.07, 15.5], [33.79, 30.37], [32.67, 46.71], [35.01, 61.0], [46.62, 24.51], [50.22, 39.06]], "esperado": {"amplitud": 49.98, "profundidad": 33.08, "area": 1186.3183, "dispersion": 18.658768, "cx": 31.278, "cy": 35.296, "n": 10}},
-{"caso": "con una posición imposible", "posiciones": [[19.49, 11.02], [17.55, 24.37], [17.14, 41.57], [23.22, 58.85], [37.07, 15.5], [33.79, 30.37], [32.67, 46.71], [35.01, 61.0], [46.62, 24.51], [50.22, 39.06], [104.0, 1.0]], "esperado": {"amplitud": 49.98, "profundidad": 33.08, "area": 1186.3183, "dispersion": 18.658768, "cx": 31.278, "cy": 35.296, "n": 10}},
+{"caso": "siete, con jugadores abiertos (antes se descartaba a tres)", "posiciones": [[59.66, 47.69], [84.72, 48.04], [75.73, 26.33], [50.36, 27.68], [65.35, 31.55], [87.52, 28.73], [73.4, 9.72]], "esperado": {"amplitud": 38.32, "profundidad": 37.16, "area": 955.1404, "dispersion": 16.215943, "cx": 70.962857, "cy": 31.391429, "n": 7}},
 {"caso": "tres alineados", "posiciones": [[10, 10], [20, 20], [30, 30]], "esperado": {"amplitud": 20.0, "profundidad": 20.0, "area": 0.0, "dispersion": 9.42809, "cx": 20.0, "cy": 20.0, "n": 3}},
 {"caso": "dos", "posiciones": [[10, 10], [20, 34]], "esperado": {"amplitud": 24.0, "profundidad": 10.0, "area": 0.0, "dispersion": 13.0, "cx": 15.0, "cy": 22.0, "n": 2}},
 {"caso": "uno", "posiciones": [[10, 10]], "esperado": null},

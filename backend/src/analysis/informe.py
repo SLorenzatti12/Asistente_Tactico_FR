@@ -18,7 +18,7 @@ decisiones.md, "Informe del partido"):
 import numpy as np
 import pandas as pd
 
-from src.analysis.bloque import jugadores_de_campo, limpiar
+from src.analysis.bloque import jugadores_de_campo, posiciones
 from src.analysis.estado_juego import detectar_juego_detenido
 from src.analysis.lados import lado_del_video
 from src.homography.medidas_cancha import medidas_de_df
@@ -46,7 +46,7 @@ def _bloque_por_segundo(campo: pd.DataFrame) -> pd.DataFrame:
     filas = []
     for (s, equipo), g in campo.groupby(["segundo", "team"]):
         if len(g) >= MIN_VISTOS_CENTRO:
-            pos = limpiar(g)
+            pos = posiciones(g)
             (x0, y0), (x1, y1), (x, y) = pos.min(axis=0), pos.max(axis=0), pos.mean(axis=0)
             filas.append((s, equipo, len(g), x, y, x0, x1, y0, y1))
     return pd.DataFrame(filas, columns=["segundo", "team", "n", "x", "y", "x0", "x1", "y0", "y1"])

@@ -23,11 +23,10 @@ columna `team`, cae automáticamente a un color distinto por track_id.
 
 Métricas de bloque
 ------------------
-En vez del bounding-box crudo (max−min, muy sensible al arquero y a
-detecciones espurias) se calcula:
-  - amplitud / profundidad : extensión del bloque, con rechazo de outliers
-                             por MAD (Iglewicz-Hoaglin) para filtrar glitches
-                             de la homografía sin distorsionar la formación.
+Sin arqueros ni árbitros, se calcula:
+  - amplitud / profundidad : extensión del bloque, de punta a punta. No se
+                             descarta a los que están lejos del resto: son
+                             jugadores abiertos (ver decisiones.md).
   - área ocupada           : superficie de la envolvente convexa (m²), la
                              ocupación real del bloque, no el rectángulo.
   - compacidad             : stretch index = distancia media de los jugadores
@@ -62,7 +61,7 @@ from theme import (
 _BACKEND = Path(__file__).resolve().parents[3] / "backend"
 if str(_BACKEND) not in sys.path:
     sys.path.insert(0, str(_BACKEND))
-from src.analysis.bloque import envolvente, jugadores_de_campo, limpiar, medir_bloque  # noqa: E402
+from src.analysis.bloque import envolvente, jugadores_de_campo, medir_bloque, posiciones  # noqa: E402
 from src.homography.medidas_cancha import completar_medidas, medidas_de_df  # noqa: E402
 
 # Alto fijo del mapa (px): el mismo en cada actualización.
@@ -168,7 +167,7 @@ def _hex_to_rgba(hex_color: str, alpha: float) -> str:
 
 def _add_team_block(fig: go.Figure, players: pd.DataFrame, team_key: str) -> None:
     """Envolvente convexa (tenue) + centroide del bloque de un equipo."""
-    pos = limpiar(players)
+    pos = posiciones(players)
     if len(pos) < 3:
         return
     color = _team_color(team_key)

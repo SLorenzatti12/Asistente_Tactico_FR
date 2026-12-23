@@ -8,9 +8,6 @@ frontend/src/lib/bloque.ts (tests/bloque.json prueba las dos).
 import numpy as np
 import pandas as pd
 
-# Umbral del test de outliers de Iglewicz-Hoaglin sobre el z-score robusto.
-_MAD_Z_THRESHOLD = 3.5
-
 
 def jugadores_de_campo(frame_df: pd.DataFrame) -> pd.DataFrame:
     """Filtra solo jugadores (excluye pelota, árbitro, etc.), y los arqueros
@@ -23,32 +20,10 @@ def jugadores_de_campo(frame_df: pd.DataFrame) -> pd.DataFrame:
     return frame_df
 
 
-def _inlier_mask(values: np.ndarray, threshold: float = _MAD_Z_THRESHOLD) -> np.ndarray:
-    """
-    Máscara de inliers por MAD (Iglewicz-Hoaglin). Marca como outlier lo que
-    tenga |z_robusto| > threshold, con z = 0.6745·(x − mediana) / MAD.
-    Sirve para descartar detecciones imposibles (homografía que dispara un
-    punto fuera de la cancha) sin tocar formaciones reales.
-    """
-    med = np.median(values)
-    mad = np.median(np.abs(values - med))
-    if mad == 0:  # todos iguales: nada que descartar
-        return np.ones(len(values), dtype=bool)
-    z = 0.6745 * (values - med) / mad
-    return np.abs(z) <= threshold
-
-
-def limpiar(players_df: pd.DataFrame) -> np.ndarray:
-    """
-    Posiciones (Nx2) del bloque sin NaN ni outliers groseros. Si el filtro de
-    outliers dejara menos de 2 jugadores, se prefiere conservar todo (no vale
-    la pena "limpiar" hasta romper la métrica).
-    """
-    pos = players_df[["field_x", "field_y"]].dropna().to_numpy(dtype=float)
-    if len(pos) < 2:
-        return pos
-    keep = _inlier_mask(pos[:, 0]) & _inlier_mask(pos[:, 1])
-    return pos[keep] if keep.sum() >= 2 else pos
+def posiciones(players_df: pd.DataFrame) -> np.ndarray:
+    """Posiciones (Nx2) de los jugadores, sin las que faltan. No se descarta a los
+    que están lejos del resto: son jugadores abiertos (ver decisiones.md)."""
+    return players_df[["field_x", "field_y"]].dropna().to_numpy(dtype=float)
 
 
 def envolvente(points: np.ndarray) -> np.ndarray:
@@ -95,10 +70,10 @@ def medir_bloque(players_df: pd.DataFrame) -> dict | None:
       - area        : superficie de la envolvente convexa (m²) — ocupación real
       - dispersion  : stretch index, distancia media al centroide (m)
       - cx, cy      : centroide del bloque
-      - n           : jugadores usados (después de limpiar outliers)
+      - n           : jugadores usados
     Devuelve None si hay menos de 2 jugadores (no hay bloque que medir).
     """
-    pos = limpiar(players_df)
+    pos = posiciones(players_df)
     if len(pos) < 2:
         return None
 
