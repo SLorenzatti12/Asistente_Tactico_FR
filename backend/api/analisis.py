@@ -8,11 +8,12 @@ import pandas as pd
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 
+from api.posiciones import Posiciones, armar_posiciones
 from api.sesion import NombrePartido, UsuarioActual, con_permiso
 from src import partidos
 from src.analysis import jugadores as analisis_jugadores
 from src.analysis import momentos as analisis_momentos
-from src.analysis.informe import medir_tiempo
+from src.analysis.informe import VENTANA_SEG, medir_tiempo
 from src.analysis.lados import control_entre_tiempos
 from src.analysis.player_stats import MAX_SPEED_MS, MIN_FRAMES
 from src.analysis.tactical_patterns import CRITERIOS_POR_DEFECTO, CambioDeLadoError, criterios_completos
@@ -24,6 +25,7 @@ router = APIRouter()
 Equipo = Literal["home", "away"]
 Veredicto = Literal["util", "correcto", "no_se_ve"]
 QuienRevisa = Annotated[dict, Depends(con_permiso("revisar_patrones"))]
+PASO_JUGADA_SEG = 0.25   # el navegador une los puntos: más cuadros pesan y no se notan
 MAX_TRAMOS = 6   # los que se muestran y se califican de cada momento
 
 # Un cálculo por vez: tardan segundos, y dos pedidos iguales a la vez harían el trabajo dos veces.
@@ -298,8 +300,7 @@ def opiniones(_usuario: UsuarioActual):
 # ── Informe del partido ─────────────────────────────────────
 class Detenido(BaseModel):
     fuente: Literal["tagueado", "estimado"]
-    veces: int
-    segundos: float
+    tramos: list[tuple[float, float]]
 
 
 class BloqueTipico(BaseModel):
@@ -310,17 +311,34 @@ class BloqueTipico(BaseModel):
     amplitud: float | None
 
 
+class BloqueEnMinuto(BaseModel):
+    centro: tuple[float, float]
+    caja: tuple[float, float, float, float] | None = Field(description="x mínima y máxima, y mínima y máxima; None si no se vio a casi todo el equipo")
+
+
+class Minuto(BaseModel):
+    """En metros, con el local atacando hacia la derecha."""
+    home: BloqueEnMinuto | None
+    away: BloqueEnMinuto | None
+
+
+class Mapa(BaseModel):
+    equipo: Equipo
+    celdas: list[float] = Field(description="Por filas, de 0 a 1 (la más ocupada), con el local atacando hacia la derecha")
+    en_campo_rival: float
+
+
 class Estirado(BaseModel):
     equipo: Equipo
     inicio: float
-    fin: float
     profundidad: float
+    jugada: Posiciones
 
 
-class TagsPorTipo(BaseModel):
+class TagDelInforme(BaseModel):
     tipo: str
     equipo: Equipo | None
-    cantidad: int
+    t: float
 
 
 class MomentoUtil(BaseModel):
@@ -329,6 +347,7 @@ class MomentoUtil(BaseModel):
     equipo: Equipo | None
     inicios: list[float] = Field(description="Dónde verlo: los tramos útiles o, si no hay, el comienzo del momento")
     comentario: str | None
+    jugada: Posiciones = Field(description="Desde el primero de `inicios`")
 
 
 class InformeTiempo(BaseModel):
@@ -336,10 +355,14 @@ class InformeTiempo(BaseModel):
     tiempo: Literal[1, 2] | None
     aviso: str | None = Field(description="Por qué los equipos de este tiempo pueden estar cruzados con los del otro")
     duracion: float
+    medidas: dict[str, float | str | None]
+    local_ataca: Literal[1, -1] | None = Field(description="En el video: 1 hacia la derecha, -1 hacia la izquierda; None si no se sabe, y entonces no hay `minutos` ni `mapa`")
     detenido: Detenido
     bloque: list[BloqueTipico]
+    minutos: list[Minuto]
+    mapa: list[Mapa]
     estirado: list[Estirado]
-    tags: list[TagsPorTipo]
+    tags: list[TagDelInforme]
     utiles: list[MomentoUtil]
 
 
@@ -348,10 +371,21 @@ def _medido(ruta: Path, _fecha: float, paradas: tuple) -> dict:
     return medir_tiempo(pd.read_parquet(ruta), paradas)
 
 
+@lru_cache(maxsize=16)
+def _jugadas(ruta: Path, _fecha: float, inicios: tuple[float, ...]) -> dict[float, dict]:
+    """Los segundos que siguen a cada inicio, para repetirlos en el informe sin el video."""
+    df = pd.read_parquet(ruta)
+    salida = {}
+    for t in inicios:
+        jugada = df[df["time_sec"].between(t, t + VENTANA_SEG)]
+        cuadros = jugada.groupby(jugada["time_sec"] // PASO_JUGADA_SEG)["frame"].transform("min")
+        salida[t] = armar_posiciones(jugada[jugada["frame"] == cuadros], con_marcas=False)
+    return salida
+
+
 def _tags(match_name: str) -> list[dict]:
-    eventos = eventos_repo.get_events(match_name)
-    return [{"tipo": tipo, "equipo": equipo if equipo in ("home", "away") else None, "cantidad": int(n)}
-            for (tipo, equipo), n in eventos.groupby(["tag_type", "team"], dropna=False).size().items()]
+    return [{"tipo": e.tag_type, "equipo": e.team if e.team in ("home", "away") else None, "t": e.time_sec}
+            for e in eventos_repo.get_events(match_name).itertuples()]
 
 
 def _utiles(match_name: str) -> list[dict]:
@@ -381,9 +415,11 @@ def informe(match_name: NombrePartido):
     salida = []
     for t in tiempos:
         nombre = t["match_name"]
-        control = _control_tiempos(nombre)
-        salida.append({**_medido(*_firma(nombre), analisis_momentos.paradas_tagueadas(nombre)),
-                       "match_name": nombre, "tiempo": t["tiempo"],
+        control, firma = _control_tiempos(nombre), _firma(nombre)
+        medido, utiles = _medido(*firma, analisis_momentos.paradas_tagueadas(nombre)), _utiles(nombre)
+        jugadas = _jugadas(*firma, tuple(sorted({e["inicio"] for e in medido["estirado"]} | {u["inicios"][0] for u in utiles})))
+        salida.append({**medido, "match_name": nombre, "tiempo": t["tiempo"],
                        "aviso": control["motivo"] if control and not control["ok"] else None,
-                       "tags": _tags(nombre), "utiles": _utiles(nombre)})
+                       "estirado": [{**e, "jugada": jugadas[e["inicio"]]} for e in medido["estirado"]],
+                       "tags": _tags(nombre), "utiles": [{**u, "jugada": jugadas[u["inicios"][0]]} for u in utiles]})
     return salida

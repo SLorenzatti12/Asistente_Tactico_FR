@@ -22,7 +22,7 @@ Fase 2: separar la interfaz del análisis (API en FastAPI + interfaz en React) s
 | 2. Separar (carpetas, SQL, API) | hecho |
 | 3. Mesa táctica nueva | hecho |
 | 4. Migrar Clips, Patrones, Jugadores, Semáforo y Usuarios | hecho |
-| Informe del partido, sin IA (vista Informe) | hecho; falta que lo use un DT |
+| Informe del partido, sin IA: gráficos animados, página para compartir y PDF (pedido de Santi) | hecho; falta la opinión de Santi y que lo use un DT |
 | Identidad de marca (colores, tipografías y logo) | hecho; falta la opinión de un DT |
 | Mesa táctica en una pantalla y marcas dibujadas sobre el video (pedido de Santi) | hecho; falta la opinión de un DT |
 | Despliegue en un servidor (`docs/despliegue.md`) | preparado y probado con Docker en la MacBook; **en pausa** (Santi, 23/12/2026), sin ningún servidor |
@@ -30,14 +30,14 @@ Fase 2: separar la interfaz del análisis (API en FastAPI + interfaz en React) s
 
 **Los análisis de la fase 2 dan lo mismo que `v1.0` con los partidos reales.** La interfaz nueva todavía no la usó un DT: para trabajar en el club, seguir usando Streamlit.
 
-Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`", "API del backend…", "Interfaz nueva en React", "Informe del partido, sin IA", "Identidad de marca en la interfaz nueva", "Marcas en el video y Mesa táctica en una pantalla" y "Error propio al separar las carpetas".
+Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`", "API del backend…", "Interfaz nueva en React", "Informe del partido, sin IA", "Informe animado y página para compartir", "Identidad de marca en la interfaz nueva", "Marcas en el video y Mesa táctica en una pantalla" y "Error propio al separar las carpetas".
 
 ## Verificaciones (23/12/2026, macOS, Python 3.12)
 
 | Qué | Resultado |
 |---|---|
-| Tests de Python, incluidos los del navegador (Chromium) | pasó, 109 de 109 |
-| Tests de la interfaz sin navegador (`npm test`) | pasó, 12 de 12 |
+| Tests de Python, incluidos los del navegador (Chromium) | pasó, 114 de 114 |
+| Tests de la interfaz sin navegador (`npm test`) | pasó, 15 de 15 |
 | Sistema completo con Docker (`tests/despliegue.sh`), publicar Sportivo – Crecer y pasar los datos de la laptop | pasó, en contenedores locales |
 | Ancho de celular (390 px), seis vistas con el partido simulado | nada se corta; sin probar en un teléfono |
 | Accesibilidad automática (axe, WCAG 2.2 AA), seis vistas y celular | 0 problemas |
@@ -46,7 +46,8 @@ Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`
 | Streamlit después de compartir la lógica: sus vistas con los cuatro roles | pasó |
 | Instalación desde cero con el detector | pasó antes de separar las carpetas; no se repitió |
 | Jugadores y momentos de los partidos reales contra `v1.0` | idénticos |
-| Informe con Sportivo – Crecer: pantalla y saltos (Chromium y WebKit), PDF (Chromium) | revisado |
+| Informe con Sportivo – Crecer: pantalla y página para compartir (Chromium y WebKit, 1280 y 390 px, con y sin JavaScript), PDF (Chromium) | revisado; sin probar en un teléfono ni por WhatsApp |
+| "Dónde se jugó" contra el video, en los 10 minutos más extremos | coincide |
 | Firefox, tablet física, lector de pantalla | **sin probar**; Safari, el menú, Usuarios y la Mesa táctica anterior (en WebKit de Playwright pasa todo) |
 | Detección y línea base `sportivo_min` | **sin correr** en la fase 2. Tampoco se corrió el detector desde que escribe además el video sin cajas |
 | Sync con Supabase | **sin correr** |

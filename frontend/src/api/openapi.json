@@ -2438,6 +2438,58 @@
  },
  "components": {
   "schemas": {
+   "BloqueEnMinuto": {
+    "properties": {
+     "centro": {
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "type": "array",
+      "maxItems": 2,
+      "minItems": 2,
+      "title": "Centro"
+     },
+     "caja": {
+      "anyOf": [
+       {
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array",
+        "maxItems": 4,
+        "minItems": 4
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Caja",
+      "description": "x mínima y máxima, y mínima y máxima; None si no se vio a casi todo el equipo"
+     }
+    },
+    "type": "object",
+    "required": [
+     "centro",
+     "caja"
+    ],
+    "title": "BloqueEnMinuto"
+   },
    "BloqueTipico": {
     "properties": {
      "equipo": {
@@ -2951,20 +3003,28 @@
       ],
       "title": "Fuente"
      },
-     "veces": {
-      "type": "integer",
-      "title": "Veces"
-     },
-     "segundos": {
-      "type": "number",
-      "title": "Segundos"
+     "tramos": {
+      "items": {
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array",
+       "maxItems": 2,
+       "minItems": 2
+      },
+      "type": "array",
+      "title": "Tramos"
      }
     },
     "type": "object",
     "required": [
      "fuente",
-     "veces",
-     "segundos"
+     "tramos"
     ],
     "title": "Detenido"
    },
@@ -3049,21 +3109,20 @@
       "type": "number",
       "title": "Inicio"
      },
-     "fin": {
-      "type": "number",
-      "title": "Fin"
-     },
      "profundidad": {
       "type": "number",
       "title": "Profundidad"
+     },
+     "jugada": {
+      "$ref": "#/components/schemas/Posiciones"
      }
     },
     "type": "object",
     "required": [
      "equipo",
      "inicio",
-     "fin",
-     "profundidad"
+     "profundidad",
+     "jugada"
     ],
     "title": "Estirado"
    },
@@ -3367,6 +3426,39 @@
       "type": "number",
       "title": "Duracion"
      },
+     "medidas": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "type": "object",
+      "title": "Medidas"
+     },
+     "local_ataca": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "enum": [
+         1,
+         -1
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Local Ataca",
+      "description": "En el video: 1 hacia la derecha, -1 hacia la izquierda; None si no se sabe, y entonces no hay `minutos` ni `mapa`"
+     },
      "detenido": {
       "$ref": "#/components/schemas/Detenido"
      },
@@ -3377,6 +3469,20 @@
       "type": "array",
       "title": "Bloque"
      },
+     "minutos": {
+      "items": {
+       "$ref": "#/components/schemas/Minuto"
+      },
+      "type": "array",
+      "title": "Minutos"
+     },
+     "mapa": {
+      "items": {
+       "$ref": "#/components/schemas/Mapa"
+      },
+      "type": "array",
+      "title": "Mapa"
+     },
      "estirado": {
       "items": {
        "$ref": "#/components/schemas/Estirado"
@@ -3386,7 +3492,7 @@
      },
      "tags": {
       "items": {
-       "$ref": "#/components/schemas/TagsPorTipo"
+       "$ref": "#/components/schemas/TagDelInforme"
       },
       "type": "array",
       "title": "Tags"
@@ -3405,8 +3511,12 @@
      "tiempo",
      "aviso",
      "duracion",
+     "medidas",
+     "local_ataca",
      "detenido",
      "bloque",
+     "minutos",
+     "mapa",
      "estirado",
      "tags",
      "utiles"
@@ -3614,6 +3724,68 @@
     ],
     "title": "JugadorPlantel"
    },
+   "Mapa": {
+    "properties": {
+     "equipo": {
+      "type": "string",
+      "enum": [
+       "home",
+       "away"
+      ],
+      "title": "Equipo"
+     },
+     "celdas": {
+      "items": {
+       "type": "number"
+      },
+      "type": "array",
+      "title": "Celdas",
+      "description": "Por filas, de 0 a 1 (la más ocupada), con el local atacando hacia la derecha"
+     },
+     "en_campo_rival": {
+      "type": "number",
+      "title": "En Campo Rival"
+     }
+    },
+    "type": "object",
+    "required": [
+     "equipo",
+     "celdas",
+     "en_campo_rival"
+    ],
+    "title": "Mapa"
+   },
+   "Minuto": {
+    "properties": {
+     "home": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BloqueEnMinuto"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "away": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BloqueEnMinuto"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "home",
+     "away"
+    ],
+    "title": "Minuto",
+    "description": "En metros, con el local atacando hacia la derecha."
+   },
    "Minutos": {
     "properties": {
      "minutos": {
@@ -3797,6 +3969,10 @@
        }
       ],
       "title": "Comentario"
+     },
+     "jugada": {
+      "$ref": "#/components/schemas/Posiciones",
+      "description": "Desde el primero de `inicios`"
      }
     },
     "type": "object",
@@ -3805,7 +3981,8 @@
      "numero",
      "equipo",
      "inicios",
-     "comentario"
+     "comentario",
+     "jugada"
     ],
     "title": "MomentoUtil"
    },
@@ -4373,7 +4550,7 @@
     ],
     "title": "Semaforo"
    },
-   "TagsPorTipo": {
+   "TagDelInforme": {
     "properties": {
      "tipo": {
       "type": "string",
@@ -4394,18 +4571,18 @@
       ],
       "title": "Equipo"
      },
-     "cantidad": {
-      "type": "integer",
-      "title": "Cantidad"
+     "t": {
+      "type": "number",
+      "title": "T"
      }
     },
     "type": "object",
     "required": [
      "tipo",
      "equipo",
-     "cantidad"
+     "t"
     ],
-    "title": "TagsPorTipo"
+    "title": "TagDelInforme"
    },
    "Tiempo": {
     "properties": {

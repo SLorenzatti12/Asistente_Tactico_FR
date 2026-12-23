@@ -2,7 +2,7 @@
 import pandas as pd
 
 from src import partidos
-from src.analysis.informe import medir_tiempo
+from src.analysis.informe import MAPA_COLUMNAS, VENTANA_SEG, medir_tiempo
 from src.db import eventos_repo, partido_repo, revision_patrones_repo
 from test_api import _ingresar, cliente  # noqa: F401 — el fixture
 from test_api_analisis import _partido, partido  # noqa: F401 — el fixture
@@ -29,16 +29,39 @@ def test_bloque_tipico_y_donde_se_estira():
     r = medir_tiempo(_quieto(estirar=((100, 130),)), ((200.0, 230.0),))
     local = r["bloque"][0]
     assert (local["profundidad"], local["amplitud"], local["medido"]) == (30, 40, 1)
-    assert r["detenido"] == {"fuente": "tagueado", "veces": 1, "segundos": 30}
+    assert r["detenido"] == {"fuente": "tagueado", "tramos": [(200, 230)]}
     mayor = next(e for e in r["estirado"] if e["equipo"] == "home")
-    assert mayor["profundidad"] == 45 and mayor["inicio"] < 130 and mayor["fin"] > 100
-    inicios = [e["inicio"] for e in r["estirado"] if e["equipo"] == "home"]
-    assert len(inicios) == 3 and all(abs(a - b) >= 60 for a in inicios for b in inicios if a != b)
+    assert mayor["profundidad"] == 45 and 100 - VENTANA_SEG < mayor["inicio"] < 130
+    assert len(r["estirado"]) == 2   # uno por equipo
 
 
 def test_con_pocos_a_la_vista_no_se_informa_el_bloque():
     r = medir_tiempo(_quieto(jugadores=7), NUNCA)
     assert all(b["profundidad"] is None and b["medido"] == 0 for b in r["bloque"]) and r["estirado"] == []
+
+
+def test_minuto_a_minuto_con_el_local_siempre_hacia_la_derecha():
+    df = _quieto()
+    r = medir_tiempo(df, ((60.0, 115.0),))
+    assert r["local_ataca"] == 1 and len(r["minutos"]) == 5
+    assert r["minutos"][0]["home"] == {"centro": [25, 28], "caja": [10, 40, 10, 50]} and r["minutos"][0]["away"]["centro"][0] == 75
+    assert r["minutos"][1] == {"home": None, "away": None}   # detenido casi todo el minuto
+    # En el otro tiempo juegan al revés, y el informe los muestra igual.
+    otro = medir_tiempo(df.assign(field_x=105 - df["field_x"], field_y=68 - df["field_y"]), ((60.0, 115.0),))
+    assert otro["local_ataca"] == -1 and otro["minutos"] == r["minutos"] and otro["mapa"] == r["mapa"]
+
+
+def test_el_centro_se_informa_con_menos_jugadores_que_el_largo():
+    r = medir_tiempo(_quieto(jugadores=6), NUNCA)
+    assert r["minutos"][0]["home"]["centro"] == [25, 30] and r["minutos"][0]["home"]["caja"] is None
+    assert medir_tiempo(_quieto(jugadores=5), NUNCA)["minutos"][0] == {"home": None, "away": None}
+
+
+def test_por_donde_anduvo():
+    local, visitante = medir_tiempo(_quieto(), NUNCA)["mapa"]
+    assert local["en_campo_rival"] == 0 and visitante["en_campo_rival"] == 0   # cada uno en su mitad
+    ocupadas = [i % MAPA_COLUMNAS for i, v in enumerate(local["celdas"]) if v > 0]
+    assert max(local["celdas"]) == 1 and max(ocupadas) < MAPA_COLUMNAS / 2
 
 
 def test_un_arquero_que_figura_como_jugador_no_estira_el_bloque():
@@ -56,7 +79,8 @@ def test_el_juego_detenido_no_cuenta_para_el_bloque():
 
 def test_sin_equipos_igual_hay_informe():
     r = medir_tiempo(_quieto().drop(columns="team"))
-    assert r["bloque"] == [] and r["detenido"]["fuente"] == "estimado" and r["duracion"] == 299
+    assert r["bloque"] == r["minutos"] == r["mapa"] == [] and r["local_ataca"] is None
+    assert r["detenido"]["fuente"] == "estimado" and r["duracion"] == 299
 
 
 def test_api_junta_los_dos_tiempos(partido):  # noqa: F811
@@ -82,9 +106,12 @@ def test_api_junta_los_dos_tiempos(partido):  # noqa: F811
     assert r.status_code == 200
     uno, dos = r.json()
     assert [(t["match_name"], t["tiempo"], t["aviso"]) for t in (uno, dos)] == [("uno", 1, None), ("dos", 2, None)]
-    assert {(t["tipo"], t["equipo"], t["cantidad"]) for t in uno["tags"]} == {("Salida", "home", 2), ("Salida", "away", 1)}
+    assert [(t["tipo"], t["equipo"], t["t"]) for t in uno["tags"]] == [("Salida", "home", 20), ("Salida", "home", 40), ("Salida", "away", 60)]
     assert [(u["numero"], u["inicios"], u["comentario"]) for u in uno["utiles"]] == [(5, [33.0], None), (4, [40.0], "se abre")]
-    assert dos["tags"] == dos["utiles"] == []
+    assert dos["tags"] == dos["utiles"] == [] and (uno["local_ataca"], dos["local_ataca"]) == (1, -1)
+    # La jugada son los segundos que siguen, con todos los que estaban.
+    jugada = uno["utiles"][0]["jugada"]
+    assert (jugada["tiempos"][0], jugada["tiempos"][-1]) == (33, 33 + VENTANA_SEG) and set(jugada["track"]) == {*range(1, 11), *range(101, 111)}
     assert len(partido.get("/api/partidos/suelto/informe").json()) == 1
 
 

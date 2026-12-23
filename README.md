@@ -88,7 +88,11 @@ python3 backend/api/main.py                        # → http://127.0.0.1:8000
 
 Se probó con un partido real, pero todavía no la usó un DT: para trabajar en el club, usar Streamlit. Se pueden tener las dos abiertas.
 
-**Informe del partido** (solo en esta interfaz): un borrador con lo que midió el sistema y lo que cargó el cuerpo técnico, armado con reglas fijas, sin IA ni internet. Se revisa, se destilda lo que no sirve, se escriben las conclusiones y se imprime o se guarda en PDF. Lo escrito queda en ese navegador, no en la base ni en el respaldo.
+**Informe del partido** (solo en esta interfaz): en qué campo se jugó minuto a minuto, las jugadas que el cuerpo técnico marcó como útiles (se repiten sobre una cancha), los tags y cuánto midió cada bloque. Se arma con reglas fijas, sin IA ni internet. Se revisa, se destilda lo que no sirve, se escriben las conclusiones y se comparte de dos formas:
+- **Bajar para compartir:** una página en un solo archivo, con los gráficos animados. Se abre en cualquier navegador, sin el sistema y sin internet.
+- **Imprimir o guardar en PDF.**
+
+Lo escrito queda en ese navegador, no en la base ni en el respaldo.
 
 ### En un servidor, para entrar desde cualquier lugar
 

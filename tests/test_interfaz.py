@@ -13,7 +13,7 @@ import pytest
 from api import analisis, sesion
 from api import main as api
 from src import partidos
-from src.db import eventos_repo, partido_repo, semaforo_repo, usuarios_repo
+from src.db import eventos_repo, partido_repo, revision_patrones_repo, semaforo_repo, usuarios_repo
 from test_api_analisis import _partido
 
 uvicorn = pytest.importorskip("uvicorn")
@@ -246,22 +246,40 @@ def test_jugadores_lleva_al_video(abrir):
     assert p.get_by_role("searchbox").input_value() == "104"   # los filtros quedan
 
 
-def test_informe(abrir, tmp_path):
-    _partido(20).to_parquet(tmp_path / "suelto_coords_field.parquet")
-    _partido(20).to_parquet(tmp_path / "otro_coords_field.parquet")
+def _calificar_util(numero: int, comentario: str) -> None:
+    revision_patrones_repo.guardar("p_t1", {"patron": "desconectado", "track_id": numero, "team": "home", "evidencia_seg": [(10.0 * numero, 99.0)],
+                                            "valor_tecnico": 1.0, "severidad": 1.0}, "util", comentario, {}, "coach")
+
+
+@pytest.fixture
+def con_informe(abrir):
+    """Un partido con tags, dos momentos útiles y el juego en marcha (corren tan lento que, sin paradas, se estima detenido)."""
     eventos_repo.save_event("p_t1", "Salida", 50, "home")
-    for tiempo in ("p_t1", "p_t2"):   # corren tan lento que, sin una parada tagueada, el juego se estima siempre detenido
+    for tiempo in ("p_t1", "p_t2"):
         for t in (0.0, 1.0):
             eventos_repo.alternar_parada(tiempo, t)
+    _calificar_util(4, "Se abre bien </script>")
+    _calificar_util(5, "Nombra a Fulano")
     p = abrir("viewer")
     _ir(p, "Informe")
+    p.locator(".jugada").first.wait_for()
+    return p
+
+
+def test_informe(con_informe, tmp_path):
+    _partido(20).to_parquet(tmp_path / "suelto_coords_field.parquet")
+    _partido(20).to_parquet(tmp_path / "otro_coords_field.parquet")
+    p = con_informe
+    p.reload()
     p.get_by_role("row", name="Salida 1 0").wait_for()
     p.get_by_text("El 2.º tiempo no tiene tags").wait_for()
     p.get_by_label("Conclusiones del cuerpo técnico").fill("Una conclusión")
+    p.get_by_label("El de camiseta más clara").fill("Los Álamos")
+    p.locator(".leyenda", has_text="Los Álamos ataca hacia la derecha").wait_for()
     p.get_by_label("Incluir: Lo que se tagueó").uncheck()
-    renglones = p.locator(".renglones li")
-    cuantos = renglones.count()
-    renglones.first.get_by_role("checkbox").uncheck()
+    jugadas = p.locator(".jugadas li")
+    cuantas = jugadas.count()
+    jugadas.first.get_by_role("checkbox").uncheck()
     # Un momento del otro tiempo: lleva a su video y vuelve al informe como estaba.
     boton = p.get_by_role("button", name="del 2.º tiempo en el video").first
     segundo = boton.inner_text().removeprefix("Ver ")
@@ -273,9 +291,9 @@ def test_informe(abrir, tmp_path):
     assert p.get_by_label("Conclusiones del cuerpo técnico").input_value() == "Una conclusión"
     # En papel salen las conclusiones, y no lo que se destildó ni los controles.
     p.emulate_media(media="print")
-    assert p.locator(".solo-imprimir").is_visible() and not p.locator("header.encabezado").is_visible()
+    assert p.locator(".conclusiones").is_visible() and not p.locator("header.encabezado").is_visible() and not p.locator(".armado").is_visible()
     assert not p.get_by_role("heading", name="Lo que se tagueó").is_visible()
-    assert not renglones.first.is_visible() and renglones.nth(1).is_visible() and renglones.count() == cuantos
+    assert not jugadas.first.is_visible() and jugadas.nth(1).is_visible() and jugadas.count() == cuantas
     p.emulate_media(media="screen")
     # Recargar no pierde lo escrito; cambiar de partido no deja el informe anterior.
     p.reload()
@@ -285,6 +303,46 @@ def test_informe(abrir, tmp_path):
         p.get_by_role("heading", name=nombre, exact=True).wait_for()
         assert p.locator(".informe").count() == 1
         assert p.get_by_label("Conclusiones del cuerpo técnico").input_value() == ""
+
+
+def test_los_graficos_del_informe_se_mueven(con_informe):
+    p = con_informe
+    jugada = p.locator(".jugada").first
+    quieta = jugada.inner_html()
+    jugada.click()
+    _esperar(lambda: jugada.inner_html() != quieta, "la jugada se mueve")
+    p.get_by_role("button", name="Ver minuto a minuto").click()
+    p.locator("figcaption", has_text="1.er tiempo, minuto").wait_for()
+    p.locator("figcaption", has_text="2.º tiempo, minuto").wait_for()
+    # Con el teclado, minuto por minuto.
+    p.get_by_label("Minuto del partido").press("Home")
+    p.locator("figcaption", has_text="1.er tiempo, minuto 1").wait_for()
+
+
+def test_el_informe_para_compartir_se_abre_solo(con_informe, tmp_path):
+    p = con_informe
+    p.get_by_label("Conclusiones del cuerpo técnico").fill("Una conclusión")
+    p.locator(".jugadas li", has_text="Fulano").get_by_role("checkbox").uncheck()
+    with p.expect_download() as bajada:
+        p.get_by_role("button", name="Bajar para compartir").click()
+    archivo = tmp_path / "informe.html"
+    bajada.value.save_as(archivo)
+    assert "Fulano" not in archivo.read_text()   # lo destildado no viaja, ni escondido
+    for con_js in (True, False):
+        contexto = p.context.browser.new_context(java_script_enabled=con_js, viewport={"width": 390, "height": 800})
+        suelto = contexto.new_page()
+        pedidos = []
+        suelto.on("request", lambda r: pedidos.append(r.url))
+        suelto.goto(archivo.as_uri())
+        suelto.get_by_text("Una conclusión").wait_for()
+        suelto.get_by_text("Se abre bien").wait_for()
+        assert suelto.locator(".jugada").count() >= 1 and suelto.locator("input[type=checkbox], textarea").count() == 0
+        assert all(u.startswith(("file:", "data:")) for u in pedidos)
+        if con_js:
+            quieta = suelto.locator(".jugada").first.inner_html()
+            suelto.locator(".jugada").first.click()
+            _esperar(lambda: suelto.locator(".jugada").first.inner_html() != quieta, "la jugada se mueve")
+        contexto.close()
 
 
 def test_plantel_y_semaforo(abrir, tmp_path):

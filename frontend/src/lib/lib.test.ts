@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import type { Jugador, Posiciones } from "../api/cliente.ts";
+import type { InformeTiempo, Jugador, Posiciones } from "../api/cliente.ts";
 import { medirBloque, type Punto } from "./bloque.ts";
+import { loPrincipal, nombrar, rachaMasLarga, soloIncluido } from "./informe.ts";
 import { filtrar, ordenar, totales } from "./jugadores.ts";
 import { cuadroEn, marcasEn, numerosQueEntran, vetaDe } from "./posiciones.ts";
 
@@ -62,4 +63,36 @@ test("jugadores: filtros, orden y totales", () => {
   assert.equal(ordenar(filas, "zona", true)[0]!.id, 4);
   assert.deepEqual(totales(filas), { distancia: 600, tiempoMedio: 35 });
   assert.deepEqual(totales([]), { distancia: 0, tiempoMedio: 0 });
+});
+
+// Un tiempo del informe. `centros`: metros desde la mitad de la cancha en cada minuto.
+const informe = (centros: (number | null)[], mas: Partial<InformeTiempo> = {}): InformeTiempo => ({
+  match_name: "uno", tiempo: 1, aviso: null, duracion: centros.length * 60, medidas: { largo: 100, ancho: 70 }, local_ataca: 1, detenido: { fuente: "estimado", tramos: [] }, bloque: [],
+  minutos: centros.map((c) => (c === null ? { home: null, away: null } : { home: { centro: [45 + c, 35], caja: null }, away: { centro: [55 + c, 35], caja: null } })),
+  mapa: [], estirado: [], tags: [], utiles: [], ...mas,
+});
+
+test("la racha más larga en un campo: la corta un minuto sin medir o en la mitad", () => {
+  assert.deepEqual(rachaMasLarga([5, 5, null, 5, 5, 5, 1, -9, -9]), { desde: 3, hasta: 5, campo: "away" });
+  assert.equal(rachaMasLarga([1, null, -1]), null);
+});
+
+test("el informe afirma solo lo que supera el error", () => {
+  const n = nombrar({ away: " Los Álamos " });
+  const frases = loPrincipal([informe([9, 9, 9, 9, 1, -9])], n);
+  assert.deepEqual(frases, ["En el 1.er tiempo se jugó más en campo de Los Álamos: 4 de los 6 minutos que se pudieron medir.",
+    "El tramo más largo de un solo lado fue en campo de Los Álamos: del minuto 1 al 4 del 1.er tiempo."]);
+  assert.match(loPrincipal([informe([9, 9, -9, -9, 0])], n)[0]!, /repartido: 2 minutos en campo de Los Álamos y 2 en campo del local/);
+  assert.deepEqual(loPrincipal([informe([1, null])], n), []);
+  const bloque = (a: number, b: number) => loPrincipal([informe([], { bloque: [{ equipo: "home", medido: 1, profundidad: a, amplitud: 40 }, { equipo: "away", medido: 1, profundidad: b, amplitud: 40 }] })], n);
+  assert.match(bloque(33, 31)[0]!, /parecido/);
+  assert.equal(bloque(40, 31)[0], "El bloque más largo fue el del local en el 1.er tiempo, 40 m; el más corto, el de Los Álamos en el 1.er tiempo, 31 m.");
+});
+
+test("lo destildado no va en la página que se comparte", () => {
+  const util = (numero: number) => ({ patron: "desconectado", numero, equipo: "home" as const, inicios: [1], comentario: `el ${numero}`, jugada: p });
+  const t = informe([], { utiles: [util(1), util(2)], tags: [{ tipo: "Salida", equipo: "home", t: 1 }] });
+  assert.deepEqual(soloIncluido([t], ["uno util desconectado 1"])[0]!.utiles.map((u) => u.numero), [2]);
+  const [sin] = soloIncluido([t], ["utiles", "tags"]);
+  assert.deepEqual([sin!.utiles, sin!.tags], [[], []]);
 });

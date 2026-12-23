@@ -610,6 +610,24 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** BloqueEnMinuto */
+        BloqueEnMinuto: {
+            /** Centro */
+            centro: [
+                number,
+                number
+            ];
+            /**
+             * Caja
+             * @description x mínima y máxima, y mínima y máxima; None si no se vio a casi todo el equipo
+             */
+            caja: [
+                number,
+                number,
+                number,
+                number
+            ] | null;
+        };
         /**
          * BloqueTipico
          * @description Con el juego en marcha y suficientes jugadores a la vista (informe.py).
@@ -807,10 +825,11 @@ export interface components {
              * @enum {string}
              */
             fuente: "tagueado" | "estimado";
-            /** Veces */
-            veces: number;
-            /** Segundos */
-            segundos: number;
+            /** Tramos */
+            tramos: [
+                number,
+                number
+            ][];
         };
         /**
          * EnVideo
@@ -845,10 +864,9 @@ export interface components {
             equipo: "home" | "away";
             /** Inicio */
             inicio: number;
-            /** Fin */
-            fin: number;
             /** Profundidad */
             profundidad: number;
+            jugada: components["schemas"]["Posiciones"];
         };
         /** Evento */
         Evento: {
@@ -938,13 +956,26 @@ export interface components {
             aviso: string | null;
             /** Duracion */
             duracion: number;
+            /** Medidas */
+            medidas: {
+                [key: string]: number | string | null;
+            };
+            /**
+             * Local Ataca
+             * @description En el video: 1 hacia la derecha, -1 hacia la izquierda; None si no se sabe, y entonces no hay `minutos` ni `mapa`
+             */
+            local_ataca: (1 | -1) | null;
             detenido: components["schemas"]["Detenido"];
             /** Bloque */
             bloque: components["schemas"]["BloqueTipico"][];
+            /** Minutos */
+            minutos: components["schemas"]["Minuto"][];
+            /** Mapa */
+            mapa: components["schemas"]["Mapa"][];
             /** Estirado */
             estirado: components["schemas"]["Estirado"][];
             /** Tags */
-            tags: components["schemas"]["TagsPorTipo"][];
+            tags: components["schemas"]["TagDelInforme"][];
             /** Utiles */
             utiles: components["schemas"]["MomentoUtil"][];
         };
@@ -1022,6 +1053,29 @@ export interface components {
             /** Dorsal */
             dorsal: number | null;
         };
+        /** Mapa */
+        Mapa: {
+            /**
+             * Equipo
+             * @enum {string}
+             */
+            equipo: "home" | "away";
+            /**
+             * Celdas
+             * @description Por filas, de 0 a 1 (la más ocupada), con el local atacando hacia la derecha
+             */
+            celdas: number[];
+            /** En Campo Rival */
+            en_campo_rival: number;
+        };
+        /**
+         * Minuto
+         * @description En metros, con el local atacando hacia la derecha.
+         */
+        Minuto: {
+            home: components["schemas"]["BloqueEnMinuto"] | null;
+            away: components["schemas"]["BloqueEnMinuto"] | null;
+        };
         /** Minutos */
         Minutos: {
             /** Minutos */
@@ -1084,6 +1138,8 @@ export interface components {
             inicios: number[];
             /** Comentario */
             comentario: string | null;
+            /** @description Desde el primero de `inicios` */
+            jugada: components["schemas"]["Posiciones"];
         };
         /** Momentos */
         Momentos: {
@@ -1262,14 +1318,14 @@ export interface components {
             /** Historial */
             historial: components["schemas"]["CambioSemaforo"][];
         };
-        /** TagsPorTipo */
-        TagsPorTipo: {
+        /** TagDelInforme */
+        TagDelInforme: {
             /** Tipo */
             tipo: string;
             /** Equipo */
             equipo: ("home" | "away") | null;
-            /** Cantidad */
-            cantidad: number;
+            /** T */
+            t: number;
         };
         /** Tiempo */
         Tiempo: {

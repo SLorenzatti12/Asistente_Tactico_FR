@@ -1297,6 +1297,8 @@ El de 25 cuadros/s con horario redondo parece un archivo exportado (los iPhone g
 
 ## Informe del partido, sin IA (22/12/2026)
 
+**La presentación cambió el 23/12/2026:** ver "Informe animado y página para compartir".
+
 **Pedido (Santi):** un informe del partido para el cuerpo técnico. Se preguntó si convenía usar un modelo de lenguaje; primero se hizo la versión que no lo necesita.
 
 **Qué es:** la vista **Informe** de la interfaz nueva, del partido entero (los dos tiempos). Es un borrador: una persona lo revisa, destilda lo que no sirve, escribe las conclusiones y lo imprime o lo guarda en PDF.
@@ -1347,6 +1349,52 @@ Por eso se mide solo con **8 o más** (`MIN_VISTOS`), y el área no se informa. 
 **Verificado:** 8 tests nuevos (7 de la medición y la API, 1 en el navegador). Con Sportivo – Crecer, en Chromium y WebKit: el informe, el salto a un momento del otro tiempo y la vuelta; accesibilidad con axe, 0 problemas; el PDF, en Chromium.
 
 **Un error que apareció al probarlo con varios partidos:** al cambiar de partido, el informe anterior quedaba en pantalla junto al nuevo, porque dos partes de la página usaban la misma clave. Corregido, con un test que fallaba antes.
+
+## Informe animado y página para compartir (23/12/2026)
+
+**Pedido (Santi):** el informe se veía genérico; mostrarlo con gráficos animados en un HTML, con la opción del PDF. Sigue sin IA y con reglas fijas. **Reemplaza la presentación de "Informe del partido, sin IA"**; lo que se dice ahí sobre cuándo se puede medir el bloque sigue valiendo.
+
+**Por qué parecía genérico:** daba promedios de cada tiempo, y los promedios de este partido son todos iguales (33, 33, 33 y 31 m de largo). Lo que distingue a un partido es cómo fue cambiando.
+
+**Qué muestra ahora:**
+- **Dónde se jugó,** minuto a minuto: el medio entre los centros de los dos bloques, contado desde la mitad de la cancha. Una barra por minuto y una cancha que se puede reproducir. Los minutos se giran para que el local ataque siempre hacia la derecha, así se comparan los dos tiempos. **No es posesión,** y el informe lo dice.
+- **Frases propias del partido,** solo si la diferencia supera el error (`loPrincipal`, en `frontend/src/lib/informe.ts`).
+- **Las jugadas útiles y el momento más largo de cada bloque,** que se repiten sobre una cancha, con la orientación del video. Quieta, cada una muestra el recorrido entero: es lo que sale en papel.
+- **Los tags y las paradas** sobre la línea de tiempo.
+- **Por dónde anduvo cada equipo,** con marcas más grandes donde estuvo más tiempo.
+- **El nombre de cada equipo,** si se escribe.
+
+**Qué se midió antes de afirmarlo** (los dos tiempos de Sportivo – Crecer, sacando jugadores al azar de instantes con 10):
+
+| A la vista | Error del centro, un instante (mediana / percentil 90) | Un minuto entero |
+|---|---|---|
+| 8 | 1,4 / 3,3 m | 0,5 / 1,1 m |
+| 7 | 1,8 / 4,2 m | 0,4 / 0,9 m |
+| **6** | 2,3 / 5,4 m | **0,5 / 1,3 m** |
+| 5 | 2,7 / 6,8 m | 0,7 / 1,7 m |
+
+- Por eso el centro se informa con **6 o más** a la vista (`MIN_VISTOS_CENTRO`) y al menos 10 segundos medidos en el minuto; el largo sigue pidiendo 8.
+- **Menos de 2 m cuenta como "en la mitad":** es el error de arriba más el de la calibración (~1 m). Las barras de este partido llegan a 32 m.
+- **La altura promedio de un tiempo no se informa:** entre los minutos pares y los impares del mismo tiempo cambia hasta 9 m.
+- **Contra el video:** en los 10 minutos más extremos (5 de cada tiempo), los jugadores están amontonados del lado que dice el informe.
+
+**Del momento más largo queda uno por equipo y tiempo,** no tres: ahora cada uno es una jugada para mirar, y doce tapaban a las que marcó el cuerpo técnico.
+
+**La página para compartir** ("Bajar para compartir"):
+- Un solo archivo de ~1 MB con estilos, fuentes, datos y programa adentro. Se abre en cualquier navegador, sin el sistema y sin internet. Se arma en el navegador: no se manda nada a ningún lado.
+- **Lo destildado se saca del archivo,** no se esconde: un comentario puede nombrar a alguien.
+- **Va ya dibujada.** Donde no corre JavaScript, como en algunas vistas previas de archivos, se lee igual, sin animaciones.
+- Es el mismo programa que el sistema: al encontrar los datos del informe en la página, muestra el informe (`main.tsx`). No hay una segunda versión que mantener.
+- Los gráficos van en SVG y no en un lienzo, por eso salen nítidos en papel y sin JavaScript.
+
+**Verificado con Sportivo – Crecer:** la página abierta desde el disco en Chromium y WebKit, en computadora y a 390 px, con y sin JavaScript, sin pedidos a otro lado; accesibilidad con axe, 0 problemas; 60 cuadros por segundo; el PDF, 4 hojas. Largo, ancho y parte medida del bloque dan lo mismo que antes.
+
+**Límites:**
+- **Una barra puede salir de pocos segundos:** con el juego muy cortado, un minuto se resume con 10 o más. En los 10 extremos revisados hubo entre 25 y 60.
+- **Quién falta no es al azar.** La tabla supone que sí. Comparando los segundos con 8 a la vista contra los de 9 o más del mismo minuto, el centro se corre entre 1 y 4 m, para cualquiera de los dos lados.
+- El visitante se ve menos: en varios minutos aparece su centro pero no su recuadro.
+- **No se probó en un teléfono,** ni mandando el archivo por WhatsApp.
+- La página que se bajó no se actualiza: es una foto de ese momento.
 
 ## Identidad de marca en la interfaz nueva (23/12/2026)
 
