@@ -96,7 +96,7 @@ Lo escrito queda en ese navegador, no en la base ni en el respaldo.
 
 ### En un servidor, para entrar desde cualquier lugar
 
-Con Docker se levanta el sistema completo con un comando: la API, la interfaz ya compilada y https. Sirve para mostrar el proyecto con un partido simulado, para el club por internet o para su red wifi. La guía está en [`docs/despliegue.md`](docs/despliegue.md).
+Con Docker se levanta el sistema completo con un comando: la API, la interfaz ya compilada y https. Sirve para mostrar el proyecto con un partido simulado, para el club por internet, para su red wifi o en una PC propia, a la que se entra desde el celular con Tailscale. La guía está en [`docs/despliegue.md`](docs/despliegue.md).
 
 ### Probarlo sin un partido real
 

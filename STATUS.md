@@ -28,7 +28,7 @@ Fase 2: separar la interfaz del análisis (API en FastAPI + interfaz en React) s
 | Mesa táctica en una pantalla y marcas dibujadas sobre el video (pedido de Santi) | hecho; falta la opinión de un DT |
 | Transiciones entre pantallas y gráficos que se dibujan (pedido de Santi) | hecho, con el OK de Santi |
 | Despliegue en un servidor (`docs/despliegue.md`) | preparado y probado con Docker en la MacBook; **en pausa** (Santi, 23/12/2026), sin ningún servidor |
-| En la PC de escritorio de Santi, con Tailscale (`docs/despliegue.md`, punto 5) | paquete armado y probado con Docker en la MacBook; falta instalarlo en Windows |
+| En la PC de escritorio de Santi, con Tailscale (`docs/despliegue.md`, punto 5) | **funcionando**: se ve en la PC y en el celular de Santi. Falta probar que vuelva sola al reiniciar |
 | 5. Probar con usuarios | **en curso**: recorridos automáticos y accesibilidad automática hechos. Falta probar con personas |
 
 **Los análisis de la fase 2 dan lo mismo que `v1.0` con los partidos reales, salvo el bloque,** que ya no descarta a los jugadores abiertos (`decisiones.md`). La interfaz nueva todavía no la usó un DT: para trabajar en el club, seguir usando Streamlit.
@@ -42,7 +42,7 @@ Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`
 | Tests de Python, incluidos los del navegador (Chromium) | pasó, 126 de 126 |
 | Tests de la interfaz sin navegador (`npm test`) | pasó, 15 de 15 |
 | Sistema completo con Docker (`tests/despliegue.sh`), publicar Sportivo – Crecer y pasar los datos de la laptop | pasó, en contenedores locales |
-| Celular: seis vistas con Sportivo – Crecer en un iPhone emulado (WebKit), vertical y horizontal, con el dedo | pasó; sin probar en un teléfono |
+| Celular: seis vistas con Sportivo – Crecer en un iPhone emulado (WebKit), vertical y horizontal, con el dedo | pasó. En el celular de Santi abre; falta recorrerlo entero |
 | Accesibilidad automática (axe, WCAG 2.2 AA), seis vistas y celular | 0 problemas |
 | Mesa táctica de 1280 × 720 a 1920 × 960, con Sportivo – Crecer y un video 16:9 (Chromium y WebKit) | entra sin deslizar |
 | Marcas sobre el video en los dos tiempos de Sportivo – Crecer | caen en los pies, también al final |
@@ -76,7 +76,8 @@ GitHub Actions corre todos los tests en cada push: el estado se ve en la pestañ
 **Falta hacer:**
 - Procesar un tiempo entero desde "Cargar un partido" (~25 min). Espera a que Santi libere espacio o formatee la Mac; antes de formatear, copiar los videos, `data/` y la clave de Roboflow, que no están en GitHub.
 - Medir en un partido entero cuántos números cambian de persona, y de equipo, a mitad de camino.
-- Probar la instalación en un servidor real, y desde una tablet y un teléfono.
+- Probar la instalación en un servidor real, y desde una tablet.
+- Definir cómo llevar un partido nuevo de la Mac a la PC: `publicar.py` espera un servidor Linux.
 - De antes de la fase 2: aplicar la seguridad de Supabase en el proyecto real (Nico; pasos en `8-base-de-datos-hibrida.md`), `docs/pendiente_luci.md` y `docs/pendiente_nico_medidas_cancha.md`.
 
 ## Próximo paso

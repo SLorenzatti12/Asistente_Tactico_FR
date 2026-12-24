@@ -1622,14 +1622,16 @@ Por eso se mide solo con **8 o más** (`MIN_VISTOS`), y el área no se informa. 
 
 **Por qué así:**
 - **GitHub Pages no sirve:** muestra páginas fijas, y acá hace falta la API, la base y el video. Además es público.
-- **Tailscale** arma una red privada entre los dispositivos de una cuenta. Nada queda publicado en internet, no hace falta dominio y la dirección no cambia. Es gratis para uso personal.
+- **Tailscale** arma una red privada entre los dispositivos de una cuenta. Nada queda publicado en internet, no hace falta dominio y la dirección no cambia. El plan gratis no limita los dispositivos y admite 6 personas, **solo para uso no comercial** (tailscale.com/pricing, 24/12/2026): si un club lo usa como producto, hay que ver el plan pago o un servidor.
 - **`compose.tailscale.yaml`, sin Caddy.** Tailscale ya pone el https, y Caddy no le cree a otro proxy: con él en el medio, la API no sabría que la conexión va cifrada. El puerto se abre solo en `127.0.0.1`: sin eso, cualquiera en el wifi entraba sin cifrar. `tests/despliegue.sh` lo controla.
 - **Los datos se llevan con `respaldo.py`,** que comprueba cada archivo antes de cargarlo.
 
 **Verificado en la MacBook, con Docker y desde una copia limpia:** el paquete con Sportivo – Crecer carga completo (122 eventos, plantel, calificaciones y posiciones idénticos), un archivo dañado frena la carga, la cookie se marca como segura (simulando el encabezado que manda Tailscale), sigue bien al reiniciar y desde la red no se llega.
 
+**En la PC con Windows (Santi, el mismo día):** instalado con la guía, sin cambiar nada del código. Veta se ve en la PC y, por Tailscale, en su celular.
+
 **Límites:**
-- **Sin probar en Windows ni con Tailscale de verdad.**
+- **Sin probar:** que vuelva sola después de reiniciar la PC, compartirla con otra persona y una tablet.
 - **Una sola máquina para trabajar:** lo que se carga en la PC no vuelve a la Mac.
 - **Falta cómo llevar un partido nuevo:** `publicar.py` espera un servidor Linux.
 - Para otra persona hay que darle acceso en Tailscale: es para el equipo, no para mostrar el proyecto a cualquiera.

@@ -96,8 +96,13 @@ git clone -b fase-2 https://github.com/SLorenzatti12/Asistente_Tactico_FR.git ve
 cd veta
 Set-Content .env "COMPOSE_FILE=compose.tailscale.yaml" -Encoding ascii
 docker compose up -d --build --wait
+tailscale set --hostname=veta    # el nombre con el que se entra
+tailscale set --unattended=true  # sigue conectado sin una sesión de Windows abierta
 tailscale serve --bg 8000        # muestra la dirección; `tailscale funnel` no: eso sí lo publica
+powercfg /change standby-timeout-ac 0
 ```
+
+La primera vez, `serve` da un enlace para habilitar el https: aceptarlo y repetir la línea.
 
 **Los datos:** una carpeta (acá, `veta-pc`) con el respaldo (`respaldo.py crear --destino`) y los `*_limpio.mp4` en `videos/`:
 
@@ -105,7 +110,9 @@ tailscale serve --bg 8000        # muestra la dirección; `tailscale funnel` no:
 docker compose run --rm -v "$HOME\veta-pc:/paquete:ro" api sh -c "python backend/scripts/respaldo.py restaurar /paquete/respaldo_* --con-archivos && cp /paquete/videos/*.mp4 data/outputs/"
 ```
 
-- **La PC no se tiene que suspender,** y Docker Desktop arranca recién cuando alguien inicia sesión.
+- **Desde dónde se entra:** cualquier celular, tablet o computadora con Tailscale, ingresado con la misma cuenta. En la propia PC, también por `http://localhost:8000`.
+- **Para otra persona:** en la consola de Tailscale, Machines > la PC > Share. Entra con su propia cuenta de Tailscale y llega solo a esa máquina; además necesita su usuario de Veta. **No pasarle la cuenta propia:** da acceso a todos los dispositivos.
+- **La PC no se tiene que suspender,** y Docker Desktop arranca recién cuando alguien inicia sesión: tildarlo en Settings > General.
 - **`publicar.py` no sirve para una PC con Windows:** espera un servidor Linux.
 
 ## 6. Mantenerlo
