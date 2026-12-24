@@ -1616,6 +1616,24 @@ Por eso se mide solo con **8 o más** (`MIN_VISTOS`), y el área no se informa. 
 
 **De paso:** en Chromium, el fondo de los medidores de Clips era más alto que la barra.
 
+## En una PC propia, con Tailscale (24/12/2026)
+
+**Pedido (Santi):** entrar desde el celular sin depender del wifi, con el sistema corriendo en su PC de escritorio (Windows). El servidor alquilado sigue en pausa.
+
+**Por qué así:**
+- **GitHub Pages no sirve:** muestra páginas fijas, y acá hace falta la API, la base y el video. Además es público.
+- **Tailscale** arma una red privada entre los dispositivos de una cuenta. Nada queda publicado en internet, no hace falta dominio y la dirección no cambia. Es gratis para uso personal.
+- **`compose.tailscale.yaml`, sin Caddy.** Tailscale ya pone el https, y Caddy no le cree a otro proxy: con él en el medio, la API no sabría que la conexión va cifrada. El puerto se abre solo en `127.0.0.1`: sin eso, cualquiera en el wifi entraba sin cifrar. `tests/despliegue.sh` lo controla.
+- **Los datos se llevan con `respaldo.py`,** que comprueba cada archivo antes de cargarlo.
+
+**Verificado en la MacBook, con Docker y desde una copia limpia:** el paquete con Sportivo – Crecer carga completo (122 eventos, plantel, calificaciones y posiciones idénticos), un archivo dañado frena la carga, la cookie se marca como segura (simulando el encabezado que manda Tailscale), sigue bien al reiniciar y desde la red no se llega.
+
+**Límites:**
+- **Sin probar en Windows ni con Tailscale de verdad.**
+- **Una sola máquina para trabajar:** lo que se carga en la PC no vuelve a la Mac.
+- **Falta cómo llevar un partido nuevo:** `publicar.py` espera un servidor Linux.
+- Para otra persona hay que darle acceso en Tailscale: es para el equipo, no para mostrar el proyecto a cualquiera.
+
 ## La interfaz en un iPhone emulado (24/12/2026)
 
 **Pedido (Santi):** ver el sistema desde el celular. Se recorrieron las seis vistas con Sportivo – Crecer en el WebKit de Playwright con las medidas de un iPhone 15, vertical y horizontal, tocando con el dedo: el video se reproduce dentro de la página, la barra de tiempo responde y nada se corta.

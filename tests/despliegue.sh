@@ -12,6 +12,9 @@ fallo() { echo "FALLA: $1"; exit 1; }
 pedir() { curl -ksS -b "$tmp/cookies" -c "$tmp/cookies" "$@"; }
 codigo() { pedir -o /dev/null -w '%{http_code}' "$@"; }
 
+# Detrás de Tailscale (compose.tailscale.yaml) va sin https propio: solo puede escuchar en la misma máquina.
+[ "$(docker compose -f compose.tailscale.yaml config | grep -c 'published:')" = 1 ] && docker compose -f compose.tailscale.yaml config | grep -q 'host_ip: 127.0.0.1' || fallo "la instalación con Tailscale queda abierta a la red"
+
 dc up -d --build --wait
 [ "$(codigo http://localhost/)" = 308 ] || fallo "http no lleva a https"
 [ "$(codigo https://localhost/)" = 200 ] || fallo "no sirve la interfaz"

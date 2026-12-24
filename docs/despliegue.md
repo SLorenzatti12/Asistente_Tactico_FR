@@ -84,7 +84,31 @@ Igual que arriba, en una computadora del club y con `VETA_DOMINIO=:80` en el `.e
 
 **Va sin https:** las contraseñas viajan sin cifrar. Usarlo solo en una wifi con clave del club, nunca en una abierta.
 
-## 5. Mantenerlo
+## 5. En una PC con Windows, con Tailscale
+
+Para entrar desde cualquier lugar sin servidor ni dominio: Tailscale une los dispositivos de una misma cuenta en una red privada y cifrada. **No se publica nada en internet**, y quien quiera entrar tiene que estar en esa red. `compose.tailscale.yaml` va sin Caddy y solo escucha en la propia PC (`127.0.0.1:8000`); el https lo pone Tailscale.
+
+Con Git, Docker Desktop y Tailscale instalados, en PowerShell:
+
+```powershell
+cd $HOME
+git clone -b fase-2 https://github.com/SLorenzatti12/Asistente_Tactico_FR.git veta
+cd veta
+Set-Content .env "COMPOSE_FILE=compose.tailscale.yaml" -Encoding ascii
+docker compose up -d --build --wait
+tailscale serve --bg 8000        # muestra la dirección; `tailscale funnel` no: eso sí lo publica
+```
+
+**Los datos:** una carpeta (acá, `veta-pc`) con el respaldo (`respaldo.py crear --destino`) y los `*_limpio.mp4` en `videos/`:
+
+```powershell
+docker compose run --rm -v "$HOME\veta-pc:/paquete:ro" api sh -c "python backend/scripts/respaldo.py restaurar /paquete/respaldo_* --con-archivos && cp /paquete/videos/*.mp4 data/outputs/"
+```
+
+- **La PC no se tiene que suspender,** y Docker Desktop arranca recién cuando alguien inicia sesión.
+- **`publicar.py` no sirve para una PC con Windows:** espera un servidor Linux.
+
+## 6. Mantenerlo
 
 ```bash
 docker compose exec api python backend/scripts/respaldo.py crear    # antes de actualizar

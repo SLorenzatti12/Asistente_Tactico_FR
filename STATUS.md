@@ -28,11 +28,12 @@ Fase 2: separar la interfaz del análisis (API en FastAPI + interfaz en React) s
 | Mesa táctica en una pantalla y marcas dibujadas sobre el video (pedido de Santi) | hecho; falta la opinión de un DT |
 | Transiciones entre pantallas y gráficos que se dibujan (pedido de Santi) | hecho, con el OK de Santi |
 | Despliegue en un servidor (`docs/despliegue.md`) | preparado y probado con Docker en la MacBook; **en pausa** (Santi, 23/12/2026), sin ningún servidor |
+| En la PC de escritorio de Santi, con Tailscale (`docs/despliegue.md`, punto 5) | paquete armado y probado con Docker en la MacBook; falta instalarlo en Windows |
 | 5. Probar con usuarios | **en curso**: recorridos automáticos y accesibilidad automática hechos. Falta probar con personas |
 
 **Los análisis de la fase 2 dan lo mismo que `v1.0` con los partidos reales, salvo el bloque,** que ya no descarta a los jugadores abiertos (`decisiones.md`). La interfaz nueva todavía no la usó un DT: para trabajar en el club, seguir usando Streamlit.
 
-Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`", "API del backend…", "Interfaz nueva en React", "Informe del partido, sin IA", "Informe animado y página para compartir", "Identidad de marca en la interfaz nueva", "Marcas en el video y Mesa táctica en una pantalla", "Procesar un partido desde la pantalla", "El detector real en la fase 2", "Transiciones entre pantallas y gráficos que se dibujan", "La interfaz en un iPhone emulado", "El bloque ya no descarta a los jugadores abiertos" y "Error propio al separar las carpetas".
+Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`", "API del backend…", "Interfaz nueva en React", "Informe del partido, sin IA", "Informe animado y página para compartir", "Identidad de marca en la interfaz nueva", "Marcas en el video y Mesa táctica en una pantalla", "Procesar un partido desde la pantalla", "El detector real en la fase 2", "Transiciones entre pantallas y gráficos que se dibujan", "La interfaz en un iPhone emulado", "En una PC propia, con Tailscale", "El bloque ya no descarta a los jugadores abiertos" y "Error propio al separar las carpetas".
 
 ## Verificaciones (24/12/2026, macOS, Python 3.12)
 

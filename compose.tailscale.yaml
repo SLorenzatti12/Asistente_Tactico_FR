@@ -1,0 +1,17 @@
+# Una computadora propia, detrás de Tailscale: sin Caddy ni dominio. Guía: docs/despliegue.md, "En una PC con Windows".
+# Se elige con COMPOSE_FILE=compose.tailscale.yaml en el .env.
+name: veta
+services:
+  api:
+    build: .
+    restart: unless-stopped
+    environment:
+      TZ: America/Argentina/Cordoba
+      FORWARDED_ALLOW_IPS: "*"      # a este puerto solo llega Tailscale: se le cree la dirección del visitante y el https
+    ports:
+      - "127.0.0.1:8000:8000"       # nunca sin el 127.0.0.1: quedaría abierto, y sin cifrar, a toda la red
+    volumes:
+      - datos:/app/data
+
+volumes:
+  datos:
