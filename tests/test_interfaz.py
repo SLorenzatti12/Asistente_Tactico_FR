@@ -554,6 +554,14 @@ def test_nada_se_sale_de_la_pantalla(abrir, ancho, alto):
         assert p.evaluate("Math.max(...[...document.querySelectorAll('.opciones, .partido, .barra, h1')].map((e) => e.getBoundingClientRect().right))") <= ancho, vista
 
 
+def test_en_el_celular_tocar_un_campo_no_agranda_la_pagina(abrir, direccion):
+    """El iPhone agranda la página al tocar un campo con letra de menos de 16 px."""
+    p = abrir("admin").context.browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True).new_page()
+    p.goto(direccion)
+    p.get_by_role("button", name="Ingresar").wait_for()
+    assert p.evaluate("Math.min(...[...document.querySelectorAll('input')].map((e) => parseFloat(getComputedStyle(e).fontSize)))") >= 16
+
+
 def test_el_invitado_entra_sin_contrasena(direccion, abrir, tmp_path, monkeypatch):
     monkeypatch.setenv("VETA_DEMO", "1")
     usuarios_repo.crear_usuario("invitado", "Invitado", "viewer", CLAVE)

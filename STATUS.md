@@ -1,6 +1,6 @@
 # STATUS — Veta Analytics
 
-Actualizado: 23/12/2026. Cómo se mantiene este archivo: `AGENTS.md`.
+Actualizado: 24/12/2026. Cómo se mantiene este archivo: `AGENTS.md`.
 
 ## Objetivo
 
@@ -26,22 +26,22 @@ Fase 2: separar la interfaz del análisis (API en FastAPI + interfaz en React) s
 | Procesar un partido desde la pantalla, sin consola (elegido por el asistente, con el OK de Santi para avanzar) | hecho y probado con el detector real en un minuto de video; falta un tiempo entero |
 | Identidad de marca (colores, tipografías y logo) | hecho; falta la opinión de un DT |
 | Mesa táctica en una pantalla y marcas dibujadas sobre el video (pedido de Santi) | hecho; falta la opinión de un DT |
-| Transiciones entre pantallas y gráficos que se dibujan (pedido de Santi) | hecho; falta la opinión de Santi |
+| Transiciones entre pantallas y gráficos que se dibujan (pedido de Santi) | hecho, con el OK de Santi |
 | Despliegue en un servidor (`docs/despliegue.md`) | preparado y probado con Docker en la MacBook; **en pausa** (Santi, 23/12/2026), sin ningún servidor |
 | 5. Probar con usuarios | **en curso**: recorridos automáticos y accesibilidad automática hechos. Falta probar con personas |
 
 **Los análisis de la fase 2 dan lo mismo que `v1.0` con los partidos reales, salvo el bloque,** que ya no descarta a los jugadores abiertos (`decisiones.md`). La interfaz nueva todavía no la usó un DT: para trabajar en el club, seguir usando Streamlit.
 
-Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`", "API del backend…", "Interfaz nueva en React", "Informe del partido, sin IA", "Informe animado y página para compartir", "Identidad de marca en la interfaz nueva", "Marcas en el video y Mesa táctica en una pantalla", "Procesar un partido desde la pantalla", "El detector real en la fase 2", "Transiciones entre pantallas y gráficos que se dibujan", "El bloque ya no descarta a los jugadores abiertos" y "Error propio al separar las carpetas".
+Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`", "API del backend…", "Interfaz nueva en React", "Informe del partido, sin IA", "Informe animado y página para compartir", "Identidad de marca en la interfaz nueva", "Marcas en el video y Mesa táctica en una pantalla", "Procesar un partido desde la pantalla", "El detector real en la fase 2", "Transiciones entre pantallas y gráficos que se dibujan", "La interfaz en un iPhone emulado", "El bloque ya no descarta a los jugadores abiertos" y "Error propio al separar las carpetas".
 
-## Verificaciones (23/12/2026, macOS, Python 3.12)
+## Verificaciones (24/12/2026, macOS, Python 3.12)
 
 | Qué | Resultado |
 |---|---|
-| Tests de Python, incluidos los del navegador (Chromium) | pasó, 125 de 125 |
+| Tests de Python, incluidos los del navegador (Chromium) | pasó, 126 de 126 |
 | Tests de la interfaz sin navegador (`npm test`) | pasó, 15 de 15 |
 | Sistema completo con Docker (`tests/despliegue.sh`), publicar Sportivo – Crecer y pasar los datos de la laptop | pasó, en contenedores locales |
-| Ancho de celular (390 px), seis vistas con el partido simulado | nada se corta; sin probar en un teléfono |
+| Celular: seis vistas con Sportivo – Crecer en un iPhone emulado (WebKit), vertical y horizontal, con el dedo | pasó; sin probar en un teléfono |
 | Accesibilidad automática (axe, WCAG 2.2 AA), seis vistas y celular | 0 problemas |
 | Mesa táctica de 1280 × 720 a 1920 × 960, con Sportivo – Crecer y un video 16:9 (Chromium y WebKit) | entra sin deslizar |
 | Marcas sobre el video en los dos tiempos de Sportivo – Crecer | caen en los pies, también al final |

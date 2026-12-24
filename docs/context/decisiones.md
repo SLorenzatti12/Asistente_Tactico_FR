@@ -1616,6 +1616,16 @@ Por eso se mide solo con **8 o más** (`MIN_VISTOS`), y el área no se informa. 
 
 **De paso:** en Chromium, el fondo de los medidores de Clips era más alto que la barra.
 
+## La interfaz en un iPhone emulado (24/12/2026)
+
+**Pedido (Santi):** ver el sistema desde el celular. Se recorrieron las seis vistas con Sportivo – Crecer en el WebKit de Playwright con las medidas de un iPhone 15, vertical y horizontal, tocando con el dedo: el video se reproduce dentro de la página, la barra de tiempo responde y nada se corta.
+
+**Dos arreglos:**
+- **El iPhone agranda la página al tocar un campo con letra de menos de 16 px,** y los nuestros tenían 15. En pantallas táctiles ahora van en 16, con un test que fallaba antes.
+- **El encabezado de la planilla del Semáforo** se partía en varios renglones y dejaba un hueco arriba.
+
+**Límites:** el zoom no se puede ver en Playwright; se corrigió por el tamaño de letra. La planilla del Semáforo se desliza de costado: en vertical no entran las tres valoraciones.
+
 ## El bloque ya no descarta a los jugadores abiertos (23/12/2026)
 
 **Decisión (Santi):** se saca el filtro de "posiciones imposibles" del bloque. Cambia métricas de `v1.0`; la entrega no se toca.

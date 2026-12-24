@@ -43,6 +43,7 @@ small { font-size: 0.84rem; color: var(--apagado); }
 
 /* ── Controles ─────────────────────────────────────── */
 button, select, input, textarea { font: inherit; color: inherit; }
+@media (pointer: coarse) { select, input, textarea { font-size: 16px; } }   /* con menos, el iPhone agranda la página al tocarlos */
 button, select, input:not([type="range"], [type="checkbox"]), textarea {
   min-height: 36px; padding: 6px 13px; border: 1px solid transparent; border-radius: 8px; background: var(--pizarra-2);
 }
@@ -307,6 +308,7 @@ summary::marker { color: var(--apagado); }
 .tabla thead td { border-top: 0; }
 .tabla thead th { border-top: 0; color: var(--apagado); font-size: 0.9rem; vertical-align: bottom; }
 .tabla th small { display: inline; }
+.planilla thead th { white-space: nowrap; }
 .tabla .apagada > * { color: var(--apagado); }
 .tabla-ancha { position: relative; overflow-x: auto; }
 .tabla-alta { position: relative; overflow: auto; max-height: min(620px, 70vh); }
