@@ -83,6 +83,7 @@ test("el informe afirma solo lo que supera el error", () => {
   assert.deepEqual(frases, ["En el 1.er tiempo se jugó más en campo de Los Álamos: 4 de los 6 minutos que se pudieron medir.",
     "El tramo más largo de un solo lado fue en campo de Los Álamos: del minuto 1 al 4 del 1.er tiempo."]);
   assert.match(loPrincipal([informe([9, 9, -9, -9, 0])], n)[0]!, /repartido: 2 minutos en campo de Los Álamos y 2 en campo del local/);
+  assert.match(loPrincipal([informe([9, -9, 0])], n)[0]!, /repartido: 1 minuto en campo de Los Álamos y 1 en campo del local/);
   assert.deepEqual(loPrincipal([informe([1, null])], n), []);
   const bloque = (a: number, b: number) => loPrincipal([informe([], { bloque: [{ equipo: "home", medido: 1, profundidad: a, amplitud: 40 }, { equipo: "away", medido: 1, profundidad: b, amplitud: 40 }] })], n);
   assert.match(bloque(33, 31)[0]!, /parecido/);

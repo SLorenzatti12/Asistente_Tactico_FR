@@ -59,7 +59,7 @@ export function loPrincipal(tiempos: InformeTiempo[], n: Nombres): string[] {
     const cuando = t.tiempo ? `En el ${TIEMPOS[t.tiempo]} se` : "Se", mas: Equipo = enVisitante > enLocal ? "away" : "home";
     frases.push(Math.abs(enVisitante - enLocal) >= Math.max(MINUTOS_DE_VENTAJA, medidos / 4)
       ? `${cuando} jugó más en campo ${n.de(mas)}: ${Math.max(enVisitante, enLocal)} de los ${medidos} minutos que se pudieron medir.`
-      : `${cuando} jugó repartido: ${enVisitante} minutos en campo ${n.de("away")} y ${enLocal} en campo ${n.de("home")}, de ${medidos} que se pudieron medir.`);
+      : `${cuando} jugó repartido: ${enVisitante} ${enVisitante === 1 ? "minuto" : "minutos"} en campo ${n.de("away")} y ${enLocal} en campo ${n.de("home")}, de ${medidos} que se pudieron medir.`);
   }
   const rachas = tiempos.flatMap((t) => { const r = rachaMasLarga(dondeSeJugo(t)); return r ? [{ t, ...r }] : []; });
   const racha = rachas.sort((a, b) => b.hasta - b.desde - (a.hasta - a.desde))[0];
