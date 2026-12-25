@@ -26,12 +26,16 @@ jobs:
         with:
           node-version: "24"
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: |
+            frontend/package-lock.json
+            landing/package-lock.json
       - run: npm ci && npm test && npm run build
         working-directory: frontend
+      - run: npm ci && npm run build
+        working-directory: landing
       - run: python -m playwright install --with-deps chromium
       - run: sudo apt-get install -y ffmpeg   # si falta, los tests de cargar un partido se saltean
-      # Después de compilar la interfaz: sin eso, sus tests se saltean.
+      # Después de compilar la interfaz y la landing: sin eso, sus tests se saltean.
       - run: python -m pytest
 
   # El sistema como en un servidor: imagen, https, datos que quedan al reiniciar.

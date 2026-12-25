@@ -277,6 +277,7 @@ frontend/                   # Lo que se ve en el navegador
     components/             # Video sincronizado, mapa 2D, tagueo, clips, jugadores, patrones, semáforo, sesión, usuarios…
     static/                 # Generada al correr (hardlink al video abierto). No tocar; está en .gitignore
   mockup/                   # Mockup visual de referencia
+landing/                    # La página para mostrar el proyecto y su video (landing/README.md)
 data/                       # Videos, salidas, base y respaldos (fuera del repo). La comparten las dos partes
 docs/context/               # Contexto del proyecto, arquitectura y decisiones (fuente de verdad)
 docs/                       # Bitácoras, plan de testing y notas de validación
@@ -294,6 +295,7 @@ STATUS.md                   # En qué estamos y qué sigue
 pip install -r backend/requirements-tests.txt     # una vez; no necesita el detector
 python3 -m playwright install chromium            # una vez, para los de la interfaz
 (cd frontend && npm ci && npm test && npm run build)
+(cd landing && npm ci && npm run build)            # solo para el test de la landing
 python3 -m pytest
 ```
 

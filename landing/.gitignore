@@ -1,0 +1,2 @@
+# Los videos (*.mp4) ya los saca el .gitignore de la raíz. Esto se rehace con herramientas/interfaz.py:
+herramientas/interfaz/

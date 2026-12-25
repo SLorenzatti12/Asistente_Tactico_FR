@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Veta: análisis táctico para el fútbol regional</title>
+  <meta name="description" content="Veta toma el video de una cámara fija y saca lo que quedó adentro del partido: dónde estuvo cada jugador, cuándo pasó cada jugada y qué conviene volver a mirar.">
+  <meta name="theme-color" content="#0a0b0d">
+  <meta property="og:title" content="Debajo de cada partido hay una veta">
+  <meta property="og:description" content="Análisis táctico post-partido para clubes de fútbol regional, con una sola cámara y sin internet.">
+  <meta property="og:image" content="fondo.jpg">
+  <link rel="icon" href="icono.svg">
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <a class="saltar" href="#cancha">Saltar al contenido</a>
+  <canvas id="escena" aria-hidden="true"></canvas>
+  <video id="fondo" src="fondo.mp4" poster="fondo.jpg" muted loop playsinline aria-hidden="true" tabindex="-1"></video>
+  <div class="velo" aria-hidden="true"></div>
+  <div class="velo abajo" aria-hidden="true"></div>
+  <b id="medida" aria-hidden="true"></b>
+
+  <header>
+    <a class="logo" href="#inicio" aria-label="Veta, ir al inicio"><svg viewBox="-7.2 -1 29 13.3" aria-hidden="true"><path d="M-7.2 0H0L11.5 11.5M11.25 10.9V4.5L15.75 0H21.8"/></svg>veta</a>
+    <nav aria-label="Secciones">
+      <a href="#cancha">Cómo funciona</a>
+      <a href="#informe">Informe</a>
+      <a href="#proceso">Cómo se hizo</a>
+      <a class="codigo" href="https://github.com/SLorenzatti12/Asistente_Tactico_FR">Ver el código</a>
+    </nav>
+  </header>
+
+  <aside class="altimetro" aria-hidden="true">
+    <div class="regla"></div>
+    <p class="lectura"><b id="altura">25</b> m<span id="lugar">Tribuna</span></p>
+  </aside>
+  <p class="reloj" aria-hidden="true"><b id="reloj">0:44</b> Partido simulado</p>
+
+  <main>
+    <section id="inicio" data-parada="Tribuna">
+      <div class="pegado">
+        <div class="texto">
+          <h1>Debajo de cada partido hay una veta.</h1>
+          <p>Veta toma el video de una cámara fija y saca lo que quedó adentro: dónde estuvo cada jugador, cuándo pasó cada jugada y qué conviene volver a mirar.</p>
+          <p class="acciones"><button class="boton" type="button" data-video>Ver el video, 30 s</button><a class="boton suave" href="#cancha">Bajar a la cancha</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="cancha" data-parada="Desde arriba">
+      <div class="pegado">
+        <div class="texto">
+          <h2>Desde arriba, un partido se puede medir.</h2>
+          <p>La cámara del club mira de costado y de lejos. Con seis puntos marcados sobre las líneas de la cancha, Veta sabe en qué metro está parado cada uno.</p>
+          <p class="ayuda">Tocá un jugador para ver a cuántos metros tiene al rival más cercano.</p>
+          <ul class="referencias"><li class="local">Local</li><li class="visitante">Visitante</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="bloque" data-parada="El bloque">
+      <div class="pegado">
+        <div class="texto">
+          <h2>El bloque deja de ser una sensación.</h2>
+          <p>Cuánto se estira y cuánto se abre cada equipo, en cada momento. Importa el que no tiene la pelota, justo el que una cámara que la sigue deja afuera.</p>
+          <table>
+            <thead><tr><td></td><th scope="col">Largo</th><th scope="col">Ancho</th></tr></thead>
+            <tbody>
+              <tr><th scope="row" class="local">Local</th><td><b data-medida="0,largo">27,1</b> m</td><td><b data-medida="0,ancho">41,6</b> m</td></tr>
+              <tr><th scope="row" class="visitante">Visitante</th><td><b data-medida="1,largo">41,3</b> m</td><td><b data-medida="1,ancho">43,4</b> m</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="veta" data-parada="La veta">
+      <div class="pegado">
+        <div class="texto fila">
+          <h2>El partido entero, en una línea.</h2>
+          <p>Cada barra es el largo de un equipo en ese momento: arriba el local, abajo el visitante. Las apagadas son juego detenido, y los cuadrados, jugadas que alguien marcó. Elegí una y vuelve a pasar arriba.</p>
+          <div class="jugada" role="group" aria-label="Elegir una jugada">
+            <button type="button" id="anterior" aria-label="Jugada anterior"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M7 1 3 5l4 4"/></svg></button>
+            <p aria-live="polite"><b id="jugada">Presión</b><span id="detalle">Local, 1:34</span></p>
+            <button type="button" id="siguiente" aria-label="Jugada siguiente"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="m3 1 4 4-4 4"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="informe" data-parada="El informe">
+      <div class="pegado">
+        <div class="texto">
+          <h2>Un informe que no inventa.</h2>
+          <p>Nada lo redacta una inteligencia artificial. Las frases salen de reglas fijas y solo afirman lo que supera el error de la medición.</p>
+          <p>El cuerpo técnico saca lo que no sirve, escribe sus conclusiones y lo comparte en un solo archivo, que se abre sin el sistema y sin internet.</p>
+          <p class="acciones"><a class="boton" href="informe.html" target="_blank" rel="noopener">Abrir un informe de ejemplo</a></p>
+        </div>
+        <a class="hoja" href="informe.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="informe.jpg" width="1200" height="1500" alt="" loading="lazy"></a>
+      </div>
+    </section>
+
+    <section id="proceso" data-parada="1. El video">
+      <div class="pegado">
+        <div class="texto capa">
+          <h2>Cómo se hizo, capa por capa.</h2>
+          <h3>1. El video</h3>
+          <p>Una cámara fija y un archivo por tiempo. De la imagen queda solo la franja de la cancha.</p>
+          <p class="con">FFmpeg, OpenCV</p>
+        </div>
+      </div>
+    </section>
+    <section data-parada="2. Detectar">
+      <div class="pegado">
+        <div class="texto capa">
+          <h3>2. Detectar</h3>
+          <p>Un modelo que entrenamos encuentra jugadores, arqueros y árbitros en cada cuadro. Corre en la notebook, no en la nube. A la pelota la ve poco, así que ningún análisis depende de ella.</p>
+          <p class="con">RF-DETR Small, cuatro clases</p>
+        </div>
+      </div>
+    </section>
+    <section data-parada="3. Seguir">
+      <div class="pegado">
+        <div class="texto capa">
+          <h3>3. Seguir</h3>
+          <p>Cada detección se une con la del cuadro siguiente y se vuelve un recorrido. Si a alguien lo tapan, puede reaparecer con otro número: por eso Veta habla de números y no de nombres.</p>
+          <p class="con">ByteTrack</p>
+        </div>
+      </div>
+    </section>
+    <section data-parada="4. Medir">
+      <div class="pegado">
+        <div class="texto capa">
+          <h3>4. Medir</h3>
+          <p>Los píxeles pasan a metros. Antes de usarlos, un control dibuja las líneas de la cancha sobre el video y mide cuánto se corren: 0,19 m de mediana en el primer partido real.</p>
+          <p class="con">Homografía con OpenCV</p>
+        </div>
+      </div>
+    </section>
+    <section data-parada="5. Entender">
+      <div class="pegado">
+        <div class="texto capa">
+          <h3>5. Entender</h3>
+          <p>El color de la camiseta separa a los equipos. De ahí salen el bloque, el juego detenido y los momentos en que alguien queda lejos de su línea.</p>
+          <p class="con">K-means, pandas, NumPy</p>
+        </div>
+      </div>
+    </section>
+    <section data-parada="6. Mostrar">
+      <div class="pegado">
+        <div class="texto capa">
+          <h3>6. Mostrar</h3>
+          <p>El video, la cancha y la veta corren con el mismo reloj, en el navegador. Todo está en una computadora del club y anda sin internet, porque en la cancha no hay.</p>
+          <p class="con">FastAPI, React, SQLite</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="limites" data-parada="La roca">
+      <div class="pegado">
+        <div class="texto">
+          <h2>La última palabra es del cuerpo técnico.</h2>
+          <p>Estos son los primeros 39 momentos que marcó el sistema, revisados uno por uno contra el video:</p>
+          <ul class="momentos">
+            <li class="sirvio"><b>10</b> sirvieron.</li>
+            <li class="razon"><b>25</b> tenían una buena razón táctica.</li>
+            <li class="sinver"><b>4</b> no se veían en el video.</li>
+          </ul>
+          <p>Por eso Veta no diagnostica: lleva al minuto y deja mirar. Tampoco sabe quién tiene la pelota, ni cómo se llama cada jugador.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="cierre" data-parada="Veta">
+      <div class="pegado">
+        <div class="texto centro">
+          <p class="marca">veta</p>
+          <p>Análisis táctico para el fútbol regional. Proyecto final de Seminario Integrador, de tres estudiantes de Ingeniería en Sistemas de la UTN San Francisco, 2026.</p>
+          <p class="acciones"><button class="boton" type="button" data-video>Ver el video, 30 s</button><a class="boton suave" href="veta.mp4" download="veta.mp4">Descargar el video</a><a class="boton suave" href="https://github.com/SLorenzatti12/Asistente_Tactico_FR">Ver el código</a></p>
+          <p class="aclaracion">El partido de esta página es simulado: los 22 jugadores son inventados.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="video" aria-label="Video de Veta">
+    <video controls playsinline preload="none" poster="veta.jpg" src="veta.mp4"></video>
+    <p><a class="boton" href="veta.mp4" download="veta.mp4">Descargar el video</a><button class="boton suave" type="button" id="cerrar">Cerrar</button><span id="falta" hidden>El video no se pudo cargar. Actualizá la página y probá otra vez.</span></p>
+  </dialog>
+</body>
+</html>

@@ -13,6 +13,7 @@ Fase 2: separar la interfaz del análisis (API en FastAPI + interfaz en React) s
 | `v1.0`, `Santi` | la entrega del Seminario (noviembre de 2026). No se toca |
 | `main` | anterior a la entrega: no tiene los últimos 70 commits de `Santi`. No se toca |
 | `fase-2` | trabajo actual, subido a GitHub. No está integrado en `main` |
+| `landing` | sale de `fase-2` y le suma la página de presentación (`landing/`), subida a GitHub. **Sin publicar** |
 
 ## Avance
 
@@ -29,17 +30,18 @@ Fase 2: separar la interfaz del análisis (API en FastAPI + interfaz en React) s
 | Transiciones entre pantallas y gráficos que se dibujan (pedido de Santi) | hecho, con el OK de Santi |
 | Despliegue en un servidor (`docs/despliegue.md`) | preparado y probado con Docker en la MacBook; **en pausa** (Santi, 23/12/2026), sin ningún servidor |
 | En la PC de escritorio de Santi, con Tailscale (`docs/despliegue.md`, punto 5) | **funcionando**: se ve en la PC y en el celular de Santi. Falta probar que vuelva sola al reiniciar |
+| Landing de portfolio y video de 30 s (`landing/`) | hecho, en la rama `landing`; falta que Santi la vea y decidir dónde se publica |
 | 5. Probar con usuarios | **en curso**: recorridos automáticos y accesibilidad automática hechos. Falta probar con personas |
 
 **Los análisis de la fase 2 dan lo mismo que `v1.0` con los partidos reales, salvo el bloque,** que ya no descarta a los jugadores abiertos (`decisiones.md`). La interfaz nueva todavía no la usó un DT: para trabajar en el club, seguir usando Streamlit.
 
-Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`", "API del backend…", "Interfaz nueva en React", "Informe del partido, sin IA", "Informe animado y página para compartir", "Identidad de marca en la interfaz nueva", "Marcas en el video y Mesa táctica en una pantalla", "Procesar un partido desde la pantalla", "El detector real en la fase 2", "Transiciones entre pantallas y gráficos que se dibujan", "La interfaz en un iPhone emulado", "En una PC propia, con Tailscale", "El bloque ya no descarta a los jugadores abiertos" y "Error propio al separar las carpetas".
+Detalle en `decisiones.md`: "Fase 2, paso 1", "Carpetas `backend/` y `frontend/`", "API del backend…", "Interfaz nueva en React", "Informe del partido, sin IA", "Informe animado y página para compartir", "Identidad de marca en la interfaz nueva", "Marcas en el video y Mesa táctica en una pantalla", "Procesar un partido desde la pantalla", "El detector real en la fase 2", "Transiciones entre pantallas y gráficos que se dibujan", "La interfaz en un iPhone emulado", "En una PC propia, con Tailscale", "Landing y video de presentación", "El bloque ya no descarta a los jugadores abiertos" y "Error propio al separar las carpetas".
 
 ## Verificaciones (24/12/2026, macOS, Python 3.12)
 
 | Qué | Resultado |
 |---|---|
-| Tests de Python, incluidos los del navegador (Chromium) | pasó, 126 de 126 |
+| Tests de Python, incluidos los del navegador (Chromium) y los 3 de la landing | pasó, 129 de 129 |
 | Tests de la interfaz sin navegador (`npm test`) | pasó, 15 de 15 |
 | Sistema completo con Docker (`tests/despliegue.sh`), publicar Sportivo – Crecer y pasar los datos de la laptop | pasó, en contenedores locales |
 | Celular: seis vistas con Sportivo – Crecer en un iPhone emulado (WebKit), vertical y horizontal, con el dedo | pasó. En el celular de Santi abre; falta recorrerlo entero |
@@ -64,6 +66,7 @@ GitHub Actions corre todos los tests en cada push: el estado se ve en la pestañ
 
 **Para decidir (Santi):**
 - Cuando se retome el despliegue: servidor y dominio, y si la primera instalación es para mostrar el proyecto (partido simulado) o para el club. Para subir partidos reales hace falta la autorización del club.
+- La landing: dónde publicarla, y si Nico y Luci aparecen con nombre (hoy dice "tres estudiantes"). Enlaza al repositorio, así que antes va el punto siguiente.
 - El repositorio es público y `docs/context/1.1-analisis-de-entrevistas.md` tiene nombres y citas de los entrevistados: anonimizarlo o pasar el repositorio a privado.
 - `time_sec` con 2 decimales sesga la velocidad máxima en videos de 30 cuadros por segundo. Corregirlo cambia métricas ya informadas.
 

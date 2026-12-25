@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<!-- Solo para filmar (herramientas/filmar.py): no entra en la página publicada. -->
+<head><meta charset="utf-8"><title>Película de Veta</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1920px; height: 1080px; overflow: hidden; background: #0a0b0d; color: #f2f5f7; }
+  #cuadro { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+  canvas, #interfaz, #velo { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #interfaz { overflow: hidden; background: #0a0b0d; }
+  #interfaz img { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  #velo { background: linear-gradient(#0a0b0d 24%, rgb(10 11 13 / .82) 31%, transparent 42%); }
+  #marco { position: absolute; border: 4px solid #00e5ff; }
+  #frase { position: absolute; left: 0; right: 0; top: 178px; transform: translateY(-50%); text-align: center; font: 600 84px/1 "Chakra Petch"; letter-spacing: -.015em; white-space: nowrap; }
+  .cifra { position: absolute; left: 0; top: 0; padding: 6px 16px; font: 600 40px/1.2 "Chakra Petch"; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cifra.cian { background: #00e5ff; color: #0a0b0d; } .cifra.tiza { background: #f2f5f7; color: #0a0b0d; }
+  #toque { position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; border: 5px solid #00e5ff; border-radius: 50%; }
+  #marca { position: absolute; left: 0; right: 0; top: 640px; text-align: center; font: 700 210px/1 "DM Sans Variable"; letter-spacing: -.04em; }
+  #lema { position: absolute; left: 0; right: 0; top: 880px; text-align: center; font: 400 46px/1 "DM Sans Variable"; color: #c4cad0; }
+</style></head>
+<body>
+  <div id="cuadro">
+    <canvas></canvas>
+    <div id="interfaz"><img alt=""></div><div id="marco"></div><div id="velo"></div><div id="toque"></div>
+    <b class="cifra cian" id="metros"></b><b class="cifra tiza" id="largo"></b><b class="cifra tiza" id="ancho"></b>
+    <p id="frase"></p><p id="marca">veta</p><p id="lema">Análisis táctico para el fútbol regional</p>
+  </div>
+  <script type="module" src="/src/pelicula.js"></script>
+</body></html>

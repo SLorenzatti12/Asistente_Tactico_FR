@@ -1646,6 +1646,35 @@ Por eso se mide solo con **8 o más** (`MIN_VISTOS`), y el área no se informa. 
 
 **Límites:** el zoom no se puede ver en Playwright; se corrigió por el tamaño de letra. La planilla del Semáforo se desliza de costado: en vertical no entran las tres valoraciones.
 
+## Landing y video de presentación (24/12/2026)
+
+**Pedido (Santi):** para portfolio, una página con la estética de la marca y componentes 3D, con un video de lanzamiento de fondo que al bajar vaya explicando el proyecto, y ese video para descargar. Está en `landing/`, en la rama `landing`. **No está publicada.**
+
+**La idea:** debajo de cada partido hay una veta, y bajar por la página es bajar de verdad. La cámara sale de la tribuna, sube hasta ver la cancha desde arriba, muestra los bloques, atraviesa el pasto hasta la veta y sigue por un testigo de perforación con los seis pasos del proceso. El altímetro de la derecha marca la altura de esa cámara.
+
+**Decisiones:**
+- **Una sola escena 3D para la página y para el video.** Lo que se ve en el video es lo mismo que se recorre, y un cambio se hace una vez.
+- **Solo el partido simulado,** y lo dice en pantalla. En los reales hay personas. `exportar.py` e `interfaz.py` se niegan a usar otro.
+- **Todos los números salen de esos datos:** el largo y el ancho del bloque, las distancias y las barras de la veta. La distancia al rival más cercano es de la página: el sistema no la muestra.
+- **Se cuenta también lo que no salió:** de los primeros 39 momentos revisados contra el video, 10 sirvieron, 25 eran correctos tácticamente y 4 no se veían (ver "2° tiempo de Sportivo – Crecer"; con criterios más permisivos que los vigentes).
+- **La interfaz del video es la real,** grabada con el partido simulado: la Mesa táctica andando y alguien calificando un momento.
+- **El sonido está hecho con código** (`sonido.py`), sin música ni grabaciones de nadie: se puede publicar sin licencias. Cuando se dibuja la veta, cada nota es el largo del bloque en ese momento.
+- **Aparte del sistema:** otra carpeta, sin API y con una sola librería, three.js. Se sirve desde cualquier lado.
+- **Los videos no van a Git;** se rehacen con las herramientas en unos 2 minutos.
+
+**Verificado:**
+- Chromium y WebKit, de 1280 × 720 a 1920 × 1080, y un iPhone 15 emulado: nada se sale de la pantalla.
+- Bajando toda la página: 60 cuadros por segundo en los dos; el peor cuadro, 33 y 81 ms, en la MacBook M1.
+- axe (WCAG 2.2 AA y buenas prácticas): 0 problemas en las 13 paradas, en computadora y a 390 px.
+- Con menos movimiento pedido, las vistas quedan quietas. Sin los videos o sin WebGL la página se lee igual.
+- El video: 30 s, 1920 × 1080, 60 cuadros por segundo, −14,8 LUFS, pico −1,9 dB. Se revisó por mediciones: **nadie lo escuchó todavía.**
+- `tests/test_landing.py`, que también corre en GitHub.
+
+**Límites:**
+- Sin WebGL, el fondo es siempre el del inicio.
+- Sin probar en un teléfono real ni en una computadora con placa integrada: si no llega, baja sola la resolución.
+- Está solo en español.
+
 ## El bloque ya no descarta a los jugadores abiertos (23/12/2026)
 
 **Decisión (Santi):** se saca el filtro de "posiciones imposibles" del bloque. Cambia métricas de `v1.0`; la entrega no se toca.
