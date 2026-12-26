@@ -1718,7 +1718,8 @@ Por eso se mide solo con **8 o más** (`MIN_VISTOS`), y el área no se informa. 
 **Decisión (Santi):** los documentos del proyecto no nombran a las personas entrevistadas. El repositorio es público y la landing lo enlaza.
 
 - **Qué se sacó:** nombres, el club de cada uno y otros datos que permitían reconocerlos. También de los documentos que los mencionaban de paso.
-- **Qué quedó:** las respuestas, las citas y las conclusiones, que son la evidencia del problema. Ahora se identifican por su función y un número.
+- **Qué quedó:** las respuestas, las citas y las conclusiones, que son la evidencia del problema. Ahora se identifican por su función y un número: Entrenador 1, Ayudante 1.
+- **Mockup:** sus jugadores tenían nombres de futbolistas reales, con puntajes y comentarios inventados. Ahora son apellidos de árboles, como en el partido simulado.
 - **Límite:** una cita textual la puede reconocer quien la dijo o quien estaba presente.
 
 ## Mejora futura: propagar la calibración en video con paneo (no implementada)
