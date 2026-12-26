@@ -2,11 +2,19 @@
 # Levanta el sistema como en un servidor, con el partido simulado, y comprueba lo que los
 # tests de Python no ven: la imagen, https, la cookie, la dirección del visitante y que los
 # datos queden al reiniciar. Usa sus propios volúmenes y los borra al terminar; necesita
-# libres los puertos 80 y 443. Correr desde la raíz: sh tests/despliegue.sh
+# libres los puertos 80 y 443 de 127.0.0.1. Correr desde la raíz: sh tests/despliegue.sh
 set -eu
 export VETA_DOMINIO=localhost VETA_DEMO=1
-dc() { docker compose -p veta_prueba "$@"; }
 tmp=$(mktemp -d)
+# Los puertos se piden solo en 127.0.0.1: en las máquinas de GitHub, a veces "outbound-proxy" ocupa 127.0.0.2:443.
+cat > "$tmp/puertos.yaml" <<'YAML'
+services:
+  caddy:
+    ports: !override
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:443:443"
+YAML
+dc() { docker compose -p veta_prueba -f compose.yaml -f "$tmp/puertos.yaml" "$@"; }
 trap 'dc logs api --tail 20; dc down -v; rm -r "$tmp"' EXIT
 fallo() { echo "FALLA: $1"; exit 1; }
 pedir() { curl -ksS -b "$tmp/cookies" -c "$tmp/cookies" "$@"; }
@@ -14,6 +22,8 @@ codigo() { pedir -o /dev/null -w '%{http_code}' "$@"; }
 
 # Detrás de Tailscale (compose.tailscale.yaml) va sin https propio: solo puede escuchar en la misma máquina.
 [ "$(docker compose -f compose.tailscale.yaml config | grep -c 'published:')" = 1 ] && docker compose -f compose.tailscale.yaml config | grep -q 'host_ip: 127.0.0.1' || fallo "la instalación con Tailscale queda abierta a la red"
+
+docker compose config | grep -A 12 'ports:' | grep -q 'published: "443"' || fallo "el servidor no abre el 443"
 
 dc up -d --build --wait
 [ "$(codigo http://localhost/)" = 308 ] || fallo "http no lleva a https"
