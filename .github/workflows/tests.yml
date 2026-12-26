@@ -44,5 +44,4 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: sudo ss -tulnp | grep -E ":(80|443) " || true   # a veces el 443 de la máquina de GitHub ya está ocupado: acá se ve por quién
       - run: sh tests/despliegue.sh
