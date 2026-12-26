@@ -26,7 +26,7 @@
     isPlaying: false,
     playbackSpeed: 1.0,
     activeView: "tactica", // 'tactica' | 'jugadores' | 'patrones' | 'semaforo'
-    selectedPlayerId: "home_8", // Por defecto: Rodrigo Fernández (#8)
+    selectedPlayerId: "home_8", // Por defecto: Ramiro Molle (#8)
     selectedTeam: "home",
     selectedZoneFilter: "all",
     selectedSevFilter: "all",
@@ -34,46 +34,47 @@
     highlightTimer: null
   };
 
+  // Los jugadores son inventados: apellidos de árboles, como en el partido simulado
   // Plantel de Sportivo Belgrano (Local - Azul #1f77b4)
   const HOME_ROSTER = [
-    { id: "home_1", number: 1, name: "Matías Benítez", role: "Arquero", zone: "arquero", min: 90, dist: 4650, maxSpd: 21.4, avgSpd: 4.8, sprints: 4, rating: "green", posX: 7.5, posY: 34.0, note: "Seguro en balones aéreos y juego con los pies en salida." },
-    { id: "home_4", number: 4, name: "Lucas Rossi", role: "Lateral Derecho", zone: "defensa", min: 90, dist: 10240, maxSpd: 29.8, avgSpd: 7.1, sprints: 24, rating: "red", posX: 36.0, posY: 56.5, note: "Desajustes posicionales en la línea. Deja espacio a su espalda en transiciones." },
-    { id: "home_2", number: 2, name: "Julián Maidana", role: "Primer Central", zone: "defensa", min: 90, dist: 8920, maxSpd: 27.2, avgSpd: 6.4, sprints: 12, rating: "yellow", posX: 26.5, posY: 42.0, note: "Firme en el 1v1; demora en achicar cuando el mediocampo presiona arriba." },
-    { id: "home_6", number: 6, name: "Facundo Albarracín", role: "Segundo Central", zone: "defensa", min: 90, dist: 9140, maxSpd: 27.8, avgSpd: 6.5, sprints: 14, rating: "green", posX: 27.0, posY: 26.0, note: "Excelente lectura en los cruces de cobertura. Salida limpia." },
-    { id: "home_3", number: 3, name: "Esteban Mansilla", role: "Lateral Izquierdo", zone: "defensa", min: 90, dist: 10450, maxSpd: 29.4, avgSpd: 7.2, sprints: 22, rating: "green", posX: 37.5, posY: 11.5, note: "Gran ida y vuelta por la banda. Cerró bien el carril interno." },
-    { id: "home_5", number: 5, name: "Matías Kranevitter", role: "Mediocentro Posicional", zone: "mediocampo", min: 90, dist: 11200, maxSpd: 28.1, avgSpd: 7.5, sprints: 18, rating: "green", posX: 46.0, posY: 34.0, note: "Eje del equipo. Recuperó 11 balones en campo propio y distribuyó con criterio." },
-    { id: "home_8", number: 8, name: "Rodrigo Fernández", role: "Interior Derecho", zone: "mediocampo", min: 82, dist: 10180, maxSpd: 29.2, avgSpd: 7.3, sprints: 26, rating: "green", posX: 58.2, posY: 46.5, note: "Gran despliegue ofensivo; ajustar repliegue hacia el doble 5 al perder posesión." },
-    { id: "home_10", number: 10, name: "Franco Vázquez", role: "Interior Izquierdo / Enlace", zone: "mediocampo", min: 78, dist: 9680, maxSpd: 28.5, avgSpd: 6.9, sprints: 19, rating: "green", posX: 59.5, posY: 22.0, note: "Generador de juego principal. 3 pases clave entre líneas." },
-    { id: "home_7", number: 7, name: "Nicolás Gómez", role: "Extremo Derecho", zone: "ataque", min: 90, dist: 10890, maxSpd: 31.8, avgSpd: 7.4, sprints: 34, rating: "yellow", posX: 74.0, posY: 57.0, note: "Pico de velocidad del partido (31.8 km/h). Le faltó culminación en el último tercio." },
-    { id: "home_9", number: 9, name: "Gabriel Scocco", role: "Centrodelantero", zone: "ataque", min: 90, dist: 9350, maxSpd: 28.9, avgSpd: 6.6, sprints: 21, rating: "green", posX: 76.5, posY: 34.0, note: "Autor del segundo gol. Presionó la salida de los centrales rivales sin descanso." },
-    { id: "home_11", number: 11, name: "Juan Cavallaro", role: "Extremo Izquierdo", zone: "ataque", min: 65, dist: 7840, maxSpd: 30.4, avgSpd: 7.1, sprints: 25, rating: "green", posX: 73.5, posY: 11.0, note: "Desequilibrio constante en el mano a mano; desgastó al lateral rival." },
+    { id: "home_1", number: 1, name: "Bruno Algarrobo", role: "Arquero", zone: "arquero", min: 90, dist: 4650, maxSpd: 21.4, avgSpd: 4.8, sprints: 4, rating: "green", posX: 7.5, posY: 34.0, note: "Seguro en balones aéreos y juego con los pies en salida." },
+    { id: "home_4", number: 4, name: "Dante Aromo", role: "Lateral Derecho", zone: "defensa", min: 90, dist: 10240, maxSpd: 29.8, avgSpd: 7.1, sprints: 24, rating: "red", posX: 36.0, posY: 56.5, note: "Desajustes posicionales en la línea. Deja espacio a su espalda en transiciones." },
+    { id: "home_2", number: 2, name: "Franco Ceibo", role: "Primer Central", zone: "defensa", min: 90, dist: 8920, maxSpd: 27.2, avgSpd: 6.4, sprints: 12, rating: "yellow", posX: 26.5, posY: 42.0, note: "Firme en el 1v1; demora en achicar cuando el mediocampo presiona arriba." },
+    { id: "home_6", number: 6, name: "Joel Espinillo", role: "Segundo Central", zone: "defensa", min: 90, dist: 9140, maxSpd: 27.8, avgSpd: 6.5, sprints: 14, rating: "green", posX: 27.0, posY: 26.0, note: "Excelente lectura en los cruces de cobertura. Salida limpia." },
+    { id: "home_3", number: 3, name: "Lautaro Jacarandá", role: "Lateral Izquierdo", zone: "defensa", min: 90, dist: 10450, maxSpd: 29.4, avgSpd: 7.2, sprints: 22, rating: "green", posX: 37.5, posY: 11.5, note: "Gran ida y vuelta por la banda. Cerró bien el carril interno." },
+    { id: "home_5", number: 5, name: "Nahuel Lapacho", role: "Mediocentro Posicional", zone: "mediocampo", min: 90, dist: 11200, maxSpd: 28.1, avgSpd: 7.5, sprints: 18, rating: "green", posX: 46.0, posY: 34.0, note: "Eje del equipo. Recuperó 11 balones en campo propio y distribuyó con criterio." },
+    { id: "home_8", number: 8, name: "Ramiro Molle", role: "Interior Derecho", zone: "mediocampo", min: 82, dist: 10180, maxSpd: 29.2, avgSpd: 7.3, sprints: 26, rating: "green", posX: 58.2, posY: 46.5, note: "Gran despliegue ofensivo; ajustar repliegue hacia el doble 5 al perder posesión." },
+    { id: "home_10", number: 10, name: "Thiago Ombú", role: "Interior Izquierdo / Enlace", zone: "mediocampo", min: 78, dist: 9680, maxSpd: 28.5, avgSpd: 6.9, sprints: 19, rating: "green", posX: 59.5, posY: 22.0, note: "Generador de juego principal. 3 pases clave entre líneas." },
+    { id: "home_7", number: 7, name: "Uriel Quebracho", role: "Extremo Derecho", zone: "ataque", min: 90, dist: 10890, maxSpd: 31.8, avgSpd: 7.4, sprints: 34, rating: "yellow", posX: 74.0, posY: 57.0, note: "Pico de velocidad del partido (31.8 km/h). Le faltó culminación en el último tercio." },
+    { id: "home_9", number: 9, name: "Valentín Sauce", role: "Centrodelantero", zone: "ataque", min: 90, dist: 9350, maxSpd: 28.9, avgSpd: 6.6, sprints: 21, rating: "green", posX: 76.5, posY: 34.0, note: "Autor del segundo gol. Presionó la salida de los centrales rivales sin descanso." },
+    { id: "home_11", number: 11, name: "Alan Tala", role: "Extremo Izquierdo", zone: "ataque", min: 65, dist: 7840, maxSpd: 30.4, avgSpd: 7.1, sprints: 25, rating: "green", posX: 73.5, posY: 11.0, note: "Desequilibrio constante en el mano a mano; desgastó al lateral rival." },
     // Suplentes
-    { id: "home_14", number: 14, name: "Braian Toledo", role: "Lateral Relevo", zone: "defensa", min: 25, dist: 3100, maxSpd: 28.0, avgSpd: 7.0, sprints: 8, rating: "green", posX: 38.0, posY: 12.0, note: "Entró con solidez para cerrar el partido." },
-    { id: "home_16", number: 16, name: "Mauricio Sosa", role: "Volante Mixto", zone: "mediocampo", min: 12, dist: 1720, maxSpd: 27.4, avgSpd: 6.8, sprints: 5, rating: "yellow", posX: 52.0, posY: 33.0, note: "Poco tiempo en cancha; aportó orden en la contención." }
+    { id: "home_14", number: 14, name: "Ciro Timbó", role: "Lateral Relevo", zone: "defensa", min: 25, dist: 3100, maxSpd: 28.0, avgSpd: 7.0, sprints: 8, rating: "green", posX: 38.0, posY: 12.0, note: "Entró con solidez para cerrar el partido." },
+    { id: "home_16", number: 16, name: "Elías Chañar", role: "Volante Mixto", zone: "mediocampo", min: 12, dist: 1720, maxSpd: 27.4, avgSpd: 6.8, sprints: 5, rating: "yellow", posX: 52.0, posY: 33.0, note: "Poco tiempo en cancha; aportó orden en la contención." }
   ];
 
   // Plantel de Alumni (Visitante - Rojo #d62728)
   const AWAY_ROSTER = [
-    { id: "away_1", number: 1, name: "Carlos López", role: "Arquero", zone: "arquero", min: 90, dist: 4800, maxSpd: 20.8, avgSpd: 4.7, sprints: 3, rating: "green", posX: 97.5, posY: 34.0, note: "Evitó una diferencia mayor en el primer tiempo." },
-    { id: "away_4", number: 4, name: "Santiago Barboza", role: "Lateral Derecho", zone: "defensa", min: 90, dist: 9850, maxSpd: 28.6, avgSpd: 6.9, sprints: 18, rating: "yellow", posX: 68.0, posY: 57.0, note: "Sufrió con las subidas del extremo izquierdo." },
-    { id: "away_2", number: 2, name: "Federico Pereyra", role: "Primer Central", zone: "defensa", min: 90, dist: 8900, maxSpd: 26.5, avgSpd: 6.3, sprints: 11, rating: "green", posX: 78.0, posY: 42.0, note: "Ganó la mayoría de los duelos aéreos." },
-    { id: "away_6", number: 6, name: "Germán Rivero", role: "Segundo Central", zone: "defensa", min: 90, dist: 8750, maxSpd: 26.8, avgSpd: 6.2, sprints: 10, rating: "yellow", posX: 78.5, posY: 26.0, note: "Complicado ante la movilidad del delantero centro." },
-    { id: "away_3", number: 3, name: "Facundo Carrizo", role: "Lateral Izquierdo", zone: "defensa", min: 90, dist: 9940, maxSpd: 28.4, avgSpd: 6.8, sprints: 17, rating: "yellow", posX: 67.5, posY: 11.0, note: "Tardanza recurrente en la basculación hacia el balón." },
-    { id: "away_8", number: 8, name: "Lucas Biglia", role: "Volante Derecho", zone: "mediocampo", min: 75, dist: 8700, maxSpd: 29.1, avgSpd: 7.0, sprints: 20, rating: "green", posX: 54.0, posY: 55.0, note: "Autor del gol de Alumni. Buen remate de media distancia." },
-    { id: "away_5", number: 5, name: "Diego Villar", role: "Mediocentro 1", zone: "mediocampo", min: 90, dist: 10800, maxSpd: 27.6, avgSpd: 7.2, sprints: 15, rating: "yellow", posX: 57.0, posY: 40.0, note: "Desbordado por momentos ante la superioridad 3v2 del medio rival." },
-    { id: "away_7", number: 7, name: "Ignacio Malcorra", role: "Mediocentro 2", zone: "mediocampo", min: 90, dist: 10650, maxSpd: 28.0, avgSpd: 7.1, sprints: 16, rating: "yellow", posX: 57.5, posY: 28.0, note: "Correcto en salida, pero con poco repliegue." },
-    { id: "away_11", number: 11, name: "Agustín Allione", role: "Volante Izquierdo", zone: "mediocampo", min: 80, dist: 9400, maxSpd: 29.5, avgSpd: 7.0, sprints: 22, rating: "green", posX: 53.5, posY: 12.0, note: "Generó peligro cada vez que encaró en velocidad." },
-    { id: "away_9", number: 9, name: "Mauro Matos", role: "Delantero de Área", zone: "ataque", min: 90, dist: 8900, maxSpd: 27.0, avgSpd: 6.2, sprints: 14, rating: "yellow", posX: 34.0, posY: 39.0, note: "Poco abastecido durante la mayor parte del cotejo." },
-    { id: "away_10", number: 10, name: "César Pereyra", role: "Segunda Punta", zone: "ataque", min: 85, dist: 9600, maxSpd: 29.8, avgSpd: 6.8, sprints: 23, rating: "green", posX: 36.0, posY: 27.0, note: "Activo flotando a la espalda del mediocentro local." }
+    { id: "away_1", number: 1, name: "Gael Abedul", role: "Arquero", zone: "arquero", min: 90, dist: 4800, maxSpd: 20.8, avgSpd: 4.7, sprints: 3, rating: "green", posX: 97.5, posY: 34.0, note: "Evitó una diferencia mayor en el primer tiempo." },
+    { id: "away_4", number: 4, name: "Hugo Alerce", role: "Lateral Derecho", zone: "defensa", min: 90, dist: 9850, maxSpd: 28.6, avgSpd: 6.9, sprints: 18, rating: "yellow", posX: 68.0, posY: 57.0, note: "Sufrió con las subidas del extremo izquierdo." },
+    { id: "away_2", number: 2, name: "Iván Arrayán", role: "Primer Central", zone: "defensa", min: 90, dist: 8900, maxSpd: 26.5, avgSpd: 6.3, sprints: 11, rating: "green", posX: 78.0, posY: 42.0, note: "Ganó la mayoría de los duelos aéreos." },
+    { id: "away_6", number: 6, name: "Kevin Caldén", role: "Segundo Central", zone: "defensa", min: 90, dist: 8750, maxSpd: 26.8, avgSpd: 6.2, sprints: 10, rating: "yellow", posX: 78.5, posY: 26.0, note: "Complicado ante la movilidad del delantero centro." },
+    { id: "away_3", number: 3, name: "Leandro Ciprés", role: "Lateral Izquierdo", zone: "defensa", min: 90, dist: 9940, maxSpd: 28.4, avgSpd: 6.8, sprints: 17, rating: "yellow", posX: 67.5, posY: 11.0, note: "Tardanza recurrente en la basculación hacia el balón." },
+    { id: "away_8", number: 8, name: "Marcos Coihue", role: "Volante Derecho", zone: "mediocampo", min: 75, dist: 8700, maxSpd: 29.1, avgSpd: 7.0, sprints: 20, rating: "green", posX: 54.0, posY: 55.0, note: "Autor del gol de Alumni. Buen remate de media distancia." },
+    { id: "away_5", number: 5, name: "Néstor Fresno", role: "Mediocentro 1", zone: "mediocampo", min: 90, dist: 10800, maxSpd: 27.6, avgSpd: 7.2, sprints: 15, rating: "yellow", posX: 57.0, posY: 40.0, note: "Desbordado por momentos ante la superioridad 3v2 del medio rival." },
+    { id: "away_7", number: 7, name: "Omar Guayacán", role: "Mediocentro 2", zone: "mediocampo", min: 90, dist: 10650, maxSpd: 28.0, avgSpd: 7.1, sprints: 16, rating: "yellow", posX: 57.5, posY: 28.0, note: "Correcto en salida, pero con poco repliegue." },
+    { id: "away_11", number: 11, name: "Pablo Lenga", role: "Volante Izquierdo", zone: "mediocampo", min: 80, dist: 9400, maxSpd: 29.5, avgSpd: 7.0, sprints: 22, rating: "green", posX: 53.5, posY: 12.0, note: "Generó peligro cada vez que encaró en velocidad." },
+    { id: "away_9", number: 9, name: "Simón Ñire", role: "Delantero de Área", zone: "ataque", min: 90, dist: 8900, maxSpd: 27.0, avgSpd: 6.2, sprints: 14, rating: "yellow", posX: 34.0, posY: 39.0, note: "Poco abastecido durante la mayor parte del cotejo." },
+    { id: "away_10", number: 10, name: "Tobías Paraíso", role: "Segunda Punta", zone: "ataque", min: 85, dist: 9600, maxSpd: 29.8, avgSpd: 6.8, sprints: 23, rating: "green", posX: 36.0, posY: 27.0, note: "Activo flotando a la espalda del mediocentro local." }
   ];
 
   // Historial de eventos tagueados (precargado con jugadas clave del partido)
   let taggedEvents = [
     { id: 1, time: 245.0, type: "Presión", team: "home", label: "Presión Alta Coordinada", note: "Recuperación en 3/4 tras saque de arco rival." },
-    { id: 2, time: 495.0, type: "Pérdida", team: "home", label: "Desajuste Lateral Derecho", note: "Rossi pierde la espalda, Alumni avanza con ventaja." },
-    { id: 3, time: 665.0, type: "Transición", team: "home", label: "Contragolpe Rápido", note: "Pase en profundidad de Vázquez a Gómez." },
-    { id: 4, time: 860.0, type: "Salida", team: "home", label: "Salida de Fondo 2-3-2", note: "Kranevitter se incrusta entre centrales para salir limpio." },
-    { id: 5, time: 1160.0, type: "Pelota Parada", team: "away", label: "Córner Visitante", note: "Centro peligroso al segundo palo defendido por Benítez." }
+    { id: 2, time: 495.0, type: "Pérdida", team: "home", label: "Desajuste Lateral Derecho", note: "Aromo pierde la espalda, Alumni avanza con ventaja." },
+    { id: 3, time: 665.0, type: "Transición", team: "home", label: "Contragolpe Rápido", note: "Pase en profundidad de Ombú a Quebracho." },
+    { id: 4, time: 860.0, type: "Salida", team: "home", label: "Salida de Fondo 2-3-2", note: "Lapacho se incrusta entre centrales para salir limpio." },
+    { id: 5, time: 1160.0, type: "Pelota Parada", team: "away", label: "Córner Visitante", note: "Centro peligroso al segundo palo defendido por Algarrobo." }
   ];
 
   // --------------------------------------------------------------------------
@@ -275,7 +276,7 @@
       let px = p.posX + (isGk ? 0 : blockShiftX) + dx;
       let py = p.posY + (isGk ? dy * 0.4 : blockShiftY) + dy;
 
-      // Anomalía táctica forzada para #4 Lucas Rossi (desconexión defensiva sostenida)
+      // Anomalía táctica forzada para #4 Dante Aromo (desconexión defensiva sostenida)
       if (p.number === 4) {
         px += 8.5 + Math.sin(t * 0.5) * 3.0; // Queda desfasado hacia adelante
         py += 4.0;
@@ -1209,7 +1210,7 @@
     });
 
     msg += `\n*3. ALERTAS TÁCTICAS PRIORITARIAS PARA EL MARTES*\n`;
-    msg += `⚠️ *Línea Defensiva:* Ajustar repliegue de #4 Lucas Rossi (desconexión de 13.8m detectada).\n`;
+    msg += `⚠️ *Línea Defensiva:* Ajustar repliegue de #4 Dante Aromo (desconexión de 13.8m detectada).\n`;
     msg += `⚠️ *Avance en Bloque:* Exigir que los centrales achiquen cuando el mediocampo presiona.\n`;
     msg += `\n_Generado automáticamente por Analizador Táctico (UTN FRSF)_`;
 
