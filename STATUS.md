@@ -1,6 +1,6 @@
 # STATUS — Veta Analytics
 
-Actualizado: 24/12/2026. Cómo se mantiene este archivo: `AGENTS.md`.
+Actualizado: 25/12/2026. Cómo se mantiene este archivo: `AGENTS.md`.
 
 ## Objetivo
 
@@ -64,7 +64,7 @@ GitHub Actions corre todos los tests en cada push: el estado se ve en la pestañ
 
 **Para decidir (Santi):**
 - Cuando se retome el despliegue: servidor y dominio, y si la primera instalación es para mostrar el proyecto (partido simulado) o para el club. Para subir partidos reales hace falta la autorización del club.
-- El repositorio es público y `docs/context/1.1-analisis-de-entrevistas.md` tiene nombres y citas de los entrevistados: anonimizarlo o pasar el repositorio a privado.
+- El repositorio es público. Los documentos ya no nombran a los entrevistados; falta decidir qué se hace con las versiones anteriores antes de difundirlo.
 - `time_sec` con 2 decimales sesga la velocidad máxima en videos de 30 cuadros por segundo. Corregirlo cambia métricas ya informadas.
 
 **Para avisar:**

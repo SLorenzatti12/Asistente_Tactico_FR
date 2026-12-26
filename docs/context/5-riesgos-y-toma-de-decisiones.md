@@ -165,6 +165,6 @@ Para mapear los riesgos de forma matemática, asignamos una escala del 1 al 5 ta
 
 - **Estrategia:** Gestión estricta de requerimientos y blindaje del proyecto. 
 
-- **Acción Preventiva (Antes):** Vos ( **Facundo** ) actuarás como la única interfaz con los cuerpos técnicos (Pirulo, Maxi, etc.). Toda sugerencia o requerimiento nuevo que surja durante las pruebas de campo se registrará exclusivamente en la sección **"Idea / Backlog a Futuro"** de Notion, dejando asentado por escrito que no forma parte del alcance académico inicial. 
+- **Acción Preventiva (Antes):** Vos ( **Facundo** ) actuarás como la única interfaz con los cuerpos técnicos. Toda sugerencia o requerimiento nuevo que surja durante las pruebas de campo se registrará exclusivamente en la sección **"Idea / Backlog a Futuro"** de Notion, dejando asentado por escrito que no forma parte del alcance académico inicial. 
 
 - **Acción Correctiva (Durante/Después):** Ante la insistencia de un usuario por una función compleja (como el reconocimiento de dorsales automático), se le exhibirá el documento formal de "Límites del MVP" validado por la facultad. Se le explicará que dicha funcionalidad requiere una etapa de investigación independiente (Sprint posterior) y que la prioridad actual del equipo es garantizar la infalibilidad del taggeo manual y la homografía de fondo. 

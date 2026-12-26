@@ -50,7 +50,7 @@ Las entrevistas y encuestas se encuentran analizadas aquí
 
 ### **Resumen del Bloque II (Consolidado de todas las entrevistas)** 
 
-Con las entrevistas a **Cristian, Walter, Nacho, Fernando y Maxi** , se validó que: 
+Con las entrevistas a **cinco integrantes de cuerpos técnicos** , se validó que: 
 
 1. **El problema del Sesgo es real:** Los DTs admiten que el gol o las situaciones de riesgo llegan porque no vieron un patrón, detalle o cambio en el rival un tiempo antes. 
 

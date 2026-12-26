@@ -61,7 +61,7 @@ Para que el Kanban funcione, las columnas deben reflejar nuestro proceso técnic
 
 ####  **Responsabilidades:** 
 
-- **Validación Continua:** Traducir los "dolores" de los DTs en requerimientos técnicos (ej: "Maxi necesita que el taggeo sea automático"). 
+- **Validación Continua:** Traducir los "dolores" de los DTs en requerimientos técnicos (ej: "El DT necesita que el taggeo sea automático"). 
 
 - **Lógica de Negocio:** Definir los criterios del "Semáforo" de rendimiento y la estructura de los reportes post-partido. 
 

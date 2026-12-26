@@ -835,7 +835,7 @@ También se probó en el navegador (pantalla de ingreso, menú del usuario y vis
 - **En el navegador, sobre una copia aislada:**
   - la planilla con 11 jugadores;
   - un clic en la columna propia guarda y actualiza el contador;
-  - corregir un nombre en el plantel y guardar queda registrado ("Pirulo #- → Cristian Pirulo #-").
+  - corregir un nombre en el plantel y guardar queda registrado (el nombre anterior → el nuevo).
 
 **Pendiente:**
 - **Sync a la nube** de `semaforo_minutos`, `semaforo_valoraciones` y de `apellido`/`nombre`. Hay que cambiar el esquema de la nube (minutos y valoraciones por `players.id` y por función), y conviene hacerlo después de que Nico aplique la seguridad de la nube. Mientras tanto, el sync sigue subiendo la tabla vieja `semaforo`, que ya no recibe filas nuevas.
@@ -1683,6 +1683,14 @@ Por eso se mide solo con **8 o más** (`MIN_VISTOS`), y el área no se informa. 
 - **Alcance:** solo la rama `fase-2`, durante el 22/12/2026. La entrega no lo tiene. En esta máquina no se procesó ningún partido con esa versión; si alguien del equipo lo hizo, conviene rehacer los patrones del 2.º tiempo.
 - **Arreglo:** usa la misma ruta que el resto (`partidos.OUTPUTS`), con un test que fallaba antes. Se revisaron los demás usos de rutas: era el único.
 - **Por qué no se vio:** los tests de rutas comparaban la base y las salidas de los módulos conocidos, y este armaba la suya aparte.
+
+## Entrevistas sin nombres (25/12/2026)
+
+**Decisión (Santi):** los documentos del proyecto no nombran a las personas entrevistadas. El repositorio es público y la landing lo enlaza.
+
+- **Qué se sacó:** nombres, el club de cada uno y otros datos que permitían reconocerlos. También de los documentos que los mencionaban de paso.
+- **Qué quedó:** las respuestas, las citas y las conclusiones, que son la evidencia del problema. Ahora se identifican por su función y un número.
+- **Límite:** una cita textual la puede reconocer quien la dijo o quien estaba presente.
 
 ## Mejora futura: propagar la calibración en video con paneo (no implementada)
 
